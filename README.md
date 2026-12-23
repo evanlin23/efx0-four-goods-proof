@@ -10,7 +10,10 @@ goods, has a complete EFX₀ allocation.
 EFX₀, also called strong EFX, is envy-freeness up to any good in its all-goods form. It asks for v_i(X_i) ≥ v_i(X_j ∖ {h}) for all agents i ≠ j and
 every good h ∈ X_j, including goods that i values at 0.
 
-The theorem says that such an allocation exists. This repository proves no bound on the running time of an algorithm, and nothing about agents who value five or more goods.
+The theorem says that such an allocation exists. The proof is an algorithm that works in rounds. For natural-number values, `lean_rounds/` proves in Lean that after a reduction step the
+algorithm needs at most (15n+1)·n(n+1)/2 rounds for n ≥ 1 agents, if every round makes a climbing improvement, which is the kind the proof makes. Lean does not bound the time of a round
+or of the reduction. The paper states a bound on the time too, but that bound rests on a written analysis that one AI-assisted referee checked. It is not formalized and not included here.
+Nothing here is about agents who value five or more goods.
 
 There are two proofs of it here, a written one and one in Lean 4. They are closely related but not the same step by step.
 The Lean proof is checked by Lean's kernel and covers values that are natural numbers. The written proof was read by AI-assisted referees. There was no human referee, and it is not peer reviewed.
@@ -21,6 +24,7 @@ The Lean proof is checked by Lean's kernel and covers values that are natural nu
 |---|---|
 | `proof/ALGO_TARGET4.md` | **The written proof.** Sections 1 to 8 are the proof, about 11,900 words, and can be read alone. |
 | `lean/` | **The Lean 4 proof** of the theorem for values that are natural numbers. |
+| `lean_rounds/` | A copy of `lean/` with two more theorems, which bound the number of rounds. [`lean_rounds/ROUNDS.md`](lean_rounds/ROUNDS.md) states them and what they do not cover. |
 | `tests/` | A program that runs the written proof as an algorithm and checks every step, twelve broken controls, and a brute-force check of the theorem. |
 | `referee/` | The reports of the referees, three on the written proof and one on the paper, with a table in `referee/README.md`. |
 | `paper/main.pdf` | **The paper** (12 pages of body, with the full proof in the appendices). |
@@ -37,6 +41,9 @@ The Lean proof is checked by Lean's kernel and covers values that are natural nu
 
    The script compares the definitions and the statement with their frozen versions, builds the project, refuses `sorry` and the usual ways around the kernel, prints
    the axioms, and replays the 60 modules of the project with Lean's kernel. The last line has to be `OK`. [`lean/README.md`](lean/README.md) says what each step shows and what it does not show.
+
+   For the bound on the number of rounds, run the same in `lean_rounds/` with `./check_rounds.sh` in place of `./check.sh`. It also checks that the
+   frozen files are the same as in `lean/`, and it prints the axioms of `EFX.target4_rounds` and `EFX.target4_rounds_cubic`.
 
 2. **Tests** (g++ with C++17 and Python 3.8 or later, no packages)
 
@@ -84,6 +91,7 @@ The limits are the following.
 - **One step was never seen in a test run.** It is case 2 of Section 7 after the second try in case 6. Two referees checked it by hand.
 - **Random instances say little about Section 7**, since they almost never reach its rare cases. The evidence from tests for these cases comes from planted and mutated states, which resemble each other.
 - **Not checked by anybody** are the remark on polynomial running time in Section 8 and the simplifications in Section 11 as changes to the text. Neither is part of the proof.
+- **The paper had a copy edit after its referee read it.** It changed wording only. All theorems, lemmas, definitions and formulas are the same, with one exception. The text on the running time in Section 5.3, Remark G.1 and Table 3 was rewritten to state the bounds on rounds and time with their conditions. The referee of the paper did not read the rewritten text.
 
 ## Earlier work
 
@@ -94,6 +102,7 @@ The search can have missed relevant papers. Google Scholar and some conference p
 ## Provenance
 
 This repository was extracted from a private research workspace. The written proof is from commit `fcdf14d3d888eb423469d3c64ec02e6b5a676519` and the Lean proof from commit `a2f346b0d19f7e4663d608a44dd7225ba4f8cb34` of that workspace.
+`lean_rounds/` is from commit `313ab1c11a415d457136fdb49ddf1e2426931ee1`, with its notes changed to name files of this repository.
 Notes and reports still name branches, commits and paths of the workspace, which cannot be opened from here. The text called `FULL_TARGET4.md` there is an earlier and longer proof. It is not included.
 The result for at most three relevant goods, with its Lean formalization, is in [evanlin23/efx0-three-goods-proof](https://github.com/evanlin23/efx0-three-goods-proof).
 The proofs, the code, the Lean formalization and the reports were developed with the assistance of AI coding agents.
