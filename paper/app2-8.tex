@@ -2,7 +2,7 @@
 
 \begin{proof}
 By Lemma~\ref{g:1.1} we may assume that the agents are critical with distinct subset sums. Start with a regular state
-and $C=\emptyset$. If one of the easy cases of Lemma~\ref{g:3.5} applies we have a valid split. Otherwise the steps of
+and $C=\emptyset$. If one of the easy cases of Lemma~\ref{g:3.5} applies, we have a valid split. Otherwise the steps of
 Sections~\ref{app2:5} and~\ref{app2:7} lead to a valid split or to an improvement $(P',C')$, since the path
 ends. After an improvement start a new round with $(P',C')$. Everything that was loaded, set aside or released is
 forgotten. The key has finitely many values, because $\Phi\le n$, every $\varphi_i$ has finitely many values, and $|C|$ and $\Lambda$
@@ -11,7 +11,8 @@ Lemma~\ref{g:2.1} it is an \efxz{} allocation.
 \qed\end{proof}
 
 \begin{remark}[not needed]\label{g:poly}
-The function $\varphi_i$ can be chosen with at most $16$ values in a row of integers, so the number of rounds is at most
-$O(n^4)$, and every round needs polynomial time. So the proof should give a polynomial algorithm. This remark has not
-been checked.
+The function $\varphi_i$ can be chosen with at most $16$ consecutive integer values. Then a sequence of climbing
+improvements, as defined in Section~\ref{sec:limits}, has fewer than $(15n+1)\,n(n+1)/2$ steps for $n\ge1$ agents. This
+bound is proved in Lean for natural-number values and for the instance after the reduction. By a written analysis a round
+takes $O(n^2)$ elementary steps. An AI-assisted referee checked this analysis, and it is not formalized.
 \end{remark}

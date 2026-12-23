@@ -2,7 +2,7 @@
 \section{Proofs of Sections~\ref{sec:red2} and~\ref{sec:states2}}\label{app2:proofs}
 
 \begin{proof}[of Lemma~\ref{g:1.1}]
-The reduction comes first and the change of the values second. Restrict each $R_i$ to the goods that remain. If an agent values nothing that remains, delete it with an empty bundle. If it
+We first reduce the instance and then change the values. Restrict each $R_i$ to the goods that remain. If an agent values nothing that remains, delete it with an empty bundle. If it
 has a good $g$ worth at least all its other remaining goods together, give it $\{g\}$ and delete both. Repeat. A deleted
 agent values all goods that remain after it at most as much as its bundle, so it never objects to a later bundle, and nobody
 objects to a bundle with at most one good. If no agent is left, the last deleted agent also gets all remaining goods.
@@ -11,7 +11,7 @@ in no $R_i$. Then an \efxz{} allocation for them completes the allocation.
 
 For the second property replace $v_i(g)$ by $v_i(g)+\varepsilon\cdot 2^r$, where $g$ is the $r$-th good of $R_i$. For small
 $\varepsilon>0$ every strict inequality between two subset sums of the same agent stays strict, and different subsets of
-$R_i$ have different sums. So the agents stay critical. If $v_i(X_i)<v_i(X_j\setminus\{h\})$, the same holds for the new
+$R_i$ have different sums. So the agents stay critical. If $v_i(X_i)<v_i(X_j\setminus\{h\})$, then the same holds for the new
 values. So an \efxz{} allocation for the new values is one for the old values.
 \qed\end{proof}
 
@@ -27,7 +27,7 @@ If $v_i(X_j\setminus\{h\})>v_i(X_i)\ge v_i(B_i)$, then $X_j\setminus\{h\}$ conta
 Parts (a) to (c) are direct. In (b) the inequality $c+d<a$ excludes $\{c,d\}$, and for three goods $a<b+c$. An edge
 $\{b,c,d\}$ is safe as the agent is critical.
 
-(d) Let the agent not be locked with a live pair $B$ in $\{b,c,d\}$ worth more than $a$. Then $a+d>b+c$. If $a<b+d$, this is
+(d) First consider an agent that is not locked and has a live pair $B$ in $\{b,c,d\}$ worth more than $a$. Then $a+d>b+c$. If $a<b+d$, this is
 the definition. If $a>b+d$, then $B=\{b,c\}$, and this is live only if $a+d>b+c$. So every pair with $a$ is safe. Neither
 $a$ nor $r$ alone is worth more than $B$. So $E=\{a,r\}$. For a locked agent $b+c>a+d$, $a+c>b+d$ and $a+b>c+d$, so
 $\{b,c\}$, $\{a,c\}$, $\{a,b\}$ are safe. At $\{a,d\}$ no single good is an edge as $b<a$. The other rows are clear.
@@ -40,15 +40,15 @@ increasing in $\pi$ apart from the exception for mild agents, this gives the cla
 
 (P2) If $v(B')\ge v(B)$ this is clear, since a good worth more than $B'$ is not in $B$. Otherwise there are two cases. If
 $\pi(B')\ge\pi(B)$, then $\pi(B)<v(B)$ (note $\pi(B')\le v(B')$), so $B=\{a,d\}$ for a locked agent and $b+d\le v(B')<a+d$, and only $\{b,d\}$ has
-such a value. If $\pi(B')<\pi(B)$, then $\varphi(B')=\varphi(B)=0$ by the exception. So either $B=\{a,d\}$ and
+such a value. If $\pi(B')<\pi(B)$, then $\varphi(B')=\varphi(B)=0$ by the exception. So two possibilities are left. The first is $B=\{a,d\}$ and
 $B'=\{b,d\}$ for a locked agent. Then there is no need at $B'$, and the only edge $\{a,c\}$ meets
-$B$. Or $B=\{c,d\}$ and $B'=\{b\}$ for a mild agent. Then $a$ is the only need at both, and the edge
+$B$. The second is $B=\{c,d\}$ and $B'=\{b\}$ for a mild agent. Then $a$ is the only need at both, and the edge
 $\{c,d\}$ at $B'$ meets $B$.
 \qed\end{proof}
 
 \begin{proof}[of Lemma~\ref{g:exist}]
-One mild agent for each different top of mild agents takes its top. The others choose one after another their best remaining
-good of positive value, or nothing. What an agent prefers to its own good was taken before, so no good of $J$ is needed. All bases have at
+One mild agent for each different top of mild agents takes its top. The others then choose, one after another, their best remaining
+good of positive value, or nothing. Every good that an agent prefers to its own was taken before, so no good of $J$ is needed. All bases have at
 most one good, so (V2) and (V3) hold, and every top of a mild agent is the base of a mild agent with this top.
 \qed\end{proof}
 

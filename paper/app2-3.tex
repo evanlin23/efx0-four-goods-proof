@@ -25,14 +25,14 @@ base.
 \end{itemize}
 \end{lemma}
 \begin{proof}
-\emph{(V1), (V2).} By (P2) needs of agents that do not fall are old needs. A faller needs only $t$, and $\{t\}$ is a base of
+\emph{(V1), (V2).} By (P2) every need of an agent that does not fall is an old need. A faller needs only $t$, and $\{t\}$ is a base of
 one good. By (E1) no good of $J'$ or of a new base with two or more goods was needed in $P$.
 
 \emph{(V3).} Let an edge $T'$ of $y$ in $P'$ lie strictly inside a base $Y$ of another agent. The edge $T'$ is not a single
 good by (V2). So $|Y|\ge 3$. If $y$ is a faller, then $T'=K_y$ with $y$ at $\{b_y\}$, against (E4). So $\varphi_y$ did not
 fall. If $Y$ is an old base, it has stayed with its owner, so $T'$ is disjoint from $B_y$. By (P2) $T'$ contains an old edge
 of $y$, against (V3) in $P$. So $Y=T$ is new, with $|T|=3$ by (E3), and $|T'|=2$. If $T'$ is disjoint from $B_y$, it contains an old
-edge of $y$, strictly inside $T$. By (E3) then $T$ is a claim on $o$ and $y=o$. If $T'$ meets $B_y$, then $T$ is not inside
+edge of $y$, strictly inside $T$. Then by (E3) $T$ is a claim on $o$ and $y=o$. If $T'$ meets $B_y$, then $T$ is not inside
 $J$, so $T$ is a claim on $o$. As $T\subseteq B_o\cup J$, again $y=o$. So $T'\subseteq B_o\cup J$ is a pair, and by (P1)
 $\varphi_o(T')\ge\varphi_o(B'_o)\ge\varphi_o(B_o)$. By the assumption on $o$ both are equalities. So $o$ is mild,
 $B'_o=\{b_o\}$, $T'=K_o$ and $\varphi_o(B_o)=0$. As $o$ moved, $B_o=K_o$. This is excluded in (E2).
@@ -75,8 +75,8 @@ Every hard edge $T\subseteq J$ strictly contains a soft edge.
 \begin{proof}
 Let $T_0$ be inclusion-minimal among the edges of all agents that lie in $T$. If $T_0$ is not a hard edge of anybody, then it is a
 soft edge and $T_0\ne T$. Otherwise let $T_0$ be a hard edge of $x$. Give $T_0$ to $x$, and let the bases move along the walk
-$x,s(x),\dots$ if $x$ is frozen. The base of the last agent goes to $J$, which is the base of $x$
-itself if $x$ is free. In that case $x\notin U$, because a hard edge of an agent of $U$ is a need and no good of $J$ is
+$x,s(x),\dots$ if $x$ is frozen. The base of the last agent goes to $J$. If $x$ is free, this is the base of $x$
+itself. In that case $x\notin U$, because a hard edge of an agent of $U$ is a need and no good of $J$ is
 needed. So a free $x$ is not soft, and the exception of (P1) can occur only for a frozen $x$, as treated below. (E1) holds as $T_0\subseteq J$ and the last agent is free, and (E5) by the choice of $s(z_t)$. (E3) holds since no edge lies strictly inside
 $T_0$. Nobody falls. Agent $x$ rises by (P1), unless it is a frozen mild agent at $\{b\}$ and $T_0=\{c,d\}$, and then $s(x)$
 gets a needed good and rises. If $x=z_t$ with $\low_t\ne\emptyset$ we have (S1). So this is an improvement.

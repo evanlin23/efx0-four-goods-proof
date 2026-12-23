@@ -1,5 +1,5 @@
 %======================================================================
-\section{Related work in a table}\label{app:rw}
+\section{A table of related work}\label{app:rw}
 
 \begin{table}[!htbp]
 \caption{Existence results for complete allocations under restrictions. Most rows are taken from~\cite{Repo}. The row of~\cite{CuiWW26} and the remarks on unrefereed preprints in the text rely on a literature search of 23 December 2026. \emph{Version cited} is the published version where one exists, else arXiv. $^a$Goods nobody values go to an arbitrary agent. $^b$Includes additive. $^c$Extended abstract with a proof sketch. $^d$An AAMAS 2025 extended abstract has the degree and girth conditions. $^e$Accepted at EC 2026.}\label{tab:rw}
@@ -22,7 +22,7 @@ Result & Restriction (agents, goods, who values what) & Notion & Complete & Valu
 \cite{ViswanathanM24} & at most four relevant goods per agent & EFX & yes$^a$ & additive & polynomial time, announced & AAMAS 2024$^c$ \\
 \cite{MrdEfx} & at most two relevant goods per agent & \efxz{} & yes & additive, monotone & serial dictatorship & GitHub, v1.2.0 \\
 \cite{Repo} & at most three relevant goods per agent & \efxz{} & yes & additive & polynomial time, at most $4n$ trades & GitHub, v1.0 \\
-this paper & at most four relevant goods per agent, any number of valuers per good & \efxz{} & yes & additive & none & this paper \\
+this paper & at most four relevant goods per agent, any number of valuers per good & \efxz{} & yes & additive & polynomial time, Section~\ref{sec:limits} & this paper \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -37,7 +37,7 @@ this paper & at most four relevant goods per agent, any number of valuers per go
 \item At most four relevant goods per agent~\cite{ViswanathanM24} covers the instance, but for EFX and not for \efxz{}.
 \item At most two~\cite{MrdEfx} or three~\cite{Repo} relevant goods per agent fails, since every agent has four.
 \end{itemize}
-Two unrefereed preprints of December 2026 claim the cases $m\le n+5$ and $n=4$, $m=10$ for additive valuations. We have seen only their metadata, under the DOI names \url{10.13140/rg.2.2.15886.80965} and \url{10.13140/rg.2.2.18285.42727}. The instance is outside both. No result that bounds only $n$ and $m$ can give Theorem~\ref{thm:main}, since $m$ can be as large as $4n$ with every good relevant for some agent. The instance shows a gap in the earlier results. It says nothing about difficulty.
+Two unrefereed preprints of December 2026 claim the cases $m\le n+5$ and $n=4$, $m=10$ for additive valuations. We have seen only their metadata, under the DOI names \url{10.13140/rg.2.2.15886.80965} and \url{10.13140/rg.2.2.18285.42727}. The instance is outside both. No result that bounds only $n$ and $m$ can give Theorem~\ref{thm:main}, since $m$ can be as large as $4n$ with every good relevant for some agent. The instance only shows a gap in the earlier results. It says nothing about how hard the cases in the gap are.
 
 \begin{table}[!htbp]
 \caption{The instance of Appendix~\ref{app:rw}. All other values are $0$. The last column is an \efxz{} allocation, which the script of Appendix~\ref{app:ver} checks from the definition.}\label{tab:new}
@@ -57,4 +57,4 @@ $5$ & $g_{6}\mapsto9$, $g_{9}\mapsto8$, $g_{10}\mapsto5$, $g_{11}\mapsto3$ & mil
 \end{tabular}
 \end{table}
 
-\noindent Five agents have ties between subset sums. Agent $0$ has $7=4+3$, agent $2$ has $9+5=8+6$, agent $3$ has $9+4=7+6$, agent $4$ has $9+2=8+3$, and agent $5$ has $8=5+3$. So ``mild'' and ``locked'' are not defined for the values as given. The entries in the third column of Table~\ref{tab:new} are those after the perturbation of Remark~\ref{rem:perturb2}, with the goods numbered in increasing order of their index. In the stored run of the script, the algorithm of this paper starts from a state as in Lemma~\ref{g:exist} and needs five rounds on the perturbed instance. Four are improvements by Lemma~\ref{g:3.2}. In the scale that the script uses the keys are $(2,22,0,0)$, $(2,25,0,0)$, $(2,30,0,0)$, $(2,33,0,0)$ and $(2,34,0,0)$, and the fifth ends with a valid split. It gives a different \efxz{} allocation from the one shown. In the allocation shown, agents $0$, $1$ and $2$ hold their best goods, and the bundles of agents $3$, $4$ and $5$ are worth $15$, $14$ and $25$ to their owners. Agent $2$ values $g_3$ at $8<9$, and removing a good from $\{g_3,g_4\}$ leaves a single good. Agent $3$ values the bundle of agent $4$ at $7$ and that of agent $5$ at $4$. Agent $4$ values the bundle of agent $3$ at $8$. So the allocation is \efxz{}, which the script also checks from the definition.
+\noindent Five agents have ties between subset sums. Agent $0$ has $7=4+3$, agent $2$ has $9+5=8+6$, agent $3$ has $9+4=7+6$, agent $4$ has $9+2=8+3$, and agent $5$ has $8=5+3$. So ``mild'' and ``locked'' are not defined for the values as given. The entries in the third column of Table~\ref{tab:new} are those after the perturbation of Remark~\ref{rem:perturb2}, with the goods numbered in increasing order of their index. In the stored run of the script, the algorithm of this paper starts from a state as in Lemma~\ref{g:exist} and needs five rounds on the perturbed instance. Four are improvements by Lemma~\ref{g:3.2}. On the scale that the script uses, the keys are $(2,22,0,0)$, $(2,25,0,0)$, $(2,30,0,0)$, $(2,33,0,0)$ and $(2,34,0,0)$, and the fifth round ends with a valid split. This split gives a different \efxz{} allocation from the one shown. In the allocation shown, agents $0$, $1$ and $2$ hold their best goods, and the bundles of agents $3$, $4$ and $5$ are worth $15$, $14$ and $25$ to their owners. Agent $2$ values $g_3$ at $8<9$, and removing a good from $\{g_3,g_4\}$ leaves a single good. Agent $3$ values the bundle of agent $4$ at $7$ and that of agent $5$ at $4$. Agent $4$ values the bundle of agent $3$ at $8$. So the allocation is \efxz{}, which the script also checks from the definition.

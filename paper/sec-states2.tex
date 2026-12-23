@@ -1,7 +1,7 @@
 %======================================================================
 \section{States, the scale and the key}\label{sec:states2}\label{app2:2}
 
-The algorithm works with partial allocations in which every agent holds a small set of its own relevant goods. The goods that nobody holds are given out at the very end.
+The algorithm works with partial allocations in which every agent holds a small set of its own relevant goods. The goods that nobody holds are given out only at the end.
 
 \begin{definition}[states]\label{g:states}
 A \emph{state} $P$ gives every agent $i$ a \emph{base} $B_i\subseteq R_i$, and the bases are disjoint. The set $J$ is the set
@@ -20,7 +20,7 @@ $B\subseteq R_i$ is called safe or live for $i$ in the same way. A \emph{split} 
 $J$ to a free agent. It is \emph{valid} if no resulting bundle strictly contains an edge of another agent.
 \end{definition}
 
-\noindent An edge of $i$ is a set of goods that would make $i$ envious if another agent held it together with one more good. Validity says that this does not happen yet, and that a good which some agent prefers to its whole base is the only good of its holder.
+\noindent An edge of $i$ is a set of goods that would make $i$ envious if another agent held it together with one more good. Validity says that no base causes such envy, and that if some agent prefers a single good to its whole base, then this good is the only good of its holder.
 
 \begin{lemma}[valid splits]\label{g:2.1}
 A valid split is an \efxz{} allocation.
@@ -73,7 +73,7 @@ a value strictly between $b$ and $a$.) There are finitely many admissible bases,
 Such a $\varphi$ exists. Number the values of $\pi$ in increasing order. The only tie in $\pi$ is $\{a,d\}$ with $\{b,d\}$ for a locked agent. For a mild agent the values of $\{b\}$, $\{c,d\}$ and $\{a\}$ follow one another in this order, so the first two can get the number $0$ and the third the number $1$.
 \end{definition}
 
-\noindent Progress is measured on this scale and not by value. A mild agent at $\{b\}$ or at $\{c,d\}$ is exactly one step below its top, and its pair $\{c,d\}$ at $\{b\}$ is the only edge that does not rise on the scale.
+\noindent We measure progress on this scale and not by value. A mild agent at $\{b\}$ or at $\{c,d\}$ is exactly one step below its top. Its pair $\{c,d\}$, as an edge at $\{b\}$, is the only edge that is not higher on the scale than the base.
 
 \begin{lemma}[properties of the scale]\label{g:2.3}
 Let $B$, $B'$ be admissible for $i$.
@@ -141,8 +141,8 @@ a pair $(P',C')$ with $P'$ regular, $C'$ a commit system of $P'$, and a larger k
 $C'=\emptyset$.
 \end{definition}
 
-\noindent The first two entries of the key measure progress on the scale. The number $\Phi$ comes first because an agent $z_t$ may give up its top for its second good, which lowers its own $\varphi$ by one while the receiver rises by at least one. The last two entries decide between states with the same $(\Phi,\Sigma)$. Section~\ref{sec:over2} says what they are for.
+\noindent The first two entries of the key measure progress on the scale. The number $\Phi$ comes first because an agent $z_t$ may give up its top for its second good, which lowers its own $\varphi$ by one while the receiver rises by at least one. The last two entries decide between states with the same $(\Phi,\Sigma)$, and Section~\ref{sec:over2} explains why they are needed.
 
 \smallskip\noindent\textbf{Standing assumption.}\label{g:fix} From now on fix $(P,C)$ with $P$ regular. We assume that there
 is no improvement and derive a valid split. Every step below is constructive. Where the text says ``contradiction'', it has
-built an improvement, and the algorithm goes on with it.
+built an improvement, and the algorithm continues from there.

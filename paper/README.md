@@ -4,8 +4,8 @@ The paper states and proves one theorem. Every instance with nonnegative additiv
 positively values at most four goods has a complete EFX₀ allocation. EFX₀ is also called strong EFX. It asks for
 v_i(X_i) ≥ v_i(X_j ∖ {h}) for all agents i ≠ j and every good h in X_j, including goods that i values at 0.
 
-The proof is an algorithm that works in rounds. The text of the proof was checked by several AI-assisted referee
-reads, with programs and by hand. There was no human referee, and the paper has not been peer reviewed. The theorem is
+The proof gives an algorithm that works in rounds. The text of the proof was read by AI-assisted referees, which also
+tested it with programs. There was no human referee, and the paper has not been peer reviewed. The theorem is
 also proved in Lean 4 for natural-number values, by a closely related proof that is not a line-by-line check of the
 text. Appendix I of the paper says how the two differ.
 
@@ -19,7 +19,7 @@ text. Appendix I of the paper says how the two differ.
   instance that no earlier result covers). `app-ver2.tex` is Appendix I (the Lean proof, a lemma on real values, the
   table from the text to Lean, and the tests).
 - `main.pdf` is the built paper. It has 39 pages. The body is pages 1 to 12, the references are on pages 12 and 13,
-  the proof appendices take pages 13 to 33, and Appendices H and I take pages 33 to 39.
+  the proof appendices take pages 13 to 33, and Appendices H and I take pages 34 to 39.
 - `refs.bib` is the bibliography. `llncs.cls` and `splncs04.bst` are Springer's files, unmodified.
 - `examples/check_examples.py` runs the algorithm of the proof and recomputes the examples and numbers of the paper.
   `examples/check_output.txt` is the output of one run.
@@ -66,4 +66,5 @@ instances are small. Tests are not a proof.
   entries were not checked again. dblp could not be reached. The header of `refs.bib` has the details.
 - The statement on earlier work rests on a literature search up to 23 December 2026. Google Scholar could not be reached
   in that search.
-- The Lean sentences refer to the Lean proof in `lean/` of this repository, checked with `lean/check.sh`.
+- The Lean sentences refer to the Lean proof in `lean/` of this repository, checked with `lean/check.sh`. The bound on
+  the number of rounds in Remark G.1 refers to `lean_rounds/`, checked with `lean_rounds/check_rounds.sh`.

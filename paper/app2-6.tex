@@ -1,7 +1,7 @@
 \section{Legs}\label{app2:6}
 
-In Section~\ref{app2:7} $S$, all soft agents and $C$ are loaded, and the agents of $U$ that are not loaded are lazy. In
-Step 2 only some soft agents are loaded. What follows is true there too for the legs of loaded agents, since they use
+In Section~\ref{app2:7} all agents of $S$, all soft agents and all agents of $C$ are loaded, and the agents of $U$ that are not loaded are lazy. In
+Step 2 only some soft agents are loaded. What follows also holds in Step 2 for the legs of loaded agents, since these legs use
 loaded agents only.
 
 \begin{definition}[legs]\label{g:6.1}
@@ -94,7 +94,7 @@ its top, $n'$ goes to its top, and the good $t''$ of every $z_{t''}$ with $\low_
 goods are edges $T_i$ of loaded
 agents $i$ that are on the leg, are not released, and move together with $e(i)$. They belong to root arcs, so they are
 claims on $e(i)$. The assumption on $e(i)$ in Lemma~\ref{g:3.1} is Lemma~\ref{g:3.2}. A released agent on the leg has an arc with the exit $z_{t'}$, so it is the last giver, and its arc is
-cheap. (E4). There are two possible fallers.
+cheap. For (E4), there are two possible fallers.
 They are the exit $f$ of the arc of $\ell'$, if $\ell'$ is released, and $f=z_t$ in (h2). In the first case some good
 $h\in K_f$ lies in $T_{\ell'}\subseteq\region(\ell')$. In the second case some $h\in K_f$ lies in
 $T_\ell\subseteq\region(\ell)$, in $Y$, or in the zone of an agent that is not loaded. None of these goods lies in a set
@@ -110,7 +110,7 @@ Let $u=n_t$ be lazy and not loaded, and let $\beta$ be as in (h2), with all cond
 suppose also that $\ell\notin C$. Then the head of (h2) alone is an improvement.
 \end{lemma}
 \begin{proof}
-It satisfies Lemma~\ref{g:3.1}. For (E1), the new bases $\{\beta\}$ and $\{t\}$ have one good, and $J'$ gains only $K_u$, from the base of the free agent $u$. (E2), (E4) and (E5) are as for the head of Lemma~\ref{g:6.3}~(h2), and there are no new bases with three goods. The agent $z_t$ goes from
+The head satisfies the conditions of Lemma~\ref{g:3.1}. For (E1), the new bases $\{\beta\}$ and $\{t\}$ have one good, and $J'$ gains only $K_u$, from the base of the free agent $u$. (E2), (E4) and (E5) are as for the head of Lemma~\ref{g:6.3}~(h2), and there are no new bases with three goods. The agent $z_t$ goes from
 $\varphi=1$ to $0$ and $u$ from $0$ to $1$, so $\Phi$ and $\Sigma$ are the same. The good $\beta$ was in $J$, so it is
 not needed in $P$, and by (P2) of Lemma~\ref{g:2.3} it is not needed in $P'$. So $z_t$ is free and becomes soft. As $u$
 was lazy, $\Lambda$ falls by $1$. All commits stay by Lemma~\ref{g:7.1}.

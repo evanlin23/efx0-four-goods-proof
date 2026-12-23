@@ -93,11 +93,11 @@ Lemma~\ref{g:6.4} with $\beta\in D_\ell$, let $\ell\notin C$, as supposed there.
 base $K_j$. The commits of $C$ are commits in $P'$.
 \end{lemma}
 \begin{proof}
-By Lemma~\ref{g:3.1} there is no strict event. By Lemma~\ref{g:4.1} and Lemma~\ref{g:6.2} no agent of a chain or a path
+By Lemma~\ref{g:3.1} neither (S1) nor (S2) holds. By Lemma~\ref{g:4.1} and Lemma~\ref{g:6.2} no agent of a chain or a path
 moves, and no agent of $S$ and no frozen agent moves other than fallers. No committed agent $u$ moves either. It can get a new base
 only as a main, with its whole leg. In Lemma~\ref{g:6.4} the receiver is not loaded. In Lemma~\ref{g:7.3} a lazy receiver is a main (a lazy agent is not landed on), or is $v$, which is not loaded. Its first arc is hard, so the last giver is $u$ itself, which is never
 released, or it is in $S$. In the first case the leg is full, and in both cases it is strict by Lemma~\ref{g:6.2}.
-This is the first claim. The receivers are lazy or soft, and $Q$ is the same in $P$ and $P'$.
+This proves the first claim. The receivers are lazy or soft, and $Q$ is the same in $P$ and $P'$.
 
 Let $u\in C$ and $e=e(u)$. The bases of the chain of $u$ stay, and $Q$ is the same, so the chain of $u$ is the same.
 Every good of $J$ that is used in the exchange was in a pile of this round after Step 0, in the present one or in an earlier one. No pile after Step 0 contains a good of a cost of $C$, because Step 0 sets these costs aside and agents of $C$ are never released. So $D_u\subseteq J'$. Let $x$ be the owner of $T_u$, at $\{a_x\}$. If $x$ had moved,
@@ -119,7 +119,7 @@ Lemma~\ref{g:6.3}. In the closing leg $p$ gets the top $t$, or $K_p$ if the clos
 last giver is released, and otherwise full. If the closing leg lands on $p$, only its part before $p$ is carried out. What follows $p$ is the leg of the main $p$, which is in the cycle. Its last giver is not released, as shown under ``Increase'' below, so it is full. All other legs are carried out in their modes.
 
 \emph{Goods are used once.} Legs of the cycle have no common agent. For agents of $U$ this is shown in Lemma~\ref{g:modes}, since the closing leg is cut at the first agent on the path. If the closing leg shares a frozen agent or
-one of $S$ with an earlier leg, then this earlier leg ends in $p=n_t$, so it is not in the cycle. Costs of loaded agents
+an agent of $S$ with an earlier leg, then this earlier leg ends in $p=n_t$, so it is not in the cycle. Costs of loaded agents
 that are not released are not in $Y$. The costs $D$ of case~\ref{g:case6} are taken from $Y$ at different times and do not
 return to $Y$. In case~\ref{g:case5} no good of $J$ is used. The cost of the arc of a closing leg, in
 case~\ref{g:case4} or~\ref{g:case6}, is in the last pile.
@@ -143,7 +143,7 @@ handed out.
   falls, or it came there before that leg closed the path at it. So $f$ falls on a leg $k\ge i$. Indeed, if $f$ fell on a leg $k<i$, that leg did not close the path, so its node is the next main and was on the path when $T$ was chosen. If $k$ is not direct,
   then its last giver $\ell$ is loaded, and by~(I) it was not released when $T$ was chosen. So
   $D_\ell\cap Y_i=\emptyset$, and $h\in\region(\ell)$ is not in $\zone(v_i)\cup Y_i$. If $k$ is direct, then $k>i$,
-  since $T$ is handed out, and the edge of the arc of a direct leg is not. Then $h\in\zone(v_k)\cup Y_k$. The goods $T\cap J$ were taken out of $Y$ at step $i$ for good. So
+  since $T$ is handed out, and the edge of the arc of a direct leg is not. Then $h\in\zone(v_k)\cup Y_k$. The goods $T\cap J$ were taken out of $Y$ permanently at step $i$. So
   $h\notin T$.
 \end{itemize}
 
@@ -151,7 +151,7 @@ handed out.
 \emph{Suppose first that the closing leg ends with $p=n_t$ getting $\{t\}$.} If its last giver $\ell$ is not released,
 it is full. If $\ell$ is released and in $S$, we are done. If $\ell$ is released and soft, then $\ell$ is on the path
 by~(I). It is not the main of the closing leg, because a main is new on the path. So the closing leg lands on $\ell$ and
-closed there, a contradiction. \emph{Suppose now that the closing leg lands on $p$.} By Lemma~\ref{g:5.2} no other leg
+would have closed there, a contradiction. \emph{Suppose now that the closing leg lands on $p$.} By Lemma~\ref{g:5.2} no other leg
 lands on $p$. The leg itself does not land twice on $p$. So $p$ is a main, it is soft and loaded, and its whole leg is
 in the cycle. This leg did not close the path, so its last giver was not released at that time, by~(I) and since the end of
 the leg was new. By Remark~\ref{g:remarks}~(ii) it was not released later either. So the leg is full.

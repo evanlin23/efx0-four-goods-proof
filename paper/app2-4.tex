@@ -37,9 +37,9 @@ arc start at $q=q_k$. If only one good of $B_q$ is taken, then $q$ gets $\{t_q,k
 keeps, and the agent before $q$ must give only $t_q$. If all of $B_q$ is taken, then $q$ gets $E_q$. If $g\in E_q$, this
 uses $g$, and the agent before $q$ must give only $t_q$. If $g\notin E_q$, then $E_q$ is the whole base of the agent
 before $q$, and we go on with that agent. As $g\in E_{q_1}$, at the latest $q_1$ uses $g$. If $T=\{h,g\}$, only one good
-of $B_{q_k}$ is taken, so $g$ is used only once. In the end $e$ gives one good $t_{q_1}$. All goods that remain from $B_m$
-go to $J$, or from $B_e$ if $e\ne m$. Now use Lemma~\ref{g:3.4}(b) and (P1) of Lemma~\ref{g:2.3}. Agents of the chain get complete edges. The agent
-$q_1$ is not locked, as $g\in E_{q_1}\cap J$, so it rises, whether it keeps a good or gets $E_{q_1}$. For (c) the proof is the one for path arcs, word for word.
+of $B_{q_k}$ is taken, so $g$ is used only once. In the end $e$ gives one good $t_{q_1}$. All goods that remain from $B_m$,
+or from $B_e$ if $e\ne m$, go to $J$. Now use Lemma~\ref{g:3.4}(b) and (P1) of Lemma~\ref{g:2.3}. Agents of the chain get complete edges. The agent
+$q_1$ is not locked, as $g\in E_{q_1}\cap J$, so it rises, whether it keeps a good or gets $E_{q_1}$. The proof of (c) is the same as for path arcs.
 \qed\end{proof}
 
 \begin{lemma}[placement]\label{g:4.2}
@@ -59,7 +59,7 @@ different, since $E_{q_1}=\{t_{q_1},g\}$. Parents are unique, so the agents $y_g
 to $e$. Then go through $N$ in any order, one agent after another. If $K_j$ lies strictly inside one of the present
 bundles, then $j$ takes one good of $Y$ from this bundle. It takes a good of $K_j$, or the good $g$ if $K_j=B_{y_g}$. We
 say that $j$ \emph{shields itself}. After this $K_j$ is not strictly inside any bundle, because the bundles are disjoint
-and only get smaller. This is always possible, except if $K_j=B_e$. Indeed, if $K_j$ lies strictly inside the bundle of $e$ and $K_j\ne B_e$, then $K_j$ has a good of $Y$, since $|B_e|\le2$. If $K_j=B_e$, the procedure stops here with outcome (b). In that case $T=B_e$ is a claim on $e$, since it has two
+and only get smaller. This is always possible unless $K_j=B_e$. Indeed, if $K_j$ lies strictly inside the bundle of $e$ and $K_j\ne B_e$, then $K_j$ has a good of $Y$, since $|B_e|\le2$. If $K_j=B_e$, the procedure stops here with outcome (b). In that case $T=B_e$ is a claim on $e$, since it has two
 goods and none of them is needed. So $m$ has the root arc with $T=B_e$, $D=\emptyset$ and exit $j$, which is the
 exception in (b). The bundles $\{b_j,g\}$ contain no needed good, so they strictly contain no edge. From now on the
 bundles are those after all shields.
