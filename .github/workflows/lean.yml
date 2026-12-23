@@ -8,17 +8,23 @@ on:
 permissions:
   contents: read
 
-env:
-  PROJECT: lean   # the folder with lakefile.toml
-
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: lean          # the proof that an EFX0 allocation exists
+            check: ./check.sh
+          - project: lean_rounds   # the same proof with the bound on the number of rounds
+            check: ./check_rounds.sh
+    name: check (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
     defaults:
       run:
         shell: bash
-        working-directory: ${{ env.PROJECT }}
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v5
 
@@ -36,8 +42,8 @@ jobs:
 
       - uses: actions/cache@v5
         with:
-          path: ${{ env.PROJECT }}/.lake
-          key: lake-${{ runner.os }}-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain', 'lean/lakefile*') }}
+          path: ${{ matrix.project }}/.lake
+          key: lake-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles(format('{0}/lake-manifest.json', matrix.project), format('{0}/lean-toolchain', matrix.project), format('{0}/lakefile*', matrix.project)) }}
 
       # setup.sh finds the lake of elan, installs nothing, and fetches only the part of the Mathlib cache that is needed
       - name: Get the Mathlib cache
@@ -47,4 +53,4 @@ jobs:
         run: lake build
 
       - name: Check
-        run: ./check.sh
+        run: ${{ matrix.check }}
