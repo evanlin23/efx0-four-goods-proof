@@ -1,0 +1,218 @@
+[READ] choices made where the text leaves a choice (details in the header of this file)
+  R1 chains: "a fixed order of the agents" is the order of the indices
+  R2 case 6 with D = {g1, g2}: g1 is a random good of D
+  R3 4.2: shields in increasing order of the agents; one arc is chosen at random if there are several
+  R4 n_t, m_1 and the order of loading are random
+  R5 (E4): "inside a base that stays the same" means strictly inside
+  R6 7.3: nodes on the path are ordered main, agents landed on, next main, ...
+  R7 s(y) for a frozen y: n_t for z_t, otherwise the needing agent with the smallest index
+  R8 Lemma 3.3 is searched as in its proof (minimal edge inside J that is hard for somebody)
+  R9 3.5: the agent that takes J is a random one of those allowed
+[PAPER] the fixed instance with 6 agents and 12 goods
+  ok    the allocation {g0}, {g1}, {g2}, {g3,g4}, {g5,g7,g8}, {g6,g9,g10,g11} is complete and EFX0 for this instance, by the raw definition
+  reduction 1.1: agents deleted with their bundles: none; core agents [0, 1, 2, 3, 4, 5], core goods [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  perturbed values v' = 16 v + 2^r and classes: agent 0: {0: 145, 1: 114, 2: 68, 3: 56} (mild); agent 1: {0: 129, 1: 146, 2: 36, 3: 88} (not mild, locked); agent 2: {0: 97, 1: 82, 2: 148, 3: 136} (not mild, locked); agent 3: {3: 97, 4: 146, 5: 116, 6: 72} (not mild); agent 4: {4: 129, 5: 146, 7: 52, 8: 40} (not mild); agent 5: {6: 145, 9: 130, 10: 84, 11: 56} (mild, locked)
+  start state (bases): agent 0: [0], agent 1: [1], agent 2: [2], agent 3: [4], agent 4: [5], agent 5: [6]
+  round 1: key (Phi, Sigma, |C|, -Lambda) = (2, 22, 0, 0), the round ends with: Lemma 3.2 (own improvement)
+  round 2: key (Phi, Sigma, |C|, -Lambda) = (2, 25, 0, 0), the round ends with: Lemma 3.2 (own improvement)
+  round 3: key (Phi, Sigma, |C|, -Lambda) = (2, 30, 0, 0), the round ends with: Lemma 3.2 (own improvement)
+  round 4: key (Phi, Sigma, |C|, -Lambda) = (2, 33, 0, 0), the round ends with: Lemma 3.2 (own improvement)
+  round 5: key (Phi, Sigma, |C|, -Lambda) = (2, 34, 0, 0), the round ends with: valid split in Step 1
+  ok    the keys of the five rounds are those printed in the paper
+  ok    the algorithm needs 5 round(s) on the core; every round passes the independent checks
+  final allocation: {g0}, {g1,g3}, {g2,g8,g10,g11}, {g4}, {g5,g7}, {g6,g9}
+  ok    the final allocation of the algorithm is complete and EFX0 for the original values (raw definition); it differs from the allocation given above
+  (0 s)
+[PAPER2] the example of the Introduction and the numbers of the appendix on related work
+  ok    Introduction: removing b, c or d leaves at most 7 <= 8, so EFX holds; removing g leaves 9 > 8, so EFX0 fails
+  ok    Appendix: 6 agents, 12 goods, every agent values exactly four goods, six different valuations
+  ok    Appendix: the bundles of agents 3, 4, 5 are worth 15, 14, 25 to their owners; agent 2 values g3 at 8 < 9; agent 3 values the bundles of agents 4 and 5 at 7 and 4; agent 4 values the bundle of agent 3 at 8
+  ok    Appendix: agent 0 has 7 = 4 + 3, so its subset sums are not distinct
+  ok    Remark on the perturbation: after v' = 16 v + 2^j all 16 subset sums of every agent are distinct
+  ok    Appendix, third column of the table: agent 0 mild, agents 1 and 2 locked, agents 3 and 4 neither, agent 5 mild and locked (perturbed values)
+  (0 s)
+[GEN] general random instances, end to end (seed 101): reduction 1.1, perturbation, rounds, raw EFX0
+  ok    7000 instances (n = 2..10, m up to 3n, integer values with ties and zeros, at most 4 positive goods per agent, copies and shared tops), start = the state of "Regular states exist": 4904 have a core after the reduction, 19467 rounds (at most 17 per instance), every round passes the independent checks, 7000 final allocations are complete and EFX0 for the original values (raw definition)
+  ok    3000 further instances, start = a random regular state that is not greedy (1 to 12 random changes of bases): 2126 cores, 6408 rounds (at most 15), all checks pass, 3000 allocations EFX0 for the original values
+  (6 s)
+[STR] critical agents with shared tops and shared lower goods (seed 202)
+  ok    9000 instances (n = 2..10, many mild and locked agents, few tops), greedy start: 24903 rounds (at most 11), all checks pass, 9000 allocations EFX0 (raw)
+  ok    9000 instances, start = a random regular state (2 to 26 random changes of bases): 19360 rounds (at most 9), all checks pass, 9000 allocations EFX0 (raw)
+  (23 s)
+[PLANT] planted regular states (nodes, agents z_t, frozen agents, agents of S, soft agents around a small pile) and mutations of them (seed 303)
+  ok    222 runs of the 74 stored states (three seeds each, 652 rounds) and 38000 runs of planted and mutated states (n up to 20): 87697 rounds in all (at most 14 per instance), every round passes the independent checks, 38222 allocations EFX0 for the original values (raw)
+  info: 25129 planted or mutated states were not regular and were skipped
+  (65 s)
+[BRANCH] how often each branch of the text occurred in [GEN], [STR], [PLANT] (algorithm as stated)
+  3.5 easy cases:
+         3953  round ends: 3.5: nobody is live
+         5504  round ends: 3.5: a live free agent with an empty base
+           76  3.5: a soft agent takes a good from the agent with the empty base
+         2232  round ends: 3.5: S and U are empty
+  single-exchange improvements:
+        76400  round ends: Lemma 3.2 (own improvement)
+           52  round ends: cycle of successors of frozen agents
+         5157  round ends: Lemma 3.3 (hard edge in J)
+            9  round ends: 3.4(c) cycle of children, all locked
+           18  round ends: 3.4(c) cycle of children, not all locked
+           21  round ends: 4.2: own edge of the main in its zone (Step 1)
+           20  round ends: 4.2: own edge of the main in its zone (Step 2)
+          807  round ends: Lemma 5.1 (cycle of s through S)
+  Lemma 4.2:
+        26074  4.2(a) in Step 1
+         6608  4.2(b) in Step 1
+        18905  4.2(a) in Step 2
+        16161  4.2(b) in Step 2
+         6584  4.2(a) in Section 7
+        12563  4.2(b) in Section 7
+         8041  4.2 shield: a good of K_j
+          403  4.2 shield: the good g of a bundle B_y + g with K_j = B_y
+        26074  round ends: valid split in Step 1
+        18905  round ends: valid split in Step 2
+         6584  round ends: valid split in Section 7
+  loading, Steps 0 to 2:
+         1000  Step 0: a commit is loaded
+         6275  Step 1: root arc
+          333  Step 1: path arc
+          624  Step 2, first case: landing on j with K_j in Y (6.3)
+          280  Step 2, second case: hard root arc inside Y (v becomes lazy and committed)
+        13313  Step 2, third case: loaded with a hard arc, root arc
+          313  Step 2, third case: loaded with a hard arc, path arc
+         1355  Step 2, third case: loaded with a landing, root arc
+          276  Step 2, third case: loaded with a landing, path arc
+  Lemma 6.3 and Lemma 6.4:
+          398  6.3 (h1): head and whole leg
+          266  6.3 (h1): only the cycle, the leg returns to u
+          220  6.3 (h1): only the cycle, the leg ends at an agent it lands on
+          300  6.3 (h2, b in the pile (case 5)): head and whole leg
+            0  6.3 (h2, b in the pile (case 5)): only the cycle, the leg returns to u      <-- NEVER REACHED
+          231  6.3 (h2, b in the pile (case 5)): only the cycle, the leg ends at an agent it lands on
+          240  6.3 (h2, b held by the last giver (case 6)): head and whole leg
+          270  6.3 (h2, b held by the last giver (case 6)): only the cycle, the leg returns to u
+            0  6.3 (h2, b held by the last giver (case 6)): only the cycle, the leg ends at an agent it lands on      <-- NEVER REACHED
+            0  6.3 with a cheap leg (last giver released)      <-- NEVER REACHED
+          329  6.4, b in the pile (case 5)
+          290  6.4, b held by the last giver (case 6)
+  Section 7, the path:
+         6367  path: a loaded main
+        19147  path: a lazy main that is not loaded
+         3007  path: full leg of a loaded main
+          260  case 1
+          468  case 2
+          553  case 3
+         1161  case 4
+         4522  case 5
+         3662  case 5: direct leg (cheap)
+         5855  case 6
+          283  case 6: empty cost, full leg
+          256  case 6: two goods in the cost, 4.2(b) for g1, the arc is replaced
+          285  case 6: two goods in the cost, 4.2(a), g1 is held in the zone of v
+          301  release of an agent of S
+          482  release of a soft agent
+         5765  path: 1 leg(s) and going on
+         1675  path: 2 leg(s) and going on
+          295  path: 3 leg(s) and going on
+            0  path: 4 or more legs and going on      <-- NEVER REACHED
+  Lemma 7.2 and Lemma 7.3:
+         1161  7.2 closing: case 4, direct full leg to a node on the path
+          758  7.2 closing: the leg lands on an agent on the path
+          436  7.2 closing: the leg lands on its own end (loaded main)
+          271  7.2 closing: the leg lands on its own end (case 6)
+         2889  7.2 closing: the end of the leg is on the path (loaded main)
+         2739  7.2 closing: the end of the leg is on the path (case 6)
+         5460  7.2: cycle of 1 leg(s)
+         1653  7.2: cycle of 2 leg(s)
+          857  7.2: cycle of 3 leg(s)
+          284  7.2: cycle of 4 or more legs
+          267  7.2: the closing leg is cheap
+         1318  7.2: the cycle has a cheap leg before the closing leg
+        11328  carried out: full leg
+         2592  carried out: cheap leg
+          274  7.3 with p = v
+          279  7.3 with p before v on the path
+  rounds that end with the same (Phi, Sigma):
+          280  plateau: Step 2: new commit of a soft agent
+          468  plateau: case 2: new commit of a lazy main
+          619  plateau: Lemma 6.4
+          528  plateau: Lemma 7.3 (case 3)
+  ends of rounds in Sections 6 and 7:
+          280  round ends: Step 2: new commit of a soft agent
+          468  round ends: case 2: new commit of a lazy main
+          884  round ends: Lemma 6.3 (h1)
+         1041  round ends: Lemma 6.3 (h2)
+          619  round ends: Lemma 6.4
+         8254  round ends: Lemma 7.2 (closing)
+          553  round ends: Lemma 7.3 (case 3)
+  exchanges tested against (E1)-(E5) of Lemma 3.1: 94115
+  intermediate claims of the text, number of tests (a false claim would be a failure above):
+          783  (I) at the release: l is in S or was landed on in this leg, and b is not in D_l
+         4873  (I): if the path does not close, the last giver is not released
+          860  (h2): a good of K_z is in Y or in the zone of an agent that is not loaded
+         1660  (h2): u is not on the path
+         8054  3.4(a): E_q does not meet J for a locked q
+        32255  3.4(a): t_q is not in J
+        32255  3.4: a pair holder has at most one parent
+         3709  3.4: t_q lies in the base of the parent
+         2232  3.5: no frozen agents if S and U are empty
+          214  4.1: new bases on the path are pairs
+        19147  4.2: a lazy main has no edge in its own zone
+         1187  4.2: an edge strictly inside B_y + g has two goods
+         1187  4.2: no agent of Q has an edge strictly inside B_y + g
+        87477  4.2: the first agents of the g-paths are different
+        38353  4.2: the owner of a claim on e is not in Q
+        38353  4.2: the owner of a claim on e is not m
+         3731  5.2: every soft agent is the exit of at most one landing
+         2592  6.1: a cheap leg has b of z_t in T minus D
+          619  6.4: a node that is not loaded is lazy
+          290  6.4: if b lies in D_l, then l is not in C
+        22865  Section 5: T_m lies in region(m)
+        22865  Section 5: regions of loaded agents are disjoint
+        19147  Section 7: a main that is not loaded is lazy
+         7735  Section 7: each main is new on the path
+         1000  Step 0: a commit is an arc (exit not u, not in Q)
+         1000  Step 0: the costs of C are disjoint and in J
+         6608  Step 1: T meets zone(o)
+         6608  Step 1: the arc is hard
+         6608  Step 1: the cost is not empty
+        15257  Step 2: T_v meets zone(v)
+          280  Step 2: a hard root arc inside Y is K_v + g
+          624  Step 2: a landing with K_j in Y goes to a loaded agent
+        16161  Step 2: the cost is not empty
+         6608  after Step 1: an exit of a hard arc is frozen or in S
+        39499  arcs: T has at least two goods
+          260  case 1: all soft agents are loaded
+         5855  case 6: the cost has at most two goods
+          783  case 6: the cost lies in the pile
+          256  case 6: the cost of the new arc has at most one good
+         1866  case 6: the last giver is loaded
+          541  case 6: two goods in the cost only if T has three goods and meets B_e in one good
+          783  release: one good of D remains for the last giver
+          783  release: the last giver has one good in its base
+  NEVER REACHED (4 branches; they are not tested by this script):
+    - 6.3 (h2, b in the pile (case 5)): only the cycle, the leg returns to u
+    - 6.3 (h2, b held by the last giver (case 6)): only the cycle, the leg ends at an agent it lands on
+    - 6.3 with a cheap leg (last giver released)
+    - path: 4 or more legs and going on
+  ok    every counted branch is in the list of expected branches
+  (0 s)
+[VAR] broken variants: the same harness with one wrong rule; the independent checks must object
+  ok    variant "noshield" (Lemma 4.2 without the shielding: soft agents of N take no good): 1380 runs, the independent checks report 296 failures (145 efx, 151 split); 183 more reports come from the claims and stops of the algorithm itself
+      example: efx: the final allocation is not EFX0 for the original values
+  ok    variant "easy_nosoft" (3.5, second case: the agent with the empty base keeps all of J, soft agents take nothing): 1200 runs, the independent checks report 7 failures (3 efx, 4 split); 0 more reports come from the claims and stops of the algorithm itself
+      example: efx: the final allocation is not EFX0 for the original values
+  ok    variant "no_return" (release: D_l is not given back to the pile and l keeps holding it together with the new good): 1380 runs, the independent checks report 182 failures (91 efx, 91 split); 0 more reports come from the claims and stops of the algorithm itself
+      example: efx: the final allocation is not EFX0 for the original values
+  ok    variant "direct_full" (case 5: a direct leg is carried out in full, and b in D is not tested): 1380 runs, the independent checks report 87 failures (87 state); 0 more reports come from the claims and stops of the algorithm itself
+      example: state: after Lemma 7.2 (closing): the base of agent 4 is not disjoint from the others
+  ok    variant "skip_case3" (case 3 of Section 7 is left out): 1290 runs, the independent checks report 28 failures (28 state); 0 more reports come from the claims and stops of the algorithm itself
+      example: state: after Lemma 7.2 (closing): (V3): the base of agent 2 strictly contains an edge of agent 4
+  ok    variant "lazy_holds" (case 6: the last giver is not released; e(v) holds the cost D and the leg is full): 1380 runs, the independent checks report 182 failures (91 efx, 91 split); 0 more reports come from the claims and stops of the algorithm itself
+      example: efx: the final allocation is not EFX0 for the original values
+  ok    variant "skip_33" (Lemma 3.3 is assumed without the search for its exchange): 1200 runs, the independent checks report 135 failures (3 commit, 55 efx, 72 split, 5 state); 56 more reports come from the claims and stops of the algorithm itself
+      example: efx: the final allocation is not EFX0 for the original values
+  (9 s)
+[EXH] raw exhaustive search, independent of the proof: n = 3, m = 5, values in {0, 1, 2}
+  ok    every instance with 3 agents, 5 goods, values in {0, 1, 2} and at most 4 positive values per agent has an EFX0 allocation: 211 valuations, 1587986 instances up to permutation of the agents (multisets of 3 valuations), all 243 allocations tested by tables of the raw inequalities; the allocation found is checked again by is_efx0 in every instance
+  ok    3000 random instances of this family through the algorithm: 1598 have a core after the reduction, 4664 rounds, all checks pass, 3000 allocations EFX0 (raw)
+  (6 s)
+0 failure(s); 110 s

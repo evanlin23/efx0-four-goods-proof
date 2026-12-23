@@ -1,0 +1,17 @@
+%======================================================================
+\section{Related work, verification and open problems}\label{sec:concl2}
+
+\subsection{Related work}
+Complete \efxz{} allocations exist for three agents~\cite{ChaudhuryGM20}, for three types of agents~\cite{HVGNV25}, when $m\le n+4$ even for monotone valuations~\cite{Mahara21,CuiWW26}, for four agents and at most nine goods~\cite{AlkassarFM26}, and when every good is valued by at most two agents or the hypergraph of goods has large girth~\cite{ChristodoulouFKS23,AfshinmehrAMMS26,SgouritsaS25,KavianiSS24,LianeasSS26}. When any two agents share at most one relevant good, EF2X allocations exist, and EFX allocations that leave at most $\lfloor n/2\rfloor-1$ goods unallocated~\cite{KavianiSS24}. These conditions bound how goods are shared and not the number of goods an agent values, so they and ours are not comparable. An earlier preprint claims the case $m=n+4$ for additive valuations~\cite{Bratby26}. For monotone valuations that are not additive, complete EFX allocations need not exist~\cite{AkramiMMSW26}. Bounds on the number of relevant goods were studied for EFX by Viswanathan and Mehta~\cite{ViswanathanM24}, as discussed in Section~\ref{sec:intro}, and for \efxz{} with at most two~\cite{MrdEfx} and at most three~\cite{Repo} relevant goods. These two are manuscripts of the author with Lean formalizations and are not peer reviewed. Table~\ref{tab:rw} in Appendix~\ref{app:rw} gives details and the versions cited.
+
+The method follows~\cite{Repo}, where states, validity, the scale and exchanges along cycles appear in a simpler form. There every state that is not final has one improving exchange. Here a round may have to follow a path of exchanges before it finds an improvement.
+
+\subsection{What is verified, and how}
+\emph{Reading.} The paper has not been peer reviewed. The text of the proof was checked by several AI-assisted referee reads, with programs and by hand. There was no human referee.
+
+\emph{Tests.} The script \file{examples/check_examples.py} runs the proof as an algorithm in exact arithmetic. It checks every round from the raw definitions, namely that the state is regular, that the key rises, and that the final allocation is \efxz{} for the original values. It also checks that seven broken variants of the algorithm are caught. Appendix~\ref{app:ver} gives the counts and says which cases of the proof the runs did not reach. Tests are not a proof.
+
+\emph{Formal proof.} Theorem~\ref{thm:main} is proved in Lean~4 for natural-number values, with no \texttt{sorry} and only the standard axioms. Lemma~\ref{lem:real} passes to real values and is not formalized. The Lean proof proves the same theorem by a closely related proof. It is not a line by line check of this text, and some of its definitions differ. Appendix~\ref{app:ver} lists the differences, and Table~\ref{tab:lean} maps each part of the text to Lean.
+
+\subsection{Limits and open problems}
+The proof is an algorithm, but we give no bound on its running time. Each round can be carried out in polynomial time, and the key takes polynomially many values if every scale $\varphi_i$ uses a bounded range of integers. We have not checked this. Is there a polynomial algorithm for at most four relevant goods? Does every instance in which each agent positively values at most five goods have a complete \efxz{} allocation?

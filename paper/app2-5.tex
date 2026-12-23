@@ -1,0 +1,86 @@
+\section{Loading}\label{app2:5}
+
+\begin{definition}[loading]\label{g:loading}
+\emph{Loading} an agent $m\in S\cup U$ means to fix an arc of $m$ in the present pile, the arc $A_m$ with edge
+$T_m$, and to set its cost $D_m$ aside. The \emph{pile} $Y$ is the set of goods of $J$ that are not set aside. At the
+beginning $Y=J$. Put $\region(m)=\zone(m)\cup D_m$. So
+$T_m\subseteq\region(m)$, and regions of different loaded agents are disjoint. The goods $D_m$ are \emph{held}. They are
+held by $m$ if $m\in S$ or $m$ is soft, and by $e(m)$ if $m$ is committed. The bundles of the holders strictly contain no
+edge of another agent, because they are $T_m$, a claim, or a pair $\{h,g\}$ with base $\{h\}$ and without a needed good.
+For this we need that a root arc of a holder $m\in S\cup U$ with one good has $B_m\subseteq T_m$, that is, that $T_m$
+meets $\zone(m)$. Steps 1 and 2 show this before they load $m$.
+\end{definition}
+
+\begin{definition}[Step 0]\label{g:step0}
+Load every $u\in C$ with its commit. A commit is an arc.
+\end{definition}
+\begin{proof}
+The set $T_u$ is a claim on $e(u)$ and an edge of some agent $x\ne e(u)$. It has three goods, so $x$ has the base
+$\{a_x\}$ by Lemma~\ref{g:2.2}. Hence $x\ne u$ and $x\notin Q$, and $T_u$ is a hard root arc.
+\qed\end{proof}
+
+\begin{definition}[Step 1]\label{g:step1}
+Load the agents of $S$ one after another. For $o\in S$ use Lemma~\ref{g:4.2} with the present pile $Y$ and with $N$ the
+set of all soft agents. In case (a) we have a valid split. Here $Y$ is distributed and all other goods of $J$ are held.
+The agents that get goods of $Y$ are free, and they are not holders, since zones are disjoint and $N$ contains no loaded
+agent. Every other agent keeps its base, which contains no edge strictly by (V3).
+In case (b) load $o$ with the arc. This arc is hard, its cost is not empty, and $T$ meets $\zone(o)$.
+\end{definition}
+\begin{proof}
+The arc is not a landing, as $|B_o|=1$. The cost is not empty, as $T$ has two goods or is a path arc. If $T\subseteq Y$,
+then $T$ would strictly contain a soft edge by Lemma~\ref{g:3.3}, and would not be a claim.
+\qed\end{proof}
+
+\emph{After Step 1} extend $s$ to $S$ by letting $s(o)$ be the exit of $A_o$. An exit of a hard arc is not in $U$ or $Q$,
+and it is live. It does not have an empty base, as every live free agent has a nonempty base. So it is frozen or in
+$S$.
+
+\begin{lemma}\label{g:5.1}
+Following $s$ from an agent of $S$, or from a frozen agent, never repeats an agent. So such a walk ends with a step from
+some $z_t$ to its node $n_t$. In particular $U\ne\emptyset$.
+\end{lemma}
+\begin{proof}
+On a cycle carry out all arcs in full and pass the bases of frozen agents on. The costs are disjoint, zones are disjoint,
+and every agent on the cycle gets a complete edge. Nobody falls. (E3) holds, since an edge $T_o$ with three goods belongs to a root arc and is a claim on the mover $o$,
+and (E5) holds by the choice of $s(z_t)$. An exit
+rises, or it is frozen and the next agent gets a needed good and rises. So this is an improvement. Agents of $S$ and
+frozen agents have a successor, so the walk ends in $U$. The last step does not start in $S$, as exits of hard arcs are
+not in $U$. So it goes from a frozen $y$ to an agent of $U$ that needs the good of $B_y$. This good is the top $t$ of
+that agent, so $y=z_t$, and $s(z_t)=n_t$.
+\qed\end{proof}
+
+\begin{definition}[Step 2]\label{g:step2}
+Load the soft agents one after another. For $v$ use Lemma~\ref{g:4.2} with the present pile and with $N$ the set of the
+other soft agents that are not loaded. In case (a) we have a valid split. As in Step 1, the agents that get goods of $Y$ are not holders. Indeed $v$ and the agents of $N$ are not loaded, and $\zone(v)$ is disjoint from the zones of all loaded agents. In case (b) the cost is not empty, as
+$|B_v|=1$.
+\begin{itemize}
+\item \emph{If the arc is a landing on $j$ with $K_j\subseteq Y$,} then $j$ is loaded, and Lemma~\ref{g:6.3} (h1) gives
+  an improvement. Here Lemma~\ref{g:6.3} is used with an empty path and without released agents. The leg of $j$ uses
+  only the arcs of $j$, of soft agents loaded before $j$, and of agents of $S$, and all these agents are loaded.
+\item \emph{If the arc is a hard root arc with $T\subseteq Y$,} then by Lemma~\ref{g:3.3} $T$ strictly contains a soft
+  edge, and as $T$ is a claim on $v$, this is $K_v$. So $T=K_v\cup\{g\}$, since no edge has four goods. Move $v$ from $\{b_v\}$ to $K_v$. By
+  Lemma~\ref{g:3.1} the state is regular. The values $\Phi$ and $\Sigma$ are the same. The edges of the other agents and
+  the set $Q$ have not changed, so $T$ is still a claim on $v$. Let $u\in C$. The bases of its chain are the same, and a
+  new member of the chain would be some $q\in Q$ with $E_q=B_{e(u)}$, which does not exist. So $e(u)$ is the same. The
+  set $T_u$ is still a claim on $e(u)$, since $v$ now has only a need, and $D_u\subseteq J'$, since $D_u\cap Y=\emptyset$
+  and $K_v\subseteq Y$. So all commits of $C$ stay commits. Also $e(v)=v$ in $P'$, since a $q\in Q$ with
+  $E_q=K_v$ would have an edge strictly inside $T$. The cost $\{g\}$ is disjoint from the other costs, as $g\in Y$. So $C\cup\{v\}$ is a commit system, and $|C|$ rises. This is an
+  improvement.
+\item \emph{Otherwise} load $v$. Then $T_v$ meets $\zone(v)$. This is clear for path arcs.
+\end{itemize}
+\end{definition}
+
+So every landing arc goes to a soft agent that was loaded before, or in Section~\ref{app2:7} to any loaded soft agent.
+
+\begin{lemma}[landings]\label{g:5.2}
+Every soft agent $j$ is the exit of at most one landing, among the arcs of loaded agents and the arcs that are chosen in
+Section~\ref{app2:7}. For such an arc of $m$ the edge $K_j$ meets $\zone(m)$, and it lies inside $\zone(m)\cup D_m$.
+For a main $m$ of Section~\ref{app2:7} that is not loaded, $D_m$ is the cost of its arc. If case 6 replaces an arc, only
+the last one counts.
+\end{lemma}
+\begin{proof}
+Take the arcs in the order in which they are chosen.
+The edge $K_j$ meets $\zone(m)$, since otherwise $K_j\subseteq Y$, and such a landing is not kept. It is used at once, in Step 2 by
+Lemma~\ref{g:6.3}~(h1) and in Section~\ref{app2:7} by case~\ref{g:case1}, which is Lemma~\ref{g:6.3}~(h1) again. Lemma~\ref{g:6.3} uses Lemma~\ref{g:5.2} only for arcs chosen before this one. If $m'\ne m$ also had a landing on $j$, then $K_j\subseteq\zone(m')\cup D_{m'}$. But $\zone(m)$ meets
+neither $\zone(m')$ nor $J$.
+\qed\end{proof}

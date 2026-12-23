@@ -1,0 +1,57 @@
+%======================================================================
+\section{Overview of the proof}\label{sec:over2}
+
+Sections~\ref{app2:1} and~\ref{app2:2} and Appendices~\ref{app2:proofs} to~\ref{app2:8} contain all definitions and complete proofs. This section says what they do. Table~\ref{tab:map2} lists where each step is proved. The proof is an algorithm. It keeps a pair $(P,C)$ of a regular state and a commit system, and it works in rounds. A round ends with a valid split of $P$, which is an \efxz{} allocation by Lemma~\ref{g:2.1}, or with an \emph{improvement}, which is a pair with a larger key $(\Phi,\Sigma,|C|,-\Lambda)$. The key takes finitely many values, so the rounds end.
+
+\begin{table}[tb]
+\caption{The stages of a round and the results of each section or appendix.}\label{tab:map2}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+stage & section or appendix & results \\
+\midrule
+reduction and perturbation & \ref{app2:1}, \ref{app2:proofs} & \ref{g:1.1} \\
+states, edges, the scale, the key & \ref{app2:2}, \ref{app2:proofs} & \ref{g:2.1}, \ref{g:2.2}, \ref{g:2.3} \\
+exchanges and first facts & \ref{app2:3} & \ref{g:3.1}, \ref{g:3.2}, \ref{g:3.3}, \ref{g:3.4}, \ref{g:3.5} \\
+arcs and placement & \ref{app2:4} & \ref{g:4.1}, \ref{g:4.2} \\
+loading & \ref{app2:5} & \ref{g:5.1}, \ref{g:5.2} \\
+legs & \ref{app2:6} & \ref{g:6.1}, \ref{g:6.2}, \ref{g:6.3}, \ref{g:6.4} \\
+the path & \ref{app2:7} & \ref{g:7.1}, \ref{g:7.2}, \ref{g:7.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exchanges and what they give}\label{sec:exch2}
+
+\paragraph{One lemma for all exchanges.} Lemma~\ref{g:3.1} lists five conditions (E1) to (E5) on an exchange of bases. Goods of new bases with two or more goods come from $J$ or from free agents. Nobody moves down on the scale, except a \emph{faller}. A faller is an agent $z_t$ that gives its top $t$ to a low agent with the same top and takes its second good, or its pair $K$, in return. A new base with three goods is an edge that contains no smaller edge of another agent. And the pair $K_f$ of a faller $f$ at $\{b_f\}$ does not lie strictly inside any base. No new base has more than three goods. Under these conditions the new state is regular, and neither $\Phi$ nor $\Sigma$ falls. The exchange is an improvement if some $z_t$ receives a complete edge, or if an agent that is neither a faller nor the receiver of a top rises. Every exchange of the proof is an instance of this lemma.
+
+\paragraph{First facts.} In a round we may assume that no single exchange is an improvement. So a free agent cannot replace its base by a better set of at most two goods from its base and $J$ (Lemma~\ref{g:3.2}). A frozen agent has a \emph{successor} that needs its good, and following successors never repeats an agent. Every hard edge inside $J$ strictly contains a soft edge (Lemma~\ref{g:3.3}). A \emph{pair holder} $q\in Q$ has one edge $E_q$ with a good $t_q$ that lies in a base. It is a \emph{child} of an agent $y$ if $E_q\subseteq B_y\cup J$. Parents are unique and children form no cycle. The \emph{zone} of an agent $m$ of $S\cup U$ is the union of the bases of $m$ and of all its descendants (Lemma~\ref{g:3.4} and Definition~\ref{g:zone}). If nobody is live, or a live free agent has an empty base, or $S=U=\emptyset$, the round ends at once with a valid split (Lemma~\ref{g:3.5}).
+
+\paragraph{Arcs and placement.} Let $m\in S\cup U$ and let $Y\subseteq J$ be the goods that are still free. An \emph{arc} of $m$ in $Y$ is an edge $T$ of another agent $x$, the \emph{exit}, that is made of goods of the zone of $m$ and of a \emph{cost} $D\subseteq Y$ (Section~\ref{app2:4}). The agent $m$ can give its base away so that $x$ receives $T$ and nobody in the zone moves down (Lemma~\ref{g:4.1}). If $T$ is the pair $K_x$ of a soft agent $x$, the arc is a \emph{landing}. The placement lemma (Lemma~\ref{g:4.2}) is the only source of arcs. Either $Y$ can be given to agents of the zone of $m$ and to soft agents, one good each, so that no bundle strictly contains an edge of another agent. Or $m$ has an arc in $Y$.
+
+\subsection{What fails without the path}\label{sec:fails2}
+
+An arc of an agent of $S$ is an exchange that can be continued. Its exit is frozen or in $S$, the exit passes its own base on, and the walk goes on. No such walk returns to itself, since the cycle would be an improvement (Lemma~\ref{g:5.1}). So every walk ends when some $z_t$ hands its top to an agent of $U$ with top $t$. For the agents of $U$ this argument stops. A soft or lazy agent needs only its top $t$, and $z_t$ needs nothing. To free $t$, the agent $z_t$ must receive a complete edge, or it must fall. And the agent of $U$ at the start of the walk has given its base away and must be served by another walk. So only a closed cycle of walks is an exchange, and three things stand in its way.
+
+The arcs of a cycle need disjoint costs. A fall leaves $(\Phi,\Sigma)$ unchanged at best, so some arc of the cycle must be strict. And an exit that receives three goods may receive the pair $K_f$ of a faller inside them, which would violate condition (E4) of Lemma~\ref{g:3.1}. The key answers the last two points. A claim with three goods on the end of the chain of a lazy agent can be recorded as a \emph{commit}, which reserves its cost, and $|C|$ is the third entry of the key. The fourth entry counts lazy agents. Exchanges that leave $(\Phi,\Sigma)$ unchanged keep all commits (Lemma~\ref{g:7.1}).
+
+\subsection{Loading, legs and the path}\label{sec:path2}
+
+\paragraph{Loading before the path.} To \emph{load} an agent means to fix one arc for it and to set the cost aside. The \emph{pile} is the set of goods of $J$ that are not set aside. First every committed agent is loaded with its commit. Then the agents of $S$ are loaded one after another by Lemma~\ref{g:4.2}, and then all soft agents (Section~\ref{app2:5}). Each application ends the round with a valid split or gives an arc with cost in the present pile. Two kinds of arcs of a soft agent end the round with an improvement. One is a landing on a soft agent whose pair lies in the pile. The other is a hard edge inside the pile. Then the soft agent moves to its pair $K$, becomes lazy, and the edge becomes a new commit. Every soft agent is the exit of at most one landing (Lemma~\ref{g:5.2}). After loading only lazy agents without a commit are left.
+
+\paragraph{Legs.} A \emph{leg} starts with an arc of an agent of $U$, goes through landings and through the arcs of agents of $S$, and ends when the exit is some $z_t$, which hands $t$ to a fixed agent $n_t$ of $U_t$, the \emph{node} (Definition~\ref{g:6.1}). The agent whose arc has the exit $z_t$ is the \emph{last giver}. A leg is \emph{full} if $z_t$ receives its edge, and \emph{cheap} if $z_t$ takes only its second good and falls. A full leg is strict, and so is a cheap leg whose last giver is in $S$ (Lemma~\ref{g:6.2}). Lemma~\ref{g:6.3} carries out the leg of one loaded agent $u$ alone. This is possible when $u$ can first be served from the pile, either with its own pair $K_u$ or with its top, which $z_t$ gives up for a second good that lies in the pile. The same step for a lazy node that is not loaded lowers the number of lazy agents (Lemma~\ref{g:6.4}).
+
+\paragraph{The path.} The path follows legs from one agent of $U$, the \emph{main}, to the node at the end of its leg, which is the next main (Section~\ref{app2:7}). A loaded main uses its leg. A lazy main that is not loaded gets an arc from Lemma~\ref{g:4.2} with the present pile, or the round ends with a valid split. The first of six cases that applies is used.
+\begin{enumerate}
+\item The arc is a landing with the pair in the pile. Lemma~\ref{g:6.3} gives an improvement.
+\item The edge strictly contains the base at the end of the chain. It becomes a new commit.
+\item The edge has three goods and strictly contains the pair $K_{z_t}$ for a node $n_t$ on the path. Lemma~\ref{g:7.3} gives an improvement. There $z_t$ takes its pair, and the edge becomes a commit of $z_t$ if $(\Phi,\Sigma)$ does not rise.
+\item The exit is $z_t$ and $n_t$ is on the path. The path closes.
+\item The exit is $z_t$ and $n_t$ is new. If the second good of $z_t$ is in the cost, Lemma~\ref{g:6.3} or~\ref{g:6.4} gives an improvement. Otherwise the leg is cheap and costs nothing.
+\item Otherwise the cost has at most two goods. The leg is followed to its end. If it does not close the path, its last giver is \emph{released}. It gives its own cost back to the pile and holds the new cost in its place, and the leg is cheap. If the cost is empty, the leg is full and nobody is released.
+\end{enumerate}
+Each main is new, so the path closes or the round ends earlier. When the path closes, the legs of the cycle are carried out, each one full or cheap as it was built. Lemma~\ref{g:7.2} shows that goods are used once, that no edge handed out strictly contains the pair of a faller, and that one leg of the cycle is strict. So closing is an improvement in $(\Phi,\Sigma)$.
+
+\begin{proof}[of Theorem~\ref{thm:main}]
+By Lemma~\ref{g:1.1} all agents are critical with distinct subset sums. Start with a regular state and $C=\emptyset$. In each round, Lemma~\ref{g:3.5} gives a valid split, or loading and the path give a valid split or an improvement. The key rises with every improvement and has finitely many values. So some round ends with a valid split, which is an \efxz{} allocation by Lemma~\ref{g:2.1}.
+\end{proof}

@@ -1,0 +1,148 @@
+%======================================================================
+\section{States, the scale and the key}\label{sec:states2}\label{app2:2}
+
+The algorithm works with partial allocations in which every agent holds a small set of its own relevant goods. The goods that nobody holds are given out at the very end.
+
+\begin{definition}[states]\label{g:states}
+A \emph{state} $P$ gives every agent $i$ a \emph{base} $B_i\subseteq R_i$, and the bases are disjoint. The set $J$ is the set
+of goods in no base. An \emph{edge} of $i$ is an inclusion-minimal set $T\subseteq R_i\setminus B_i$ with
+$v_i(T)>v_i(B_i)$. An edge with one good is a \emph{need}, and its good is \emph{needed}. The state $P$ is \emph{valid} if
+the following three conditions hold.
+\begin{itemize}
+\item[(V1)] No good of $J$ is needed.
+\item[(V2)] No good in a base of two or more goods is needed.
+\item[(V3)] No base strictly contains an edge of another agent.
+\end{itemize}
+An agent is \emph{frozen} if its base is one needed good, and otherwise \emph{free}. In a valid state no good of $J$ and no
+good in the base of a free agent is needed. We use this all the time. An agent is \emph{safe} if
+$v_i(B_i)>v_i(R_i\setminus B_i)$, and then it has no edges. Otherwise it is \emph{live}. A set
+$B\subseteq R_i$ is called safe or live for $i$ in the same way. A \emph{split} gives every good of
+$J$ to a free agent. It is \emph{valid} if no resulting bundle strictly contains an edge of another agent.
+\end{definition}
+
+\noindent An edge of $i$ is a set of goods that would make $i$ envious if another agent held it together with one more good. Validity says that this does not happen yet, and that a good which some agent prefers to its whole base is the only good of its holder.
+
+\begin{lemma}[valid splits]\label{g:2.1}
+A valid split is an \efxz{} allocation.
+\end{lemma}
+
+\begin{definition}[admissible bases]\label{g:adm}
+Only these bases are allowed. They are the empty set, single goods, safe sets, pairs in $\{b,c,d\}$ worth more than $a$, the
+pair $\{c,d\}$ of a mild agent, and the pair $\{a,d\}$ of a locked agent. These bases are called \emph{admissible}.
+\end{definition}
+
+\begin{lemma}[edges at admissible bases]\label{g:2.2}
+All edges at admissible bases are admissible.
+\begin{itemize}
+\item[(a)] At $\emptyset$, $\{c\}$ and $\{d\}$, and for agents with three goods also at $\{b\}$, all edges are single goods.
+At $\{b\}$, with four goods, the edges are $\{a\}$, and also $\{c,d\}$ if $b<c+d$.
+\item[(b)] At $\{a\}$ the edges are the pairs in $\{b,c,d\}$ worth more than $a$, or $\{b,c,d\}$ alone if there is no such
+pair. So for a mild agent every edge at $\{a\}$ contains $b$ and a good of $K$.
+\item[(c)] At $\{c,d\}$ a mild agent has the only edge $\{a\}$.
+\item[(d)] Every other live admissible base with two or more goods has two goods and exactly one edge $E$. The edge $E$ has
+two goods and is safe. Table~\ref{tab2:edges} lists only these live pairs and defines a good $t$ of $E$. In its first row
+$r$ is the good of $\{b,c,d\}$ that is not in $B$.
+\end{itemize}
+\end{lemma}
+
+\begin{table}[tb]
+\caption{The edge $E$ and the good $t$ in Lemma~\ref{g:2.2}(d). In the first row $r$ is the good of $\{b,c,d\}$ that is not in $B$.}\label{tab2:edges}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+agent & base & $E$ & $t$\\
+\midrule
+not locked & a pair $B\subseteq\{b,c,d\}$ worth more than $a$ & $\{a,r\}$, the complement & $a$\\
+locked & $\{b,d\}$ & $\{a,c\}$ & $a$\\
+locked & $\{c,d\}$, if $c+d>a$ & $\{a,b\}$ & $a$\\
+locked & $\{a,d\}$ & $\{b,c\}$ & $b$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+So an edge with three goods occurs only at a base $\{a\}$. It is $\{b,c,d\}$, it is safe, and it is the only edge there.
+No edge has four goods.
+
+\begin{definition}[the scale]\label{g:scale}
+Let $\pi(B)=v(B)$, except $\pi(\{a,d\})=v(b)+v(d)$ for a locked agent. Let $\varphi_i$ be an integer function on the
+admissible bases of $i$ that is strictly increasing in $\pi$ and equal where $\pi$ is equal, with one exception. For a mild
+agent $\varphi(\{b\})=\varphi(\{c,d\})=0$ and $\varphi(\{a\})=1$. So for a mild agent $\emptyset$, $\{c\}$, $\{d\}$ have
+$\varphi<0$, and bases with $\pi(B)>a$ have $\varphi\ge 2$. (No admissible base of a mild agent other than $\{c,d\}$ has
+a value strictly between $b$ and $a$.) There are finitely many admissible bases, so $\varphi$ takes finitely many values.
+Such a $\varphi$ exists. Number the values of $\pi$ in increasing order. The only tie in $\pi$ is $\{a,d\}$ with $\{b,d\}$ for a locked agent. For a mild agent the values of $\{b\}$, $\{c,d\}$ and $\{a\}$ follow one another in this order, so the first two can get the number $0$ and the third the number $1$.
+\end{definition}
+
+\noindent Progress is measured on this scale and not by value. A mild agent at $\{b\}$ or at $\{c,d\}$ is exactly one step below its top, and its pair $\{c,d\}$ at $\{b\}$ is the only edge that does not rise on the scale.
+
+\begin{lemma}[properties of the scale]\label{g:2.3}
+Let $B$, $B'$ be admissible for $i$.
+\begin{itemize}
+\item[(P1)] If $T$ is an edge at $B$, then $\varphi(T)>\varphi(B)$, except that $\varphi(T)=\varphi(B)$ if $i$ is mild,
+$B=\{b\}$ and $T=\{c,d\}$.
+\item[(P2)] If $\varphi(B')\ge\varphi(B)$, then every need at $B'$ is a need at $B$, and every edge at $B'$ that is disjoint
+from $B$ contains an edge at $B$.
+\end{itemize}
+\end{lemma}
+
+\begin{definition}[kinds of agents in a state]\label{g:kinds}
+A mild agent is \emph{low} if its base is worth less than $a$, otherwise \emph{high}. An agent
+that is not mild is neither, so only mild agents are counted in $\Phi$ below. A \emph{soft} agent is mild, free,
+with base $\{b\}$. A \emph{lazy} agent is mild with base $\{c,d\}$. The set $U$ is the set of soft and lazy agents. Their
+only need is their top. For a good $t$ let $\low_t$ be the set of low agents with top $t$, and $U_t$ the set of agents of $U$
+with top $t$.
+
+The set $S$ is the set of live free agents with one good in the base that are not soft. The set $Q$ is the set of agents with
+a base as in Lemma~\ref{g:2.2}(d). They are free and have no needs. For $q\in Q$ let $E_q$ be the edge and $t_q$ the good
+$t$ of Table~\ref{tab2:edges}. So every live agent is frozen, or in $S$, $Q$ or $U$, or free with an empty base.
+Indeed a free live agent with one good is soft or in $S$, and one with two or more goods is lazy or in $Q$ by
+Lemma~\ref{g:2.2}.
+
+The edge $K_j$ of a soft agent $j$ is called a \emph{soft edge}. All other edges are \emph{hard}. So all hard edges of agents
+of $U$ are needs.
+\end{definition}
+
+\begin{definition}[regular states]\label{g:regular}
+The state $P$ is \emph{regular} if it is valid and admissible, and if for every good $t$ with $\low_t\ne\emptyset$ the set
+$\{t\}$ is the base of a mild agent with top $t$. This agent is $z_t$. It is frozen and has no needs. If
+$U_t\ne\emptyset$ we fix a member $n_t$ of $U_t$ and call it the \emph{node} of $t$. The choice of the nodes $n_t$ belongs to the state and may be made again in every
+state.
+\end{definition}
+
+\begin{lemma}[existence]\label{g:exist}
+Regular states exist.
+\end{lemma}
+
+\begin{definition}[chains]\label{g:chain2}
+The chain is defined in every regular state, whether it can be improved or not. For $u\in U$ put $u_0=u$. As long as some
+$q\in Q$ has $E_q=B_{u_i}$, let $u_{i+1}$ be the first such $q$ in a fixed order of the agents. This order is chosen once for the instance and is the same in all states. This ends by
+Lemma~\ref{g:chainend}. The last agent is called $e(u)$. The \emph{chain of $u$} is the set $\{u_0,u_1,\dots,e(u)\}$, and it
+contains $u$. No $q\in Q$ has $E_q=B_{e(u)}$. If $u$ is soft, then $e(u)=u$, since $|E_q|=2$. For $o\in S$ put $e(o)=o$,
+and the chain of $o$ is $\{o\}$.
+\end{definition}
+
+\begin{lemma}[chains end]\label{g:chainend}
+In a regular state the sequence $u_0,u_1,\dots$ of Definition~\ref{g:chain2} ends, for every $u\in U$.
+\end{lemma}
+
+\begin{definition}[claims and commits]\label{g:claims}
+Let $B_o$ have a free owner $o$. An edge $T\subseteq B_o\cup J$ of an agent $x\ne o$ is a \emph{claim} on $o$ if no edge of
+an agent other than $o$ lies strictly inside $T$. A \emph{commit} of a lazy agent $u$ is a claim $T_u\supsetneq B_e$ on
+$e=e(u)$. Its \emph{cost} is
+$D_u=T_u\setminus B_e\subseteq J$. A \emph{commit system} $C$ is a set of lazy agents, each with a commit, with pairwise
+disjoint costs. As $|B_e|=2$, the set $T_u$ has three goods. It is an edge of an agent $x\ne e$ with base $\{a_x\}$, by Lemma~\ref{g:2.2}.
+\end{definition}
+
+\begin{definition}[the key]\label{g:key}
+The number $\Phi$ is the number of high agents, $\Sigma$ is the sum of all $\varphi_i(B_i)$, and $\Lambda$ is the number of
+lazy agents. The \emph{key} of $(P,C)$ is $(\Phi,\Sigma,|C|,-\Lambda)$, ordered lexicographically. Here $C$ is
+always a commit system of $P$. An \emph{improvement} is
+a pair $(P',C')$ with $P'$ regular, $C'$ a commit system of $P'$, and a larger key. If $(\Phi,\Sigma)$ is larger we take
+$C'=\emptyset$.
+\end{definition}
+
+\noindent The first two entries of the key measure progress on the scale. The number $\Phi$ comes first because an agent $z_t$ may give up its top for its second good, which lowers its own $\varphi$ by one while the receiver rises by at least one. The last two entries decide between states with the same $(\Phi,\Sigma)$. Section~\ref{sec:over2} says what they are for.
+
+\smallskip\noindent\textbf{Standing assumption.}\label{g:fix} From now on fix $(P,C)$ with $P$ regular. We assume that there
+is no improvement and derive a valid split. Every step below is constructive. Where the text says ``contradiction'', it has
+built an improvement, and the algorithm goes on with it.

@@ -1,0 +1,458 @@
+first steps 1061794
+  first     795774   exchange checked
+  first     323080   arc by definition
+  first     219678   path length >=2
+  first     108156   old commit loaded
+  first      71539   cheap steps
+  first      66748   cycle has cheap leg
+  first      45655   path length >=3
+  first      42076   faller and three-good base
+  first      29914   slot at soft
+  first      18946   mix:close indirect|arc by definition|exchange checked
+  first      18158   slot at S
+  first      16944   mix:close loaded|arc by definition|exchange checked|path length >=2
+  first      16915   mix:self-start|arc by definition|exchange checked
+  first      12638   mix:close loaded|arc by definition|exchange checked
+  first      10748   mix:close direct|arc by definition|exchange checked|path length >=2
+  first      10444   mix:close loaded|exchange checked
+  first       7500   two or more fallers
+  first       6699   mix:close by landing|arc by definition|exchange checked|path length >=2
+  first       6305   mix:close loaded|exchange checked|old commit loaded
+  first       5844   mix:start, b in pile lazy node|arc by definition|exchange checked
+  first       5785   mix:close indirect|exchange checked
+  first       5654   mix:close indirect|arc by definition|exchange checked|path length >=2
+  first       5645   mix:self-start|arc by definition|exchange checked|path length >=2
+  first       5599   second try, case 6
+  first       5565   holders
+  first       5453   mix:self-start (cycle)|arc by definition|exchange checked
+  first       5451   mix:close loaded|exchange checked|path length >=2
+  first       4970   path length >=4
+  first       4830   mix:start, b held lazy node|arc by definition|exchange checked
+  first       4710   mix:close direct|arc by definition|exchange checked
+  first       4708   mix:self-start|exchange checked
+  first       4320   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first       4303   mix:close direct|exchange checked
+  first       4064   mix:start, b in pile lazy node|exchange checked
+  first       3941   mix:close loaded|arc by definition|exchange checked|old commit loaded|path length >=2
+  first       3676   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first       3503   cycle has closing cheap leg
+  first       3502   mix:close loaded|arc by definition|exchange checked|old commit loaded
+  first       3291   mix:close indirect|arc by definition|exchange checked|old commit loaded|path length >=2
+  first       3255   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first       3170   mix:close loaded|exchange checked|old commit loaded|path length >=2
+  first       3104   mix:close direct|exchange checked|path length >=2
+  first       2888   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first       2810   mix:close by landing|arc by definition|exchange checked|path length >=2|path length >=3
+  first       2775   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first       2475   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base
+  first       2282   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first       2060   mix:start, b held loaded node|arc by definition|exchange checked
+  first       1965   mix:close indirect|arc by definition|exchange checked|old commit loaded
+  first       1963   mix:self-start|arc by definition|exchange checked|path length >=2|path length >=3
+  first       1941   mix:start, b in pile loaded node|arc by definition|exchange checked
+  first       1850   mix:close direct|arc by definition|exchange checked|old commit loaded|path length >=2
+  first       1838   mix:close by landing|exchange checked|path length >=2
+  first       1816   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first       1671   mix:K-arc|arc by definition|exchange checked|path length >=2
+  first       1597   mix:self-start (cycle)|exchange checked
+  first       1592   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first       1551   7.1 with C not empty
+  first       1542   mix:start, b held lazy node|exchange checked
+  first       1489   second try, case 5
+  first       1403   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first       1390   mix:close direct|exchange checked|old commit loaded|path length >=2
+  first       1386   mix:self-start|exchange checked|path length >=2
+  first       1292   mix:self-start|arc by definition|exchange checked|old commit loaded
+  first       1262   mix:K-arc|arc by definition|exchange checked
+  first       1242   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first       1242   mix:K-arc|exchange checked
+  first       1218   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first       1215   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first       1196   mix:start, b held loaded node|arc by definition|exchange checked|faller and three-good base
+  first       1146   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first       1141   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|path length >=4
+  first       1132   second try, case 4
+  first       1074   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first       1065   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first       1058   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first       1041   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first       1040   mix:close direct|arc by definition|exchange checked|path length >=2|path length >=3
+  first       1038   mix:close indirect|exchange checked|old commit loaded|path length >=2
+  first       1002   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first        953   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|path length >=4
+  first        940   mix:start, b in pile lazy node|arc by definition|exchange checked|path length >=2
+  first        938   mix:K-arc|arc by definition|exchange checked|path length >=2|slot at soft
+  first        912   mix:start, b held loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded
+  first        903   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first        876   mix:close indirect|arc by definition|exchange checked|path length >=2|path length >=3
+  first        853   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft
+  first        833   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first        826   mix:close indirect|arc by definition|exchange checked|second try, case 6
+  first        811   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|path length >=2|slot at S
+  first        811   mix:close by landing|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        752   mix:close indirect|exchange checked|path length >=2
+  first        748   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first        733   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first        731   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded
+  first        715   mix:start, b in pile loaded node|exchange checked|faller and three-good base
+  first        694   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first        693   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first        682   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first        680   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|path length >=2
+  first        668   mix:close indirect|exchange checked|old commit loaded
+  first        666   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first        658   mix:start, b in pile loaded node|exchange checked|faller and three-good base|old commit loaded
+  first        642   mix:self-start (cycle)|arc by definition|exchange checked|path length >=2
+  first        641   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first        635   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first        622   mix:close indirect|arc by definition|exchange checked|path length >=2|slot at S
+  first        621   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2
+  first        613   mix:close direct|arc by definition|exchange checked|old commit loaded
+  first        600   mix:close indirect|arc by definition|exchange checked|old commit loaded|path length >=2|second try, case 6
+  first        586   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first        566   mix:start, b held lazy node|arc by definition|exchange checked|path length >=2
+  first        556   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 6
+  first        555   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft
+  first        546   mix:self-start|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        543   mix:K-arc|exchange checked|path length >=2
+  first        541   mix:start, b held loaded node (cycle)|arc by definition|exchange checked|old commit loaded
+  first        540   mix:start, b in pile loaded node|exchange checked
+  first        539   mix:start, b held loaded node|arc by definition|exchange checked|path length >=2
+  first        536   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|holders|path length >=2|slot at S
+  first        533   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first        527   mix:close direct|exchange checked|old commit loaded
+  first        521   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft|two or more fallers
+  first        516   mix:self-start (cycle)|arc by definition|exchange checked|old commit loaded
+  first        516   mix:close indirect|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        513   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first        507   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft
+  first        488   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at S
+  first        472   mix:self-start|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        463   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first        459   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first        454   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first        454   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first        450   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first        447   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first        437   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 5
+  first        425   mix:close by landing|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first        408   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first        384   mix:close direct|arc by definition|exchange checked|path length >=2|second try, case 4
+  first        382   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at S
+  first        381   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first        374   mix:close by landing|exchange checked|path length >=2|path length >=3
+  first        373   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first        372   mix:close direct|arc by definition|exchange checked|path length >=2|second try, case 6
+  first        371   mix:close indirect|arc by definition|exchange checked|path length >=2|second try, case 6
+  first        366   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|path length >=4
+  first        365   mix:self-start|exchange checked|old commit loaded
+  first        362   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|slot at soft
+  first        361   mix:self-start (cycle)|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        351   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at S
+  first        350   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first        344   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|second try, case 5
+  first        343   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|path length >=4|two or more fallers
+  first        338   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|path length >=2|second try, case 6|slot at S
+  first        335   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first        335   mix:close by landing|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        334   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first        332   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first        328   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2
+  first        314   mix:start, b held loaded node|exchange checked|faller and three-good base|old commit loaded
+  first        308   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first        307   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at S
+  first        306   mix:start, b held loaded node|arc by definition|exchange checked|faller and three-good base|path length >=2
+  first        305   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first        293   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first        286   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|path length >=3|slot at S
+  first        283   mix:start, b held lazy node|arc by definition|exchange checked|second try, case 6
+  first        282   mix:close indirect|arc by definition|exchange checked|holders|path length >=2|slot at S
+  first        279   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first        277   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|path length >=4|two or more fallers
+  first        275   mix:start, b held loaded node|exchange checked
+  first        273   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|second try, case 4|slot at S
+  first        272   mix:close by landing|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        271   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|old commit loaded|path length >=2|slot at S
+  first        267   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first        265   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first        255   mix:start, b in pile lazy node|arc by definition|exchange checked|path length >=2|slot at soft
+  first        251   mix:close by landing|arc by definition|exchange checked|path length >=2|path length >=3|path length >=4
+  first        247   mix:K-arc|arc by definition|cheap steps|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first        244   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 4|slot at S
+  first        240   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first        239   mix:start, b in pile lazy node|exchange checked|path length >=2
+  first        236   mix:self-start|exchange checked|path length >=2|path length >=3
+  first        230   mix:self-start|arc by definition|exchange checked|path length >=2|path length >=3|slot at soft
+  first        223   mix:K-arc|arc by definition|cheap steps|exchange checked|path length >=2|path length >=3|two or more fallers
+  first        222   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft
+  first        219   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first        216   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        214   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2
+  first        212   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft|two or more fallers
+  first        210   mix:close indirect|arc by definition|exchange checked|old commit loaded|second try, case 6
+  first        209   mix:close loaded|arc by definition|exchange checked|old commit loaded|path length >=2|second try, case 6
+  first        207   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 6|slot at S
+  first        207   mix:K-arc|arc by definition|cheap steps|exchange checked|path length >=2|slot at S|two or more fallers
+  first        206   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first        204   mix:start, b held loaded node|arc by definition|exchange checked|old commit loaded
+  first        196   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first        196   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|second try, case 6|slot at S
+  first        195   mix:start, b held loaded node|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        191   mix:self-start|arc by definition|exchange checked|path length >=2|path length >=3|path length >=4
+  first        190   mix:K-arc|arc by definition|cheap steps|exchange checked|path length >=2|two or more fallers
+  first        189   mix:close loaded|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        188   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|holders|old commit loaded|path length >=2|slot at S
+  first        183   mix:start, b held loaded node (cycle)|exchange checked|old commit loaded
+  first        183   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first        180   mix:start, b held loaded node|exchange checked|faller and three-good base
+  first        179   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first        176   mix:start, b in pile lazy node|7.1 with C not empty|arc by definition|exchange checked|old commit loaded
+  first        175   mix:self-start (cycle)|exchange checked|old commit loaded
+  first        174   mix:self-start|exchange checked|old commit loaded|path length >=2
+  first        170   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|two or more fallers
+  first        168   mix:K-arc|arc by definition|exchange checked|path length >=2|slot at S
+  first        166   mix:close by landing|arc by definition|exchange checked|path length >=2|path length >=3|slot at S
+  first        165   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first        162   mix:start, b in pile lazy node|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        162   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first        157   mix:start, b in pile loaded node|arc by definition|exchange checked|path length >=2
+  first        157   mix:close direct|exchange checked|path length >=2|path length >=3
+  first        157   mix:close direct|arc by definition|exchange checked|old commit loaded|path length >=2|second try, case 4
+  first        156   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first        155   mix:K-arc|arc by definition|exchange checked|path length >=2|path length >=3
+  first        148   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft|two or more fallers
+  first        145   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 5
+  first        142   mix:self-start (inner cycle)|arc by definition|exchange checked
+  first        141   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first        140   mix:start, b in pile lazy node|arc by definition|exchange checked|path length >=2|path length >=3
+  first        140   mix:K-arc|exchange checked|path length >=2|slot at soft
+  first        136   mix:self-start|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        136   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first        134   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first        132   mix:close loaded|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at S
+  first        132   mix:K-arc|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first        131   mix:close by landing|arc by definition|exchange checked|path length >=2|path length >=3|slot at soft
+  first        130   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first        130   mix:close indirect|exchange checked|second try, case 6
+  first        129   mix:start, b in pile lazy node|arc by definition|exchange checked|second try, case 5
+  first        126   mix:K-arc|arc by definition|cheap steps|exchange checked|faller and three-good base|holders|path length >=2|slot at S|two or more fallers
+  first        123   mix:start, b in pile lazy node|7.1 with C not empty|exchange checked|old commit loaded|path length >=2
+  first        123   mix:close by landing|exchange checked|old commit loaded|path length >=2
+  first        122   mix:self-start (cycle)|exchange checked|old commit loaded|path length >=2
+  first        119   mix:start, b held loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first        119   mix:close direct|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first        119   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first        118   mix:K-arc|arc by definition|cheap steps|exchange checked|path length >=2|slot at soft|two or more fallers
+  first        117   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first        116   mix:start, b held lazy node|7.1 with C not empty|arc by definition|exchange checked|old commit loaded
+  first        116   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at S
+  first        114   mix:K-arc|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2
+  first        109   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first        107   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first        107   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|slot at soft
+  first        107   mix:K-arc|arc by definition|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first        106   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first        106   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 6|slot at S
+  first        104   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first        104   mix:close indirect|cheap steps|cycle has closing cheap leg|exchange checked|path length >=2|slot at S
+  first        103   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first        102   mix:start, b held loaded node (cycle)|arc by definition|exchange checked|old commit loaded|second try, case 6
+  first         99   mix:start, b in pile loaded node|exchange checked|faller and three-good base|path length >=2
+  first         99   mix:self-start (cycle)|exchange checked|path length >=2
+  first         99   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first         98   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|path length >=4
+  first         98   mix:K-arc|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first         98   mix:K-arc|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2|slot at soft
+  first         96   mix:start, b in pile lazy node|7.1 with C not empty|exchange checked|old commit loaded
+  first         94   mix:start, b held lazy node|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2
+  first         94   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first         94   mix:K-arc|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         93   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         92   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         90   mix:K-arc|arc by definition|exchange checked|faller and three-good base|path length >=2
+  first         89   mix:start, b held loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded|second try, case 6
+  first         89   mix:K-arc|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         86   mix:close indirect|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         85   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         82   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|old commit loaded|path length >=2|slot at S
+  first         82   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first         81   mix:K-arc|7.1 with C not empty|arc by definition|exchange checked|old commit loaded
+  first         80   mix:start, b held lazy node|exchange checked|path length >=2
+  first         79   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first         74   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 6|slot at S
+  first         74   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2
+  first         73   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft
+  first         73   mix:close indirect|cheap steps|cycle has closing cheap leg|exchange checked|holders|path length >=2|slot at S
+  first         73   mix:K-arc|arc by definition|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         71   mix:close loaded|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         70   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first         70   mix:K-arc|7.1 with C not empty|exchange checked|old commit loaded
+  first         68   mix:start, b in pile loaded node|arc by definition|exchange checked|old commit loaded
+  first         68   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first         67   mix:close loaded|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|holders|old commit loaded|path length >=2|slot at S
+  first         67   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3
+  first         67   mix:close direct|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         67   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|path length >=4
+  first         67   mix:K-arc|cheap steps|exchange checked|path length >=2|two or more fallers
+  first         66   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|two or more fallers
+  first         65   mix:K-arc|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         64   mix:close by landing|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first         63   mix:close indirect|exchange checked|path length >=2|path length >=3
+  first         60   mix:close indirect|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first         59   mix:start, b in pile lazy node|7.1 with C not empty|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         58   mix:close indirect|exchange checked|old commit loaded|path length >=2|second try, case 6
+  first         54   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|slot at soft
+  first         52   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         52   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first         47   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first         47   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         46   mix:self-start|arc by definition|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first         44   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first         43   mix:close loaded|arc by definition|exchange checked|path length >=2|path length >=3
+  first         43   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at soft
+  first         43   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first         43   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft
+  first         43   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|path length >=4
+  first         42   mix:start, b held lazy node|exchange checked|second try, case 6
+  first         42   mix:close indirect|exchange checked|path length >=2|slot at S
+  first         42   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         40   mix:start, b in pile lazy node|exchange checked|path length >=2|slot at soft
+  first         39   mix:K-arc|exchange checked|faller and three-good base|path length >=2
+  first         38   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 5
+  first         37   mix:start, b held lazy node|7.1 with C not empty|exchange checked|old commit loaded
+  first         36   mix:close indirect|exchange checked|old commit loaded|second try, case 6
+  first         36   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at soft
+  first         35   mix:start, b held loaded node|exchange checked|path length >=2
+  first         35   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 6
+  first         35   mix:K-arc|7.1 with C not empty|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         33   mix:start, b in pile loaded node|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         33   mix:start, b held loaded node|exchange checked|old commit loaded|path length >=2
+  first         33   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first         33   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         32   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first         32   mix:K-arc|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first         32   mix:K-arc|7.1 with C not empty|exchange checked|old commit loaded|path length >=2
+  first         31   mix:K-arc|cheap steps|exchange checked|path length >=2|slot at S|two or more fallers
+  first         29   mix:start, b in pile loaded node|arc by definition|exchange checked|path length >=2|slot at soft
+  first         29   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|slot at S
+  first         29   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2
+  first         28   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|slot at S
+  first         28   mix:K-arc|cheap steps|exchange checked|path length >=2|path length >=3|two or more fallers
+  first         27   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|holders|path length >=2|second try, case 6|slot at S
+  first         25   mix:close indirect|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first         25   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|path length >=4|two or more fallers
+  first         24   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|second try, case 5
+  first         24   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         24   mix:K-arc|exchange checked|path length >=2|path length >=3
+  first         23   mix:start, b in pile lazy node|exchange checked|path length >=2|path length >=3
+  first         22   mix:start, b in pile loaded node|exchange checked|old commit loaded
+  first         22   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|second try, case 4|slot at S
+  first         22   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|path length >=4|two or more fallers
+  first         21   mix:K-arc|7.1 with C not empty|exchange checked|old commit loaded|path length >=2|slot at soft
+  first         20   mix:start, b held lazy node|7.1 with C not empty|exchange checked|old commit loaded|path length >=2
+  first         20   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         20   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2
+  first         20   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at S
+  first         20   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         19   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|slot at soft
+  first         19   mix:close indirect|exchange checked|path length >=2|second try, case 6
+  first         19   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3
+  first         19   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|path length >=3|slot at S
+  first         19   mix:K-arc|exchange checked|faller and three-good base|path length >=2|path length >=3
+  first         19   mix:K-arc|arc by definition|exchange checked|path length >=2|path length >=3|slot at soft
+  first         18   mix:start, b in pile loaded node|arc by definition|exchange checked|faller and three-good base|old commit loaded|second try, case 5
+  first         18   mix:start, b held loaded node|exchange checked|old commit loaded
+  first         18   mix:close loaded|exchange checked|old commit loaded|path length >=2|second try, case 6
+  first         18   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 5
+  first         18   mix:close indirect|exchange checked|holders|path length >=2|slot at S
+  first         18   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|path length >=2|path length >=3|two or more fallers
+  first         18   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|path length >=2|second try, case 6|slot at S
+  first         18   mix:close direct|exchange checked|path length >=2|second try, case 6
+  first         18   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 4|slot at S
+  first         18   mix:K-arc|exchange checked|path length >=2|slot at S
+  first         17   mix:start, b in pile loaded node|exchange checked|path length >=2
+  first         17   mix:start, b in pile lazy node|exchange checked|second try, case 5
+  first         17   mix:start, b in pile lazy node|7.1 with C not empty|exchange checked|old commit loaded|path length >=2|path length >=3
+  first         17   mix:start, b held loaded node|exchange checked|faller and three-good base|path length >=2
+  first         17   mix:start, b held loaded node|exchange checked|faller and three-good base|old commit loaded|second try, case 6
+  first         17   mix:start, b held loaded node|exchange checked|faller and three-good base|old commit loaded|path length >=2
+  first         17   mix:self-start|exchange checked|path length >=2|path length >=3|slot at soft
+  first         17   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft
+  first         17   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 6|slot at S
+  first         17   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         17   mix:close loaded|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first         17   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first         17   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|two or more fallers
+  first         17   mix:close indirect|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|holders|path length >=2|slot at S
+  first         17   mix:close direct|exchange checked|path length >=2|second try, case 4
+  first         17   mix:close direct|exchange checked|old commit loaded|path length >=2|second try, case 4
+  first         17   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|path length >=2|second try, case 6|slot at S
+  first         17   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         17   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         17   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first         17   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first         17   mix:K-arc|exchange checked|faller and three-good base|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         17   mix:K-arc|cheap steps|exchange checked|path length >=2|slot at soft|two or more fallers
+  first         17   mix:K-arc|cheap steps|exchange checked|path length >=2|path length >=3|slot at soft|two or more fallers
+  first         17   mix:K-arc|cheap steps|exchange checked|faller and three-good base|holders|path length >=2|slot at S|two or more fallers
+  first         17   mix:K-arc|7.1 with C not empty|exchange checked|old commit loaded|path length >=2|path length >=3|slot at soft
+  first         16   mix:start, b in pile loaded node|exchange checked|faller and three-good base|path length >=2|slot at soft
+  first         16   mix:start, b in pile loaded node|exchange checked|faller and three-good base|old commit loaded|path length >=2|slot at soft
+  first         16   mix:self-start|exchange checked|old commit loaded|path length >=2|path length >=3|path length >=4
+  first         16   mix:self-start (inner cycle)|exchange checked
+  first         16   mix:close direct|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|second try, case 6|slot at S
+  first         16   mix:close by landing|cheap steps|cycle has cheap leg|exchange checked|faller and three-good base|path length >=2|path length >=3|slot at S
+  first         15   mix:close loaded|cheap steps|cycle has closing cheap leg|exchange checked|faller and three-good base|old commit loaded|path length >=2|second try, case 6|slot at S
+  first         15   mix:close indirect|cheap steps|cycle has closing cheap leg|exchange checked|path length >=2|second try, case 6|slot at S
+  first         15   mix:close by landing|exchange checked|path length >=2|path length >=3|slot at soft
+  first         15   mix:close by landing|exchange checked|path length >=2|path length >=3|slot at S
+  first         15   mix:close by landing|exchange checked|path length >=2|path length >=3|path length >=4
+  first         13   mix:self-start|exchange checked|path length >=2|path length >=3|path length >=4
+  first          8   mix:start, b held loaded node (cycle)|exchange checked|old commit loaded|second try, case 6
+instances 530897 failures 0
+        2099   7.1 with C not empty
+      633729   arc by definition
+       90351   cheap steps
+       84840   cycle has cheap leg
+        4044   cycle has closing cheap leg
+     2049104   exchange checked
+       50467   faller and three-good base
+        6428   holders
+      169051   old commit loaded
+      318414   path length >=2
+       59404   path length >=3
+        5924   path length >=4
+        1296   second try, case 4
+        1727   second try, case 5
+        6561   second try, case 6
+       22318   slot at S
+       36172   slot at soft
+        8576   two or more fallers
+       10132 K-arc
+           6 Q cycle
+       13734 S cycle
+       26694 close by landing
+       66973 close direct
+       75478 close indirect
+      133789 close loaded
+      213114 edge in J
+           2 empty holder
+         604 frozen cycle
+       48147 new commit
+       23536 nobody live
+       67816 only Q
+     1357520 own
+           2 own K in tree
+          32 own edge in tree (S)
+       42401 self-start
+       11664 self-start (cycle)
+         178 self-start (inner cycle)
+        1463 soft to commit
+      272332 split at S
+      410283 split at lazy
+      287825 split at soft
+        8637 start, b held lazy node
+        7645 start, b held loaded node
+        1013 start, b held loaded node (cycle)
+       19566 start, b in pile lazy node
+       10312 start, b in pile loaded node

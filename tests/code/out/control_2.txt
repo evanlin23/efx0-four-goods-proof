@@ -1,0 +1,218 @@
+FAIL split is not EFX0: split at lazy
+inst 4 9
+4 0 41 3 26 2 20 4 13
+4 0 37 3 17 6 14 7 8
+4 0 40 3 17 5 14 1 10
+4 0 37 3 17 8 14 7 8
+1 8 22 100 
+first steps 428144
+  first     127954   arc by definition
+  first      68680   path length >=2
+  first      48638   old commit loaded
+  first      18761   cheap steps
+  first      13722   cycle has cheap leg
+  first      12901   mix:close indirect|arc by definition
+  first      12578   path length >=3
+  first       9621   slot at S
+  first       8114   mix:close loaded|arc by definition
+  first       5603   mix:close indirect|arc by definition|path length >=2
+  first       5084   mix:self-start|arc by definition
+  first       4360   holders
+  first       3950   mix:start, b in pile lazy node|arc by definition
+  first       3879   mix:close loaded
+  first       3768   cycle has closing cheap leg
+  first       3444   mix:close by landing|arc by definition|path length >=2
+  first       3035   second try, case 6
+  first       2986   mix:close indirect
+  first       2729   mix:self-start (cycle)|arc by definition
+  first       2488   mix:close loaded|old commit loaded
+  first       2333   slot at soft
+  first       2330   mix:start, b in pile lazy node
+  first       2142   mix:close loaded|arc by definition|old commit loaded|path length >=2
+  first       1933   mix:close indirect|arc by definition|cheap steps|cycle has cheap leg|path length >=2
+  first       1893   mix:close loaded|arc by definition|old commit loaded
+  first       1840   mix:close indirect|arc by definition|second try, case 6
+  first       1761   mix:close loaded|old commit loaded|path length >=2
+  first       1757   mix:close direct|arc by definition
+  first       1701   mix:close loaded|arc by definition|path length >=2
+  first       1659   mix:close indirect|arc by definition|old commit loaded|path length >=2
+  first       1654   mix:self-start|arc by definition|path length >=2
+  first       1468   mix:close direct|arc by definition|path length >=2
+  first       1457   mix:start, b held lazy node|arc by definition
+  first       1445   mix:close by landing|arc by definition|path length >=2|path length >=3
+  first       1395   mix:self-start
+  first       1271   mix:close direct
+  first       1232   mix:close indirect|arc by definition|old commit loaded
+  first       1085   mix:K-arc|arc by definition|path length >=2
+  first       1017   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|path length >=2
+  first        998   mix:start, b in pile loaded node|arc by definition
+  first        980   mix:close by landing|arc by definition|path length >=2|second try, case 6
+  first        867   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first        863   mix:close direct|arc by definition|path length >=2|path length >=3
+  first        806   mix:K-arc|arc by definition
+  first        803   mix:K-arc
+  first        786   mix:start, b in pile lazy node|arc by definition|path length >=2
+  first        779   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|path length >=2|slot at S
+  first        777   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|path length >=2|slot at S
+  first        776   second try, case 5
+  first        774   mix:close indirect|path length >=2
+  first        761   mix:self-start (cycle)
+  first        750   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|path length >=2|slot at S
+  first        743   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|path length >=2|slot at S
+  first        738   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first        729   mix:self-start|arc by definition|old commit loaded
+  first        725   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|path length >=2|slot at soft
+  first        713   mix:start, b held loaded node (cycle)|arc by definition
+  first        706   mix:start, b held loaded node|arc by definition
+  first        698   mix:close by landing|path length >=2
+  first        688   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|holders|path length >=2|slot at S
+  first        669   mix:self-start|arc by definition|path length >=2|path length >=3
+  first        636   mix:start, b in pile loaded node|arc by definition|path length >=2
+  first        615   mix:close by landing|arc by definition|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first        603   mix:start, b in pile lazy node|arc by definition|second try, case 5
+  first        603   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|holders|path length >=2|slot at S
+  first        600   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|path length >=2|slot at soft
+  first        580   mix:self-start (cycle)|arc by definition|path length >=2
+  first        567   mix:self-start (inner cycle)|arc by definition
+  first        561   mix:close loaded|arc by definition|path length >=2|path length >=3
+  first        552   mix:close indirect|old commit loaded|path length >=2
+  first        551   mix:start, b in pile loaded node|arc by definition|old commit loaded
+  first        541   mix:K-arc|arc by definition|path length >=2|path length >=3
+  first        516   mix:start, b held lazy node
+  first        516   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|path length >=2
+  first        512   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|holders|path length >=2|slot at S
+  first        506   mix:K-arc|arc by definition|cheap steps|path length >=2
+  first        501   mix:close indirect|arc by definition|cheap steps|cycle has closing cheap leg|holders|path length >=2|slot at S
+  first        497   mix:K-arc|arc by definition|cheap steps|path length >=2|path length >=3
+  first        477   mix:close direct|path length >=2
+  first        438   mix:close direct|arc by definition|old commit loaded|path length >=2
+  first        423   mix:close loaded|arc by definition|old commit loaded|path length >=2|path length >=3
+  first        412   mix:self-start|path length >=2
+  first        408   mix:close indirect|old commit loaded
+  first        395   mix:close loaded|path length >=2
+  first        392   mix:close direct|arc by definition|old commit loaded|path length >=2|path length >=3
+  first        392   mix:close by landing|arc by definition|old commit loaded|path length >=2|path length >=3
+  first        388   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|path length >=3
+  first        369   mix:K-arc|path length >=2
+  first        336   mix:close loaded|cheap steps|cycle has cheap leg|path length >=2
+  first        309   mix:start, b in pile loaded node|old commit loaded
+  first        309   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|holders|old commit loaded|path length >=2|slot at S
+  first        306   mix:start, b held loaded node (cycle)|arc by definition|old commit loaded
+  first        303   mix:close loaded|arc by definition|cheap steps|cycle has closing cheap leg|old commit loaded|path length >=2|slot at S
+  first        302   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|slot at S
+  first        298   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|holders|old commit loaded|path length >=2|slot at S
+  first        297   mix:close indirect|cheap steps|cycle has cheap leg|path length >=2
+  first        295   mix:close direct|old commit loaded|path length >=2
+  first        281   mix:start, b in pile lazy node|path length >=2
+  first        280   mix:close direct|arc by definition|old commit loaded
+  first        278   mix:start, b held loaded node|arc by definition|old commit loaded
+  first        275   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|path length >=3
+  first        274   mix:start, b in pile lazy node|arc by definition|old commit loaded
+  first        274   mix:self-start (cycle)|arc by definition|old commit loaded
+  first        268   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|slot at soft
+  first        267   mix:K-arc|arc by definition|old commit loaded|path length >=2|path length >=3
+  first        264   mix:close by landing|arc by definition|old commit loaded|path length >=2
+  first        255   mix:start, b in pile loaded node|arc by definition|old commit loaded|path length >=2
+  first        251   mix:self-start|arc by definition|old commit loaded|path length >=2|path length >=3
+  first        250   mix:K-arc|arc by definition|old commit loaded|path length >=2
+  first        248   mix:self-start|arc by definition|old commit loaded|path length >=2
+  first        244   mix:start, b in pile lazy node|old commit loaded|path length >=2
+  first        233   mix:start, b in pile lazy node|old commit loaded
+  first        227   mix:start, b in pile loaded node
+  first        225   mix:start, b in pile lazy node|arc by definition|old commit loaded|path length >=2
+  first        214   mix:self-start|old commit loaded
+  first        208   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2
+  first        191   mix:close by landing|path length >=2|path length >=3
+  first        180   mix:K-arc|cheap steps|path length >=2
+  first        163   mix:K-arc|old commit loaded
+  first        161   mix:close direct|cheap steps|cycle has cheap leg|path length >=2
+  first        159   mix:K-arc|arc by definition|old commit loaded
+  first        151   mix:close loaded|cheap steps|cycle has cheap leg|old commit loaded|path length >=2
+  first        148   mix:close by landing|old commit loaded|path length >=2|path length >=3
+  first        147   mix:close loaded|old commit loaded|path length >=2|path length >=3
+  first        137   mix:close direct|old commit loaded|path length >=2|path length >=3
+  first        129   mix:close indirect|second try, case 6
+  first        121   mix:close loaded|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|path length >=3
+  first        115   mix:close direct|path length >=2|path length >=3
+  first        110   mix:close loaded|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first        110   mix:K-arc|old commit loaded|path length >=2
+  first        106   mix:start, b held loaded node|old commit loaded
+  first         95   mix:close loaded|path length >=2|path length >=3
+  first         94   mix:self-start|old commit loaded|path length >=2|path length >=3
+  first         94   mix:self-start|old commit loaded|path length >=2
+  first         93   mix:self-start|path length >=2|path length >=3
+  first         93   mix:close direct|cheap steps|cycle has cheap leg|path length >=2|slot at S
+  first         92   mix:close direct|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|path length >=3
+  first         91   mix:start, b held loaded node
+  first         91   mix:close loaded|cheap steps|cycle has cheap leg|holders|old commit loaded|path length >=2|slot at S
+  first         91   mix:close direct|cheap steps|cycle has cheap leg|holders|path length >=2|slot at S
+  first         90   mix:close loaded|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|slot at S
+  first         90   mix:close loaded|cheap steps|cycle has cheap leg|holders|path length >=2|slot at S
+  first         90   mix:close direct|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first         89   mix:start, b in pile loaded node|path length >=2
+  first         89   mix:start, b in pile loaded node|old commit loaded|path length >=2
+  first         89   mix:close loaded|cheap steps|cycle has cheap leg|old commit loaded|path length >=2|slot at soft
+  first         89   mix:close indirect|cheap steps|cycle has closing cheap leg|holders|path length >=2|slot at S
+  first         89   mix:close direct|cheap steps|cycle has cheap leg|path length >=2|slot at soft
+  first         88   mix:close loaded|cheap steps|cycle has closing cheap leg|holders|old commit loaded|path length >=2|slot at S
+  first         88   mix:close loaded|cheap steps|cycle has cheap leg|path length >=2|slot at S
+  first         88   mix:K-arc|old commit loaded|path length >=2|path length >=3
+  first         88   mix:K-arc|cheap steps|path length >=2|path length >=3
+  first         87   mix:start, b held loaded node (cycle)|old commit loaded
+  first         87   mix:start, b held loaded node (cycle)
+  first         87   mix:close loaded|cheap steps|cycle has closing cheap leg|path length >=2|slot at S
+  first         87   mix:close loaded|cheap steps|cycle has closing cheap leg|holders|path length >=2|slot at S
+  first         87   mix:close direct|old commit loaded
+  first         87   mix:close by landing|cheap steps|cycle has cheap leg|path length >=2|path length >=3
+  first         87   mix:K-arc|path length >=2|path length >=3
+  first         86   mix:self-start (cycle)|old commit loaded
+  first         86   mix:close loaded|cheap steps|cycle has closing cheap leg|old commit loaded|path length >=2|slot at S
+  first         86   mix:close loaded|cheap steps|cycle has cheap leg|path length >=2|slot at soft
+  first         86   mix:close indirect|cheap steps|cycle has closing cheap leg|path length >=2|slot at S
+  first         86   mix:close by landing|old commit loaded|path length >=2
+  first         83   mix:self-start (cycle)|path length >=2
+  first         82   mix:close by landing|path length >=2|second try, case 6
+  first         81   mix:start, b in pile lazy node|second try, case 5
+  first         81   mix:self-start (inner cycle)
+instances 214714 failures 2174
+  F     2174 split is not EFX0: split at lazy
+      247783   arc by definition
+       24015   cheap steps
+       18590   cycle has cheap leg
+        4152   cycle has closing cheap leg
+        4928   holders
+       75085   old commit loaded
+       99411   path length >=2
+       15588   path length >=3
+           4   path length >=4
+         790   second try, case 5
+        3131   second try, case 6
+       11087   slot at S
+        2673   slot at soft
+        6834 K-arc
+           6 Q cycle
+        5462 S cycle
+       10303 close by landing
+       18603 close direct
+       39189 close indirect
+       53218 close loaded
+       83484 edge in J
+          47 frozen cycle
+       22361 new commit
+        6149 nobody live
+       26730 only Q
+      544876 own
+           3 own K in tree
+          11 own edge in tree (S)
+       13159 self-start
+        5844 self-start (cycle)
+         700 self-start (inner cycle)
+         626 soft to commit
+      117401 split at S
+      135149 split at lazy
+      142715 split at soft
+        2208 start, b held lazy node
+        1383 start, b held loaded node
+        1361 start, b held loaded node (cycle)
+       12197 start, b in pile lazy node
+        4033 start, b in pile loaded node

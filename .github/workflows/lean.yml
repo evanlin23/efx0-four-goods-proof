@@ -1,0 +1,50 @@
+name: Lean
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: lean   # the folder with lakefile.toml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ env.PROJECT }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install elan
+        working-directory: .
+        run: |
+          set -o pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the toolchain in lean-toolchain
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ env.PROJECT }}/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain', 'lean/lakefile*') }}
+
+      # setup.sh finds the lake of elan, installs nothing, and fetches only the part of the Mathlib cache that is needed
+      - name: Get the Mathlib cache
+        run: ./setup.sh
+
+      - name: Build
+        run: lake build
+
+      - name: Check
+        run: ./check.sh

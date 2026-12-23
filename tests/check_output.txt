@@ -1,0 +1,30 @@
+built 14 programs (35 s)
+Checks
+  ok   brute force, n=4 m=8: 8000 instances, each has an EFX0 allocation (2 s)
+  ok   brute force, n=5 m=8: 3000 instances, each has an EFX0 allocation (4 s)
+  ok   brute force, n=5 m=9: 1000 instances, each has an EFX0 allocation (5 s)
+  ok   random instances, n 3 to 10: 853036 instances, 0 failures (15 s)
+  ok   planted and mutated states, fuzz 2: 303263 instances, 0 failures (20 s)
+  ok   planted and mutated states, fuzz 3: 223933 instances, 0 failures (20 s)
+  ok   planted and mutated states, fuzz 4: 313422 instances, 0 failures (20 s)
+  ok   planted and mutated states, fuzz 5: 261056 instances, 0 failures (20 s)
+  ok   end to end with ties and zero goods, n up to 5: 3834704 instances, 0 failures (10 s)
+  ok   end to end with ties and zero goods, n up to 9: 3024075 instances, 0 failures (10 s)
+  ok   the referee's state for Lemma 6.4: 1000 instances, 0 failures (0 s)
+  ok   rare cases of the proof: 12 of 12 occurred in the fuzz runs
+Broken controls, one step of the proof changed. Each must be caught.
+  ok   control 1, case 3 is left out: CAUGHT, 66 failures in 179858 instances (10 s)
+  ok   control 2, the cost is not returned to the pile at a release: CAUGHT, 1306 failures in 135990 instances (10 s)
+  ok   control 3, soft agents do not shield themselves: CAUGHT, 13917 failures in 126442 instances (10 s)
+  ok   control 4, no test for b in the cost before a release: CAUGHT, 950 failures in 178371 instances (10 s)
+  ok   control 5, the closing leg is full although its last giver is released: CAUGHT, 300 failures in 293474 instances (20 s)
+  ok   control 6, the good g1 is held without the test in case 6: CAUGHT, 3 failures in 309272 instances (20 s)
+  ok   control 7, direct legs are full: CAUGHT, 1182 failures in 159208 instances (10 s)
+  ok   control 8, a leg alone ignores that it returns to itself: CAUGHT, 980 failures in 147063 instances (10 s)
+  ok   control 9, 6.4 without the condition that l is not in C: CAUGHT, 686 failures in 179847 instances (10 s)
+  ok   control 10, T need not be a claim, (E3) is dropped: CAUGHT, 234 failures in 149819 instances (10 s)
+  ok   control 11, a landing with K_j in the pile is not used at once: CAUGHT, 8930 failures in 106195 instances (10 s)
+  ok   control 12, soft agents are not loaded before the path: CAUGHT, 38586 failures in 199823 instances (10 s)
+  ok   control 9 on the referee's state for Lemma 6.4: CAUGHT, 1000 failures in 1000 instances (0 s)
+12 of 12 checks passed, 13 of 13 broken controls caught, 172 s
+ALL CHECKS PASSED

@@ -1,0 +1,4 @@
+instances 1000 failures 1000
+  F     1000 C: shape after 6.4 with b in the cost of a commit lazy node
+        1000   old commit loaded
+        1000 6.4 with b in the cost of a commit lazy node

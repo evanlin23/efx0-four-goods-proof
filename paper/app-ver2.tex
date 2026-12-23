@@ -1,0 +1,75 @@
+%======================================================================
+\section{Verification in detail}\label{app:ver}
+
+\paragraph{The formal proof.} Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib, for values that are natural numbers. The statement is \file{EFX.target4}. The sources are in the directory \file{lean/} of the repository \url{https://github.com/evanlin23/efx0-four-goods-proof} at the tag \texttt{v1.0.0}, and \file{check.sh} there builds the proof and prints the axioms. The model defines instances, allocations as maps from goods to agents, \efxz{} and the number of relevant goods. The proof has no \texttt{sorry} and uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It was replayed from a fresh copy of the sources. We do not claim continuous integration.
+
+The Lean proof proves the same theorem by a closely related proof. It is not a line by line check of the text of this paper. Table~\ref{tab:lean} says which Lean results do the work of each part of the text. A row does not mean that the statements are the same. The differences are these, for the text of this paper.
+\begin{itemize}
+\item \emph{Values.} Lean has natural numbers. Rational values reduce to this by scaling, and Lemma~\ref{lem:real} below passes to real values. That lemma is not formalized.
+\item \emph{Pair holders and children.} Lean splits $Q$ into a set $H$ and the rest, as the longer proof did. A member of $H$ holds a hard edge of an agent outside $Q$, or the edge of another member of $H$. Members of $H$ are never children and have successors. For a child $q$ that is not locked Lean asks only that $t_q$ lies in the base of the parent, where the text asks $E_q\subseteq B_y\cup J$. So zones and chains can differ too.
+\item \emph{Exits.} In the text an exit is never in $Q$. In Lean an exit can be in $H$, and a walk can stay in $H$ up to $z_t$. Lean has one extra step for this. It has no counterpart in the text, and the text does not need one.
+\item \emph{Existence, not an algorithm.} Lean takes a pair $(P,C)$ with the largest key and derives a contradiction if no regular state has a valid split. Chains are defined in every state and shown to end in states that are largest for $(\Phi,\Sigma)$.
+\item \emph{Steps.} Lean loads all of $S$ at once. It has one successor map without cycles in place of legs that may return to themselves. It closes the path with one argument through the last main. It makes the last giver cheap in every case~6, chooses the arc of a lazy main with a smallest cost from the start, has no case~2, uses case~3 only for agents that fall, and leaves the chain of $v$ in place in Lemma~\ref{g:7.3}. Its form of Lemma~\ref{g:6.4} is wider. There the good of $K$ may also lie in the zone of an agent of $S$ or of an agent of $U$ that is not committed.
+\end{itemize}
+These steps are proved in Lean with the Lean definitions. Nobody has proved them with the definitions of the text, so the text does not use them. The remark on the running time in Section~\ref{app2:8} is not in Lean.
+
+\begin{lemma}[real values]\label{lem:real}
+Let $v$ be an instance with real values $v_i(g)\ge0$. Then there is an instance $w$ with natural-number values on the same agents and goods, with $w_i(g)>0$ exactly if $v_i(g)>0$, such that every \efxz{} allocation for $w$ is an \efxz{} allocation for $v$.
+\end{lemma}
+\begin{proof}
+Consider the linear forms $v_i(g)$ and $v_i(A)-v_i(A')$ for agents $i$, goods $g$ and sets of goods $A$, $A'$. There are finitely many, and their coefficients are integers. Let $W$ be the set of all $w$ for which every one of these forms has the same sign, positive, zero or negative, as for $v$. The forms that vanish at $v$ define a subspace $L$ that is given by equations with integer coefficients, so the rational points of $L$ are dense in $L$. The other forms define an open subset of $L$, which contains $v$. So $W$ contains a rational point, and a positive multiple of it has integer entries and is in $W$. Its entries are not negative, since $w_i(g)$ has the sign of $v_i(g)$. An allocation $X$ is \efxz{} exactly if no form $v_i(X_j\setminus\{h\})-v_i(X_i)$ is positive, which depends only on the signs.
+\qed\end{proof}
+
+\noindent The proof in this paper works for real values directly. The lemma is needed only to pass from the Lean result to Theorem~\ref{thm:main} as stated.
+
+\begin{table}[!htbp]
+\caption{The parts of the text and the Lean results that do their work. Names are in the namespace \texttt{EFX.K4}, except \texttt{EFX.target4}.}\label{tab:lean}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+Text & Lean \\
+\midrule
+Theorem~\ref{thm:main} & \file{EFX.target4}, \file{main}, \file{theorem1} \\
+Lemma~\ref{g:1.1} & \file{lemma1_1}, \file{lemma1_2} \\
+Definitions~\ref{g:states}, \ref{g:adm}, \ref{g:scale} & \file{IsState}, \file{IsEdge}, \file{Valid}, \file{HasSplit}, \file{Adm}, \file{Tab}, \file{phi} \\
+Lemma~\ref{g:2.1} & \file{lemma2_1} \\
+Lemma~\ref{g:2.2} & \file{edge_adm}, \file{edge_low}, \file{edge_b}, \file{edge_a}, \file{edge_lazy}, \file{tab_of_live}, \file{tab_edge}, \file{edge_three} \\
+Lemma~\ref{g:2.3} & \file{P1}, \file{P2}, \file{P2K} \\
+Definitions~\ref{g:regular}, \ref{g:key}, Lemma~\ref{g:exist} & \file{TT}, \file{tt_nonempty}, \file{Better}, \file{Optimal}, \file{optimal_exists} \\
+Definitions~\ref{g:chain2}, \ref{g:claims} & \file{cend}, \file{Claim}, \file{IsCommit}, \file{CSys} \\
+Lemma~\ref{g:3.1} & \file{Flow}, \file{flow_state}, \file{flow_tt}, \file{flow_even}, \file{flow_strict}, \file{flow_phi}, \file{Run}, \file{run_strict}, \file{run_even} \\
+Lemma~\ref{g:3.2} & \file{lemma4_1} \\
+Definition~\ref{g:succ}, Lemma~\ref{g:3.3} & \file{no_frozen_cycle}, \file{frozen_walk}, \file{lemma4_3} \\
+Lemma~\ref{g:3.4}, Definition~\ref{g:zone} & \file{lemma4_4a}, \file{lemma4_4b}, \file{parent_unique}, \file{lemma4_5b}, \file{chainEnd_cend}, \file{zone_disj} \\
+Lemma~\ref{g:3.5} & \file{lemma4_9}, \file{lemma6_2} \\
+Definition~\ref{g:arcs} & \file{IsOption}, \file{IsLanding} \\
+Lemma~\ref{g:4.1} & \file{deliver_option}, \file{deliver_landing}, \file{deliver_good}, \file{self_land} \\
+Lemma~\ref{g:4.2} & \file{lemma6_3'}, \file{place_one} \\
+Definitions~\ref{g:loading}, \ref{g:step0}, \ref{g:step1} & \file{Ld}, \file{Ld.Ok}, \file{Hold}, \file{pile}, \file{Inv}, \file{lemma6_1}, \file{frame_exists}, \file{load_init} \\
+Lemma~\ref{g:5.1} & \file{lemma5_7}, \file{lemma6_2} \\
+Definition~\ref{g:step2}, Lemma~\ref{g:5.2} & \file{soft_commit}, \file{load_soft}, \file{load_all}, \file{Ld.land_unique} \\
+Definition~\ref{g:6.1}, Lemma~\ref{g:6.2} & \file{Ld.Nx}, \file{Ld.Acyc}, \file{Ld.end_exists}, \file{Ld.last_giver}, \file{run_strict}, \file{cycle_opt}, \file{cycle_S} \\
+Lemmas~\ref{g:6.3}, \ref{g:6.4} & \file{alone_self}, \file{alone_node}, \file{start_lazy} \\
+Definition~\ref{g:construction}, cases 1, 5, 6 & \file{main_arc}, \file{main_cost}, \file{main_leg}, \file{main_b}, \file{chp_ok}, \file{main_hold} \\
+Case 2 & not needed in Lean \\
+Case 3, Lemma~\ref{g:7.3} & \file{caseK}, \file{one_more} \\
+Case 4, Lemma~\ref{g:7.2} & \file{cycle_main}, \file{main_add} \\
+Invariant (I), Remark~\ref{g:remarks} & \file{Ld.Ok}, \file{Ld.Chs}, \file{Inv}, \file{PInv}, \file{path_step} \\
+Lemma~\ref{g:7.1} & \file{lemma7_8}, \file{Quiet}, \file{Quiet.csys} \\
+Section~\ref{app2:8} & \file{path_step}, \file{path_contradiction}, \file{core_split}, \file{main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The script.} The script is \file{paper/examples/check_examples.py} in the same repository at the same tag, with its stored output \file{check_output.txt}. It needs Python~3 and no packages, uses exact integer arithmetic, and has fixed seeds. It runs the algorithm of Appendices~\ref{app2:3} to~\ref{app2:7} as it is stated. Where the text assumes that no improvement exists, the script first searches for the exchange that the text describes and applies it. A second part of the script, which uses only the values, the bases and the commit system, checks every round from the definitions. It checks that the state is admissible, valid and regular, that $C$ is a commit system, that the key is strictly larger after an improvement, that a split is valid, and that the completed allocation is \efxz{} for the original values. The stored run takes about two minutes and ends with no failure. Its counts are as follows.
+\begin{itemize}
+\item \emph{Random instances.} $7{,}000$ general instances and $9{,}000$ instances of critical agents with shared tops are run from the start state of Lemma~\ref{g:exist}, and $3{,}000$ and $9{,}000$ more from random regular states. These runs have $70{,}138$ rounds.
+\item \emph{Planted states.} $74$ stored states with three seeds each and $38{,}000$ planted and mutated states with up to $20$ agents are run, with $87{,}697$ rounds. They are built to reach the path. The generator of these states is modelled on the test code that came with the written proof, so this part of the tests is not fully independent of it.
+\item \emph{Exchanges.} The conditions (E1) to (E5) of Lemma~\ref{g:3.1} are checked on $94{,}115$ exchanges, and about $40$ further claims of the text are tested where they are used. None failed.
+\item \emph{Cases.} The six cases of Definition~\ref{g:construction} occur $260$, $468$, $553$, $1{,}161$, $4{,}522$ and $5{,}855$ times. Lemma~\ref{g:6.4} is used $619$ times, Lemma~\ref{g:7.3} $553$ times, and $783$ agents are released.
+\item \emph{Broken variants.} Seven variants with one wrong rule each are run on the same instances, for example placement without shields, case~3 left out, or a cost that is not returned at a release. The checks report failures for every variant.
+\item \emph{Exhaustive search.} All $1{,}587{,}986$ instances, up to permutation of the agents, with three agents, five goods, values in $\{0,1,2\}$ and at most four positive values per agent have an \efxz{} allocation. This search does not use the proof.
+\end{itemize}
+
+\paragraph{What the script does not reach.} Four branches never occurred. They are Lemma~\ref{g:6.3} with a cheap leg, two of the four forms of Lemma~\ref{g:6.3} (h2) in which only the cycle is carried out, and a path with four or more legs that still goes on. Where the text leaves a choice, such as the node $n_t$, the order of loading, the order of the shields or the arc when several exist, the script makes one choice, at random or by index, and does not try all. The instances are small. Tests are not a proof.

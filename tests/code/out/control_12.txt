@@ -1,0 +1,293 @@
+FAIL landing on unloaded [in step, last=split at lazy]
+inst 3 7
+4 0 18 5 8 4 6 3 5
+4 0 37 3 17 5 15 4 14
+4 0 18 6 8 3 6 4 5
+1 30 40 
+FAIL walk leaves frozen/S [in step, last=split at lazy]
+inst 3 7
+4 0 28 5 13 2 12 1 10
+4 0 37 1 20 4 15 5 14
+4 0 28 6 13 2 12 1 10
+1 30 40 
+FAIL landing on unloaded [in step, last=nobody live]
+inst 3 7
+4 0 28 1 13 2 12 5 10
+4 0 37 1 20 5 15 4 14
+4 0 28 6 13 1 12 5 10
+1 30 40 
+FAIL landing on unloaded [in step, last=own]
+inst 4 8
+4 0 18 5 8 4 6 3 5
+4 0 37 3 17 5 15 4 14
+4 0 37 6 17 4 15 2 14
+4 7 37 3 17 5 15 4 14
+1 30 40 80 
+FAIL C: not lazy after new commit
+inst 2 6
+4 0 28 5 13 3 12 1 10
+4 0 38 5 20 1 14 4 12
+1 20 
+FAIL walk leaves frozen/S [in step, last=nobody live]
+inst 3 7
+4 0 28 5 13 2 12 1 10
+4 0 37 3 17 4 14 5 12
+4 0 28 6 13 2 12 1 10
+1 30 40 
+FAIL landing on unloaded [in step, last=only Q]
+inst 3 7
+4 0 18 5 8 4 6 3 5
+4 0 37 3 19 5 15 2 14
+4 0 37 6 17 5 15 2 14
+1 24 40 
+FAIL walk leaves frozen/S [in step, last=split at S]
+inst 3 7
+4 0 18 5 8 4 6 3 5
+4 0 37 3 17 5 15 2 14
+4 0 37 6 17 5 15 2 14
+1 8 40 
+FAIL landing on unloaded [in step, last=split at S]
+inst 3 7
+4 0 30 2 14 5 11 3 8
+4 0 37 3 19 5 15 2 14
+4 0 37 6 17 5 15 2 14
+1 24 40 
+FAIL unloaded soft [in step, last=nobody live]
+inst 3 7
+4 0 18 3 8 4 6 5 5
+4 0 37 3 19 5 15 2 14
+4 0 37 6 17 2 14 5 12
+1 24 40 
+FAIL walk leaves frozen/S [in step, last=own]
+inst 4 8
+4 0 18 4 8 5 6 3 5
+4 0 37 3 17 5 15 2 14
+4 0 37 6 17 2 15 5 14
+4 7 18 4 8 5 6 3 5
+1 8 40 80 
+FAIL unloaded soft [in step, last=split at lazy]
+inst 3 7
+4 0 46 1 22 5 18 4 10
+4 0 37 3 17 4 15 5 14
+4 0 37 6 17 4 15 2 14
+1 8 40 
+FAIL walk leaves frozen/S [in step, last=only Q]
+inst 3 7
+4 0 18 4 12 5 8 3 5
+4 0 37 3 17 5 15 4 14
+4 0 37 6 17 1 15 2 14
+1 30 40 
+FAIL landing on unloaded [in step, last=new commit]
+inst 3 7
+4 0 18 5 8 4 6 3 5
+4 0 37 1 17 5 15 2 14
+4 0 37 6 17 2 15 5 14
+1 24 40 
+FAIL landing on unloaded [in step, last=edge in J]
+inst 4 8
+4 0 18 3 13 5 8 4 6
+4 0 37 3 17 5 15 2 14
+4 0 37 6 17 5 15 2 14
+4 0 37 7 17 5 15 2 14
+1 24 40 80 
+FAIL unloaded soft [in step, last=own]
+inst 3 8
+4 0 18 3 8 4 6 5 5
+4 0 37 6 17 7 15 5 14
+4 0 37 6 17 2 15 5 14
+1 80 40 
+FAIL unloaded soft [in step, last=split at S]
+inst 3 7
+4 0 18 4 8 5 6 3 5
+4 0 37 1 19 5 15 2 14
+4 0 37 6 17 4 15 2 14
+1 24 40 
+FAIL walk leaves frozen/S [in step, last=edge in J]
+inst 4 8
+4 0 18 1 8 4 6 3 5
+4 0 37 3 17 5 15 2 13
+4 0 37 6 17 5 15 2 14
+4 0 37 7 17 5 15 2 13
+1 24 40 80 
+FAIL unloaded soft [in step, last=only Q]
+inst 3 7
+4 0 18 3 8 5 6 4 5
+4 0 37 3 17 5 15 2 14
+4 0 37 6 17 2 15 5 14
+1 24 40 
+FAIL walk leaves frozen/S [in step, last=close direct]
+inst 4 8
+4 0 18 5 8 4 6 3 5
+4 0 37 3 17 5 15 2 13
+4 0 37 6 17 5 15 2 14
+4 0 37 7 17 1 15 2 13
+1 24 40 80 
+FAIL landing on unloaded [in step, last=close loaded]
+inst 4 8
+4 0 38 1 20 4 16 5 10
+4 0 37 3 17 5 15 4 10
+4 0 35 6 17 2 14 7 8
+4 0 37 7 17 2 14 4 8
+1 30 40 80 
+FAIL walk leaves frozen/S [in step, last=close loaded]
+inst 4 8
+4 0 18 2 9 4 6 5 4
+4 0 40 3 17 4 14 5 12
+4 0 37 6 17 1 15 2 14
+4 0 37 7 17 3 15 1 14
+1 30 40 80 
+FAIL lazy own edge [in step, last=own]
+inst 3 7
+4 0 18 5 8 3 6 4 5
+4 6 37 2 24 3 17 5 15
+4 0 37 6 17 2 15 5 14
+1 24 40 
+FAIL walk leaves frozen/S [in step, last=new commit]
+inst 3 8
+4 0 27 5 14 1 11 4 8
+4 0 37 3 17 5 15 4 14
+4 0 37 6 17 1 15 2 14
+1 30 40 
+FAIL landing on unloaded [in step, last=start, b in pile lazy node]
+inst 3 8
+4 0 38 1 24 4 22 5 15
+4 0 37 3 17 5 15 4 14
+4 0 35 1 16 7 15 2 14
+1 30 84 
+FAIL landing on unloaded [in step, last=close direct]
+inst 4 9
+4 0 38 1 24 2 20 4 15
+4 0 37 1 17 5 15 4 14
+4 0 37 6 16 7 15 2 14
+4 0 37 8 17 5 15 4 14
+1 30 84 100 
+FAIL walk leaves frozen/S [in step, last=start, b in pile lazy node]
+inst 4 10
+4 0 27 6 13 5 9 4 6
+4 8 27 5 13 0 9 6 6
+4 0 37 6 16 2 14 7 9
+4 8 27 9 13 6 9 5 6
+1 100 84 200 
+FAIL landing on unloaded [in step, last=K-arc]
+inst 5 11
+4 0 27 6 13 5 9 4 6
+4 8 27 2 13 6 9 4 6
+4 0 37 9 16 2 14 7 9
+4 8 27 9 13 5 9 4 7
+4 0 37 10 16 2 14 7 9
+1 100 84 200 400 
+FAIL walk leaves frozen/S [in step, last=K-arc]
+inst 4 10
+4 0 17 7 8 2 6 3 4
+4 8 27 5 13 6 9 4 6
+4 0 37 6 22 2 14 7 9
+4 8 27 9 13 6 9 5 6
+1 100 40 200 
+first steps 648576
+  first     156038   arc by definition
+  first      82086   old commit loaded
+  first      61759   path length >=2
+  first      33887   mix:close indirect|arc by definition
+  first      17152   mix:close loaded|old commit loaded
+  first      16638   cycle has cheap leg
+  first      16638   cheap steps
+  first      15701   second try, case 6
+  first      12486   mix:close indirect|arc by definition|second try, case 6
+  first      11138   mix:close indirect
+  first       9511   mix:close direct|arc by definition
+  first       9441   mix:close direct
+  first       8821   mix:close direct|arc by definition|cheap steps|cycle has cheap leg|path length >=2
+  first       7429   mix:start, b in pile lazy node
+  first       7355   mix:start, b in pile lazy node|arc by definition
+  first       7231   mix:K-arc
+  first       7141   mix:K-arc|arc by definition
+  first       4933   mix:close direct|old commit loaded|path length >=2
+  first       4900   mix:close direct|arc by definition|old commit loaded|path length >=2
+  first       4722   mix:K-arc|arc by definition|path length >=2
+  first       2924   mix:close direct|cheap steps|cycle has cheap leg|path length >=2
+  first       2734   mix:close loaded|arc by definition|old commit loaded
+  first       2692   slot at S
+  first       2584   mix:close loaded|old commit loaded|path length >=2
+  first       2474   mix:start, b in pile loaded node|arc by definition|old commit loaded
+  first       2451   mix:close loaded|cheap steps|cycle has cheap leg|old commit loaded|path length >=2
+  first       2444   holders
+  first       2442   mix:close loaded|arc by definition|cheap steps|cycle has cheap leg|old commit loaded|path length >=2
+  first       2428   mix:start, b in pile loaded node|old commit loaded
+  first       2338   mix:close direct|old commit loaded
+  first       2327   mix:close direct|arc by definition|old commit loaded
+  first       2249   path length >=3
+  first       1782   mix:close indirect|second try, case 6
+  first       1611   mix:K-arc|path length >=2
+instances 344365 failures 57201
+  F     3641 C: not lazy after new commit
+  F      504 landing on unloaded [in step, last=K-arc]
+  F        3 landing on unloaded [in step, last=S cycle]
+  F       87 landing on unloaded [in step, last=close direct]
+  F        1 landing on unloaded [in step, last=close indirect]
+  F       52 landing on unloaded [in step, last=close loaded]
+  F      314 landing on unloaded [in step, last=edge in J]
+  F      543 landing on unloaded [in step, last=new commit]
+  F      982 landing on unloaded [in step, last=nobody live]
+  F      628 landing on unloaded [in step, last=only Q]
+  F        1 landing on unloaded [in step, last=own edge in tree (S)]
+  F     6893 landing on unloaded [in step, last=own]
+  F     1672 landing on unloaded [in step, last=split at S]
+  F     7619 landing on unloaded [in step, last=split at lazy]
+  F      231 landing on unloaded [in step, last=start, b in pile lazy node]
+  F       21 landing on unloaded [in step, last=start, b in pile loaded node]
+  F        1 lazy own edge [in step, last=new commit]
+  F        2 lazy own edge [in step, last=own]
+  F        5 unloaded soft [in step, last=K-arc]
+  F        3 unloaded soft [in step, last=close direct]
+  F        4 unloaded soft [in step, last=close indirect]
+  F        2 unloaded soft [in step, last=close loaded]
+  F       31 unloaded soft [in step, last=edge in J]
+  F        1 unloaded soft [in step, last=frozen cycle]
+  F       31 unloaded soft [in step, last=new commit]
+  F      180 unloaded soft [in step, last=nobody live]
+  F      109 unloaded soft [in step, last=only Q]
+  F      269 unloaded soft [in step, last=own]
+  F      277 unloaded soft [in step, last=split at S]
+  F     1314 unloaded soft [in step, last=split at lazy]
+  F       17 unloaded soft [in step, last=start, b in pile lazy node]
+  F        6 unloaded soft [in step, last=start, b in pile loaded node]
+  F       41 walk leaves frozen/S [in step, last=K-arc]
+  F      432 walk leaves frozen/S [in step, last=close direct]
+  F        1 walk leaves frozen/S [in step, last=close indirect]
+  F      272 walk leaves frozen/S [in step, last=close loaded]
+  F      239 walk leaves frozen/S [in step, last=edge in J]
+  F      350 walk leaves frozen/S [in step, last=new commit]
+  F     2244 walk leaves frozen/S [in step, last=nobody live]
+  F     1326 walk leaves frozen/S [in step, last=only Q]
+  F     5425 walk leaves frozen/S [in step, last=own]
+  F     4043 walk leaves frozen/S [in step, last=split at S]
+  F    16617 walk leaves frozen/S [in step, last=split at lazy]
+  F      731 walk leaves frozen/S [in step, last=start, b in pile lazy node]
+  F       36 walk leaves frozen/S [in step, last=start, b in pile loaded node]
+      244308   arc by definition
+       21191   cheap steps
+       21191   cycle has cheap leg
+        2644   holders
+      168375   old commit loaded
+       93963   path length >=2
+        2731   path length >=3
+       16988   second try, case 6
+        2904   slot at S
+       21797 K-arc
+           7 Q cycle
+        5478 S cycle
+       68972 close direct
+       66293 close indirect
+       66744 close loaded
+      129332 edge in J
+         146 frozen cycle
+       61597 new commit
+       68334 nobody live
+       49685 only Q
+      929435 own
+          10 own edge in tree (S)
+      154217 split at S
+      319139 split at lazy
+           4 start, b held lazy node
+       15974 start, b in pile lazy node
+        5907 start, b in pile loaded node

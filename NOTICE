@@ -1,0 +1,16 @@
+efx0-four-goods-proof
+Copyright 2026 Evan Lin
+
+The Lean formalization, code, data and notes in this repository are licensed under the Apache License,
+Version 2.0 (see LICENSE). The paper in paper/ (LaTeX sources and PDF) is not covered by that license;
+all rights to it are reserved. This reservation does not cover two third-party files in paper/,
+llncs.cls and splncs04.bst. They are unmodified copies from the package llncs, version 2.26, on CTAN
+(https://ctan.org/pkg/llncs), Copyright 1996-2025 Springer, and are under the license of that package, CC BY 4.0
+or later (https://creativecommons.org/licenses/by/4.0/). The header of splncs04.bst also names Maurizio Patrignani
+and Patrick W Daly (Copyright 1994-2007) and the LaTeX Project Public License, version 1 or later.
+
+lean/Lean4k/Model.lean comes from MRD.lean in evanlin23/mrd-efx (https://github.com/evanlin23/mrd-efx),
+tag v1.2.0, by Evan Lin and Gerald Osterhaus, licensed under the Apache License, Version 2.0, by way of
+lean/EFX/Model.lean in evanlin23/efx0-three-goods at commit 5c777a2. The definitions are the same. Changed are
+the comments, the namespace (from MRD to EFX) and the binding of the instance in numRelevant. The other files of
+this repository were extracted from a private research workspace.

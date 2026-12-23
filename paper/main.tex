@@ -1,0 +1,57 @@
+\documentclass[runningheads,11pt,envcountsame,envcountsect]{llncs}
+\input{preamble}
+\begin{document}
+
+\title{\efxz{} Allocations with at Most Four Relevant Goods}
+\titlerunning{\efxz{} Allocations with at Most Four Relevant Goods}
+
+\author{Evan Lin}
+\authorrunning{E. Lin}
+\institute{University of Illinois Urbana-Champaign}
+
+\maketitle
+
+\begin{abstract}
+An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof is an algorithm. It keeps a partial allocation, called a state, with a key of four integers, and tries to give out the unallocated goods. If this fails, goods are exchanged along walks of agents in which every agent receives a set that it prefers to its holding, and the walks close a cycle that gives a state with a larger key. The new difficulty compared with three goods is an agent whose best good is worth more than its second and third goods together. Such an agent, when it holds its best good, envies a bundle only if the bundle contains its three other goods, and exchanges must not create such a bundle. The text of the proof was checked by AI-assisted referee reads, with no human referee. The theorem is also proved in Lean~4 for natural-number values, by a closely related proof, and a script runs the algorithm and checks every round on small instances.
+\keywords{Fair division \and Indivisible goods \and EFX \and Exchange cycles}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $N$ be a set of $n\ge1$ agents that share a set $M$ of $m$ indivisible goods and have nonnegative additive valuations $v_i(S)=\sum_{g\in S}v_i(g)$. An allocation $X$ assigns every good to exactly one agent, so no good is left out, and $X_i$ is the bundle of agent $i$. It is \emph{\efxz{}} if
+\[
+  v_i(X_i)\ \ge\ v_i(X_j\setminus\{h\})\qquad\text{for all } i\ne j \text{ and all } h\in X_j,
+\]
+while \emph{EFX} requires this only for goods $h$ with $v_i(h)>0$~\cite{AmanatidisBFV22}. So \efxz{}, which is also called strong EFX, implies EFX, and the two notions coincide when all values are positive. Whether complete EFX allocations always exist for additive valuations is open. They exist in special cases~\cite{ChaudhuryGM20,HVGNV25,Mahara21,CuiWW26,AlkassarFM26,Bratby26,AfshinmehrAMMS26,ChristodoulouFKS23,SgouritsaS25,KavianiSS24,LianeasSS26}, which Table~\ref{tab:rw} in Appendix~\ref{app:rw} lists. A good $g$ is \emph{relevant} for agent $i$ if $v_i(g)>0$. If every agent has at most two relevant goods, serial dictatorship gives an \efxz{} allocation~\cite{MrdEfx}. If every agent has at most three, an \efxz{} allocation exists and can be computed with at most $4n$ trades~\cite{Repo}. That paper asks whether four relevant goods can be handled as well. This paper answers the question.
+
+\begin{theorem}\label{thm:main}
+Every instance with $n\ge1$ agents and nonnegative additive valuations in which every agent positively values at most four goods has a complete \efxz{} allocation.
+\end{theorem}
+
+\paragraph{What is new.} A literature search did not find the statement of Theorem~\ref{thm:main} elsewhere.\footnote{The search ran up to 23 December 2026 (arXiv, the web, Zenodo, OpenAlex, Crossref). Google Scholar and some conference programmes could not be reached.} The closest earlier work is the extended abstract of Viswanathan and Mehta~\cite{ViswanathanM24}. It announces, with a proof sketch, that EFX allocations exist and can be found in polynomial time when every agent values at most four goods. Their notion is EFX, in which only positively valued goods are removed, and their sketch gives the goods that nobody values to an arbitrary agent. We prove the stronger \efxz{} version, in which any good may be removed. Theorem~\ref{thm:main} therefore implies the existence part of their statement. Our proof is an algorithm, but we give no bound on its running time. The usual perturbation argument does not pass from EFX to \efxz{} here. It replaces zeros by small positive values~\cite[Proposition~2.3, for instances with a bounded number of different values]{AmanatidisBFHV21}. This makes every good relevant for every agent, so the perturbed instance leaves the class. Let an agent value four goods $a$, $b$, $c$, $d$ at $8$, $4$, $3$, $2$ and hold $a$, and let another bundle be $\{b,c,d,g\}$ with $v(g)=0$. Removing $b$, $c$ or $d$ leaves at most $7$, so EFX holds. Removing $g$ leaves $9>8$, so \efxz{} fails.
+
+The other existence results for complete \efxz{} allocations in Table~\ref{tab:rw} bound a quantity that our model leaves free. These are the number of agents, the number of goods compared with the number of agents ($m\le n+4$~\cite{Mahara21,CuiWW26}), the number of agents that value a good, the girth of the hypergraph of goods, the number of distinct valuations, and the number of relevant goods when it is at most three. Appendix~\ref{app:rw} gives an instance with six agents and twelve goods that none of them covers, checks it against each row, and shows an \efxz{} allocation for it.
+
+The proof for three goods~\cite{Repo} does not extend directly. There an agent can be made envious by a bundle only through one pair of goods, and the agents that hold such pairs never move again. With four goods an agent has up to three pairs worth more than its best good, a pair holder can still improve, and for some agents the dangerous set has three goods. 
+
+\paragraph{How the proof works.} Agents that can leave with at most one good do so, and the values are perturbed so that no two sets of goods have the same value for an agent (Section~\ref{sec:red2}). Every remaining agent holds a \emph{base}, a small set of its relevant goods, and the other goods are set aside. Bases are ranked on an integer scale, and a state has a \emph{key}, a vector of four integers (Section~\ref{sec:states2}). The proof is an algorithm that works in rounds. A round tries to give out the goods that were set aside, which gives an \efxz{} allocation. If this fails, every agent that could take them is blocked by another agent, and the blocked agent can give its base to the blocking agent, which passes its own base on, and so on along a walk. The round follows such walks until they close a cycle, and the exchange along the cycle gives a state with a larger key (Section~\ref{sec:over2}). Sections~\ref{sec:red2} and~\ref{sec:states2} are complete except for proofs, which are in Appendix~\ref{app2:proofs}. Section~\ref{sec:over2} is an overview, and the full argument is in Appendices~\ref{app2:3} to~\ref{app2:8}.
+
+\input{sec-red2}
+\input{sec-states2}
+\input{sec-tour2}
+\input{sec-concl2}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\appendix
+\input{app2-proofs}
+\input{app2-3}
+\input{app2-4}
+\input{app2-5}
+\input{app2-6}
+\input{app2-7}
+\input{app2-8}
+\input{app-rw2}
+\input{app-ver2}
+\end{document}

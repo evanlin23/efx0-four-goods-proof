@@ -1,0 +1,29 @@
+skipped 215
+instances 448915 failures 0
+       52460   arc by definition
+        1100   cheap steps
+        1100   cycle has cheap leg
+      844260   exchange checked
+        6848   path length >=2
+          21 Q cycle
+       41829 S cycle
+        2161 close by landing
+        1193 close direct
+        2136 close indirect
+        1664 close loaded
+       49921 edge in J
+          90 empty holder
+        1669 frozen cycle
+         102 nobody live
+        1244 only Q
+      741849 own
+          93 own K in tree
+          12 own edge in tree (S)
+         476 self-start
+          97 self-start (cycle)
+          62 soft to commit
+      299582 split at S
+       41297 split at lazy
+      106600 split at soft
+        1055 start, b in pile lazy node
+          22 start, b in pile loaded node

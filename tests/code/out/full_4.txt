@@ -1,0 +1,24 @@
+agents removed by the reduction 34681919
+instances 8013474 failures 0
+       10241   arc by definition
+     3447918   exchange checked
+           5   old commit loaded
+           4   path length >=2
+          24 Q cycle
+       12808 S cycle
+           4 close by landing
+           9 close direct
+           4 close indirect
+        3230 close loaded
+       54622 edge in J
+      201004 empty holder
+         315 frozen cycle
+           4 new commit
+      975765 nobody live
+       73584 only Q
+     3376729 own
+         168 own edge in tree (S)
+           1 soft to commit
+      750354 split at S
+        1422 split at lazy
+       12872 split at soft

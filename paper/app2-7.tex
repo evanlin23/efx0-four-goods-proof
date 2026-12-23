@@ -1,0 +1,198 @@
+\section{The path}\label{app2:7}
+
+\begin{definition}[the construction]\label{g:construction}
+Let $m_1$ be any agent of $U$. The \emph{path} consists of legs with \emph{mains} $m_1,m_2,\dots$, and the main
+$m_{i+1}$ is the end of the leg of $m_i$. An agent of $U$ is \emph{on the path} if it is a main or if a leg of the path
+lands on it. If the main $m_i$ is loaded, take its leg. It is full, except if its last giver is released. In that case
+the end of this leg is on the path by (I), so the path closes with this leg. It closes at its end and not by a landing. Indeed, let $p$ be the first agent on the path on which the leg lands. The arc that lands on $p$ is on no earlier leg, so by Lemma~\ref{g:5.2} no earlier leg lands on $p$, and $p$ is an earlier main (it is soft, so it is loaded). The rest of the leg after $p$ is the leg of $p$. Its last giver was not released when the leg of $p$ was taken, since that leg did not close the path, and not later, by Remark~\ref{g:remarks}~(ii). So a leg whose last giver is released lands on no agent on the path. Its last giver is on the cycle, and the leg is cheap, as in Lemma~\ref{g:7.2}. If it is
+not loaded, then $v=m_i$ is lazy. Apply
+Lemma~\ref{g:4.2} to $v$ with the present pile $Y$ and $N=\emptyset$. In case~(a) we have a valid split, as the goods in
+$J\setminus Y$ are held. As in Step 1, the agents that get goods of $Y$ are not holders. Indeed $v$ is not loaded and was not a main before, and $\zone(v)$ is disjoint from the zones of all loaded agents and of all earlier mains. In case~(b) let $A$ be the arc, with edge $T$, exit $x$ and cost $D$. The first case that
+applies is used.
+\begin{enumerate}
+\item\label{g:case1} \emph{The arc $A$ is a landing with $K_x\subseteq Y$.} All soft agents are loaded. Use
+  Lemma~\ref{g:6.3}~(h1).
+\item\label{g:case2} \emph{The arc $A$ is a hard root arc with $T\supsetneq B_e$, where $e=e(v)$.} Then $C\cup\{v\}$ is
+  a commit system, and $|C|$ rises. This is an improvement. Indeed the state is the same, $T$ is a claim on $e(v)$,
+  the cost $D=T\setminus B_e\subseteq Y$ is not empty and disjoint from the costs of $C$, and $v\notin C$, as $v$ is
+  not loaded. Goods of released agents may be in $Y$, but these agents are not in $C$.
+\item\label{g:case3} \emph{The arc $A$ is a hard root arc with $|T|=3$, and for some node $n_t$ on the path
+  ($n_t=v$ is allowed), $z_t\ne x$ and $K_{z_t}\subsetneq T$.} Use Lemma~\ref{g:7.3}.
+\item\label{g:case4} \emph{The exit is $x=z_t$ with $U_t\ne\emptyset$, and $n_t$ is on the path.} The path
+  \emph{closes} with the full leg $v,z_t,n_t$. Use Lemma~\ref{g:7.2}.
+\item\label{g:case5} \emph{The exit is $x=z_t$ with $U_t\ne\emptyset$, and $n_t$ is not on the path.} If $b_x\in D$,
+  use Lemma~\ref{g:6.3}~(h2) or Lemma~\ref{g:6.4} for $u=n_t$. The condition on $K_x$ holds, since
+  $T\subseteq\zone(v)\cup Y$ contains a good of $K_x$ and $v$ is not loaded. In Lemma~\ref{g:6.4} the good
+  $\beta=b_x$ lies in $Y$. If $b_x\notin D$, the leg $v,z_t,n_t$ is a \emph{direct leg}. It is cheap, and nothing is
+  set aside. The next main is $n_t$.
+\item\label{g:case6} \emph{Otherwise} $A$ is a landing, or $x$ is frozen or in $S$ and is no $z_t$ with
+  $U_t\ne\emptyset$.
+
+  \emph{First,} $|D|\le 2$, and $|D|=2$ only if $T$ has three goods and meets $B_e$ in one good. This
+  is clear for path arcs, where $|D|=1$, and by case~\ref{g:case1} for landings. For a hard root arc, $T\cap B_e\ne\emptyset$ by Lemma~\ref{g:3.3},
+  because a claim on $e$ contains no soft edge strictly. Also $B_e$ is not strictly inside $T$ by case~\ref{g:case2}.
+
+  \emph{If $D=\{g_1,g_2\}$,} where either good may be called $g_1$, apply Lemma~\ref{g:4.2} to $v$ with the pile
+  $\{g_1\}$ and $N=\emptyset$. In case~(b) take the arc found there instead of $A$. It is also an arc in the full pile
+  $Y$, with the same cost, because $T\subseteq\zone(v)\cup\{g_1\}$. Start again with case~\ref{g:case1}, where $Y$ is
+  always the full pile. The new cost has at most one good, so this happens once. In case~(a) the path goes on with the first arc $A$ and its cost $D=\{g_1,g_2\}$. The good $g_1$ is held in
+  the zone of $v$ as in Lemma~\ref{g:4.2}, and $g_2$ is the remaining good, which $\ell$ holds if it is released below.
+
+  \emph{Then follow the leg.} If it lands on an agent on the path, the path closes there. Otherwise let $n_t$ be its
+  end and $\ell$ its last giver. If $n_t$ is on the path, or if the leg itself lands on $n_t$, the path closes at
+  $n_t$. In both situations use Lemma~\ref{g:7.2}.
+
+  If the path does not close, then $\ell$ is not released, by the invariant~(I) of Section~\ref{app2:6}. If
+  $D=\emptyset$, the leg is full, and nothing is set aside. If $D\ne\emptyset$, the leg cannot simply be full, because
+  then nobody would hold the last good of $D$ in a later split. So $\ell$ takes it over. If $D\ne\emptyset$ and
+  $b_{z_t}\in D_\ell$, use Lemma~\ref{g:6.3}~(h2) or Lemma~\ref{g:6.4} for $u=n_t$. The node $n_t$ is not on the path,
+  and $\ell$ is loaded and not released. \emph{Here $\ell\notin C$}, because $\ell$ is the last giver of a leg whose
+  main $v$ is not loaded, and $\ell\ne v$, so $\ell$ is in $S$ or was landed on and is soft. Otherwise \emph{release}
+  $\ell$. This means that the cost
+  $D$ leaves $Y$, the remaining good of $D$ (that is $g_2$ or the only good) is held by $\ell$, and $D_\ell$ goes to
+  $Y$. The leg is cheap. The next main is $n_t$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[on the construction]\label{g:remarks}
+\begin{itemize}
+\item[(i)] The leg of a loaded main lands only on loaded agents. It closes the path in the same way as in
+  case~\ref{g:case6}, that is, when it lands on an agent on the path, or when its end is on the path or is landed on in
+  this leg.
+\item[(ii)] \emph{Proof of the invariant~(I) of Section~\ref{app2:6}.} When $\ell$ is released in
+  case~\ref{g:case6}, its leg ends at $n_t$, which is then on the path, and $b_{z_t}\notin D_\ell$ was tested just
+  before. The exit of the arc of $v$ is not $z_t$, since cases~\ref{g:case4} and~\ref{g:case5} did not apply, so
+  $\ell\ne v$. So $\ell\in S$, or $\ell$ is the last agent of the landings of this leg. All this stays true. A later
+  leg with the same last giver ends at the same node $n_t$ and closes the path. In particular no last giver of an
+  earlier leg is released later.
+\item[(iii)] We have $\ell\in S$ or $\ell$ is soft, so $|B_\ell|=1$, and $\ell$ holds a pair $\{h,g\}$ with base
+  $\{h\}$ and without a needed good. The good $g_1$ is held as in Lemma~\ref{g:4.2}~(a), in the zone of $v$, which is
+  disjoint from all zones where other goods are placed. Whether a bundle contains an edge does not depend on the other
+  bundles. So the bundles of holders still strictly contain no edge of another agent, and a later case~(a) is a valid
+  split.
+\item[(iv)] A good that has left $Y$ as a cost $D$ in case~\ref{g:case6} stays reserved to the end of the path.
+\item[(v)] Each main is new on the path, so the path ends.
+\end{itemize}
+\end{remark}
+
+\begin{lemma}[modes]\label{g:modes}
+On the path a leg is cheap exactly if it is a direct leg or if its last giver is released. The last giver of a direct leg is its main, which is not loaded and so is never released. Different legs of the path
+have no common loaded agent, no common frozen agent, and no common zone, except for the last leg, which is called the
+\emph{closing leg}.
+\end{lemma}
+\begin{proof}
+The first statement follows from the construction. Suppose that a later leg shares an agent with an earlier one. If this
+agent is in $U$, the later leg closes the path there. If it is frozen or in $S$, both legs have the same end, by
+Lemma~\ref{g:5.1}, and the later one closes the path at this end $n_t$. Zones belong to agents of $S\cup U$ on
+the legs, and zones of different agents are disjoint.
+\qed\end{proof}
+
+\begin{lemma}[plateau]\label{g:7.1}
+Consider an exchange of Lemma~\ref{g:6.4} or Lemma~\ref{g:7.3} in which $\Phi$ and $\Sigma$ do not change. If it is of
+Lemma~\ref{g:6.4} with $\beta\in D_\ell$, let $\ell\notin C$, as supposed there. Then every mover is a receiver that goes from $\varphi=0$ to its top, a faller, or a soft agent $j$ with new
+base $K_j$. The commits of $C$ are commits in $P'$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{g:3.1} there is no strict event. By Lemma~\ref{g:4.1} and Lemma~\ref{g:6.2} no agent of a chain or a path
+moves, and no agent of $S$ and no frozen agent moves other than fallers. No committed agent $u$ moves either. It can get a new base
+only as a main, with its whole leg. In Lemma~\ref{g:6.4} the receiver is not loaded. In Lemma~\ref{g:7.3} a lazy receiver is a main (a lazy agent is not landed on), or is $v$, which is not loaded. Its first arc is hard, so the last giver is $u$ itself, which is never
+released, or it is in $S$. In the first case the leg is full, and in both cases it is strict by Lemma~\ref{g:6.2}.
+This is the first claim. The receivers are lazy or soft, and $Q$ is the same in $P$ and $P'$.
+
+Let $u\in C$ and $e=e(u)$. The bases of the chain of $u$ stay, and $Q$ is the same, so the chain of $u$ is the same.
+Every good of $J$ that is used in the exchange was in a pile of this round after Step 0, in the present one or in an earlier one. No pile after Step 0 contains a good of a cost of $C$, because Step 0 sets these costs aside and agents of $C$ are never released. So $D_u\subseteq J'$. Let $x$ be the owner of $T_u$, at $\{a_x\}$. If $x$ had moved,
+it would be a faller, and it got $b_x$ or $K_x$. But $T_u=\{b_x,c_x,d_x\}\subseteq\region(u)$, and every good that a faller gets was in a pile of this round after Step 0, or lies in the zone of an agent of $S\cup U$ outside $C$. None of these goods is in $\region(u)$, a contradiction. So $T_u$ is still an
+edge of $x$. An agent that does not move keeps its edges, so only movers can have a new edge strictly inside $T_u$. Suppose that a mover $y$ has an edge $T'$ in $P'$ strictly inside $T_u$. The edge $T'$ is not a need, as
+$P'$ is valid. If $y$ is a receiver, then it has the base $\{a_y\}$, and $T'$ contains $b_y$ and a good of $K_y$ by
+Lemma~\ref{g:2.2}. One of them was in $B_y$, which is $\{b_y\}$ or $K_y$, and $B_y$ does not meet $\region(u)$,
+as $y\notin C$. If $y$ is a faller at $\{b_y\}$, then $T'=K_y$, and it contains a good that was in a pile of this round after Step 0, or that lies in the region of an agent outside $C$ or in the zone of an agent that is not loaded, as shown in the proof of Lemma~\ref{g:6.3} for the head of Lemma~\ref{g:6.4}, and in the (E4) part of the proof of Lemma~\ref{g:7.2} for the cheap legs of Lemma~\ref{g:7.3}. Such a good is not in $\region(u)$. A mover with base $K_y$ has only a need. So $T'$ is not inside $\region(u)$.
+\qed\end{proof}
+
+\begin{lemma}[closing]\label{g:7.2}
+When the path closes there is an improvement.
+\end{lemma}
+\begin{proof}
+Let $p$ be the agent on the path at which it closes. It is a main, or a leg lands on it. Consider the cycle that starts
+with the arc of $p$ on its leg (for a main this is the whole leg), follows the path to the closing leg, and returns to
+$p$. If the closing leg lands on its own end $p$, the cycle is the part of this leg that starts at $p$, as in
+Lemma~\ref{g:6.3}. In the closing leg $p$ gets the top $t$, or $K_p$ if the closing leg lands on $p$. The closing leg is cheap if its
+last giver is released, and otherwise full. If the closing leg lands on $p$, only its part before $p$ is carried out. What follows $p$ is the leg of the main $p$, which is in the cycle. Its last giver is not released, as shown under ``Increase'' below, so it is full. All other legs are carried out in their modes.
+
+\emph{Goods are used once.} Legs of the cycle have no common agent. For agents of $U$ this is shown in Lemma~\ref{g:modes}, since the closing leg is cut at the first agent on the path. If the closing leg shares a frozen agent or
+one of $S$ with an earlier leg, then this earlier leg ends in $p=n_t$, so it is not in the cycle. Costs of loaded agents
+that are not released are not in $Y$. The costs $D$ of case~\ref{g:case6} are taken from $Y$ at different times and do not
+return to $Y$. In case~\ref{g:case5} no good of $J$ is used. The cost of the arc of a closing leg, in
+case~\ref{g:case4} or~\ref{g:case6}, is in the last pile.
+
+\emph{(E1), (E2), (E5)} are clear. The receivers are nodes, and $p\in\low_t$.
+
+\emph{(E3), (E4).} New bases with three goods are edges $T$ of root arcs, so they are claims on $e(m')$ for the owner
+$m'$ of the arc, and these agents move. The assumption on $e(m')$ in Lemma~\ref{g:3.1} is Lemma~\ref{g:3.2}. A faller $f$ goes to $\{b_f\}$. It holds the top $t'$ of a node on the cycle.
+The arc of the last giver has the edge $T_f$, and $T_f$ contains a good $h\in K_f$. If the last giver $\ell$ is loaded,
+then $h\in\region(\ell)$. If the leg is direct with main $v_k$, then $h\in\zone(v_k)\cup Y_k$, where $Y_k$ is the pile
+at that time. So $K_f$ is not strictly inside an old base. Suppose that $K_f\subsetneq T$ for an edge $T$ that is
+handed out.
+\begin{itemize}
+\item \emph{$T=T_i$ for a loaded $i$.} Then $i\ne\ell$, since the arc of $\ell$ is carried out cheaply when $f$ falls.
+  Also $i$ is not released. If $\ell$ is loaded, then $h$ is not in $\region(i)$. If the leg of $f$ is direct, then $h$
+  is not in $\region(i)$ either, because $i$ is never released and so $D_i$ is in none of the piles $Y_k$ of the path.
+\item \emph{$T$ is the edge of an arc of a lazy main $v_i$, chosen in case~\ref{g:case6}, or in case~\ref{g:case4} for
+  the closing leg.} As $K_f\subsetneq T$, the edge $T$ has three goods, so it is hard and belongs to a root arc. If
+  the node of $t'$ was on the path when $T$ was chosen, case~\ref{g:case3} would have been used. Here $f\ne x$, since
+  $x$ gets $T$. Otherwise this node came onto the path after $T$ was chosen. It is the end of the leg on which $f$
+  falls, or it came there before that leg closed the path at it. So $f$ falls on a leg $k\ge i$. Indeed, if $f$ fell on a leg $k<i$, that leg did not close the path, so its node is the next main and was on the path when $T$ was chosen. If $k$ is not direct,
+  then its last giver $\ell$ is loaded, and by~(I) it was not released when $T$ was chosen. So
+  $D_\ell\cap Y_i=\emptyset$, and $h\in\region(\ell)$ is not in $\zone(v_i)\cup Y_i$. If $k$ is direct, then $k>i$,
+  since $T$ is handed out, and the edge of the arc of a direct leg is not. Then $h\in\zone(v_k)\cup Y_k$. The goods $T\cap J$ were taken out of $Y$ at step $i$ for good. So
+  $h\notin T$.
+\end{itemize}
+
+\emph{Increase.} By Lemma~\ref{g:6.2} it is enough to find a full leg, or a leg with last giver in $S$, in the cycle.
+\emph{Suppose first that the closing leg ends with $p=n_t$ getting $\{t\}$.} If its last giver $\ell$ is not released,
+it is full. If $\ell$ is released and in $S$, we are done. If $\ell$ is released and soft, then $\ell$ is on the path
+by~(I). It is not the main of the closing leg, because a main is new on the path. So the closing leg lands on $\ell$ and
+closed there, a contradiction. \emph{Suppose now that the closing leg lands on $p$.} By Lemma~\ref{g:5.2} no other leg
+lands on $p$. The leg itself does not land twice on $p$. So $p$ is a main, it is soft and loaded, and its whole leg is
+in the cycle. This leg did not close the path, so its last giver was not released at that time, by~(I) and since the end of
+the leg was new. By Remark~\ref{g:remarks}~(ii) it was not released later either. So the leg is full.
+\qed\end{proof}
+
+\begin{lemma}[case 3]\label{g:7.3}
+In case~\ref{g:case3} of Definition~\ref{g:construction} there is an improvement.
+\end{lemma}
+\begin{proof}
+Among the nodes in case~\ref{g:case3} let $p=n_t$ be the last one on the path, in the order in which the path meets
+them, and let $f=z_t$. Consider the cycle that starts with the arc of $p$, follows the path to $v$, and is closed as
+follows. The agent $v$ gives its base away, the agents of the chain of $v$ get their edges, $f$ takes
+$K_f\subseteq B_e\cup Y$, and $p$ takes $\{t\}$. The rest of $B_{e(v)}$ goes to $J$. (If $p=v$, there are no other
+legs.)
+
+\emph{Lemma~\ref{g:3.1} applies.} If $v\ne p$, then $v$ is a main and gets its top from the leg before it. The agent
+$f$ does not move otherwise, since a leg with exit $f$ that comes after $p$ would have closed the path at $p$. The
+goods of $K_f$ in $B_e$ are used by nobody else, since zones are disjoint. Those in $Y$ are not used either, since
+costs that are used on the path are not in $Y$. (E1), (E2), (E3), (E5) hold as in Lemma~\ref{g:7.2}. For (E2), $f$ is a faller that goes to $K_f$, and its receiver $p$ is in $\low_t$. (E4) requires
+nothing for $f$, which goes to $K_f$. For another faller $f'$ let $K_{f'}\subsetneq\hat T$ for a new base $\hat T$.
+Then $\hat T$ has three goods, and it is $T_i$ for a loaded $i$ or the edge of a lazy main before $v$, as $T$ itself
+is not handed out. Both are excluded by the two points in the proof of Lemma~\ref{g:7.2}, which do not use that the
+path closes. A good of $K_{f'}$ is in $J$ or in a base with at most two goods, so no old base matters.
+
+So we have an improvement, or $\Phi$ and $\Sigma$ do not change. In the second case we show
+that $C\cup\{f\}$, with $T$ as the commit of $f$, is a commit system of $P'$. Then $|C|$ rises.
+
+The old commits stay by Lemma~\ref{g:7.1}. If the chain of $v$ had a second agent, the agents of the chain other than $v$ would get complete edges and rise
+by (P1). They are neither fallers nor receivers, so $\Sigma$ would rise. But $\Phi$ and $\Sigma$ do not change. So $e(v)=v$. Write $T=K_f\cup\{g\}$, so
+$T\subseteq B_v\cup Y$. The good $g$ is in
+$B_v$ or in $Y$, and nobody takes it, so $g\in J'$, and it is in no cost of $C$. The owner $x$ of $T$ has the base
+$\{a_x\}$. It has not moved. Otherwise by Lemma~\ref{g:7.1} it is a faller, $x\ne f$, and it got
+$b_x$ from the zone of the last giver of a cheap leg, which is not $v$. But $b_x\in T\subseteq B_v\cup Y$, a
+contradiction. So $T$ is an edge of $x$ in $P'$.
+
+Suppose that an agent $y\ne f$ has an edge $T'$ in $P'$ strictly inside $T$. The edge $T'$ is not a need. In $P$ the
+set $T$ was a claim on $v$. So $y=v$ or $y$ is a mover. Movers with base $K_y$ have only a need. If $y\ne f$ is a faller
+at $\{b_y\}$, then $T'=K_y\subsetneq T$, and $y$ held the top of a node on the path that comes after $p$, against the
+choice of $p$. Here $y\ne x$, since $x$ has not moved. If $y$ is a receiver with $y\ne v$, then $T'$ contains $b_y$ and a good of $K_y$, and one of them is in
+$B_y$, which does not meet $B_v\cup Y$. If $y=v$, then $v$ has the base $\{a_v\}$, and $T'$ is a pair $\{b_v,k\}$ with
+$k\in K_v$. This pair is worth more than $a_v$, so it is admissible. So $T'\subseteq T\subseteq B_v\cup J$ has
+$\varphi_v(T')>\varphi_v(\{a_v\})>\varphi_v(B_v)$, against Lemma~\ref{g:3.2}. So $T$ is a claim on $f$. Finally
+$e(f)=f$ in $P'$, since a $q\in Q$ with $E_q=K_f$ would have an edge strictly inside $T$.
+\qed\end{proof}

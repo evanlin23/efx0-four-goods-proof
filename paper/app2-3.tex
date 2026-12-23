@@ -1,0 +1,144 @@
+\section{Exchanges and first facts}\label{app2:3}
+
+\begin{lemma}[exchanges]\label{g:3.1}
+Let $P'$ arise from $P$ by giving new admissible bases to some agents, the \emph{movers}, so that all bases are disjoint.
+The new base of a mover is different from its old base.
+Suppose the following.
+\begin{itemize}
+\item[(E1)] All goods of $J'$ and of new bases with two or more goods come from $J$ or from bases of free agents of $P$.
+\item[(E2)] Every mover $y$ has $\varphi(B'_y)\ge\varphi(B_y)$ and, if it is mild, does not go from $\{c,d\}$ to
+$\{b\}$, or it is a \emph{faller}. A faller is an agent $f=z_t$ with $\low_t\ne\emptyset$ that goes from $\{t\}$ to $\{b_f\}$ or to $K_f$, while
+$\{t\}$ becomes the base of a member of $\low_t$, the \emph{receiver}.
+\item[(E3)] No new base has more than three goods. A new base with three goods is an edge $T$ (in $P$) of its new holder. Either $T\subseteq J$ and no edge of any
+agent (in $P$) lies strictly inside $T$, or $T$ is a claim on a mover $o$.
+\item[(E4)] If a faller $f$ goes to $\{b_f\}$, then $K_f$ is not strictly inside a new base, nor strictly inside a base that stays
+the same.
+\item[(E5)] If $z_t$ with $\low_t\ne\emptyset$ moves, then $\{t\}$ goes to a member of $\low_t$.
+\end{itemize}
+If (E3) is used with a claim on $o$, suppose also that $\varphi_o(T')\le\varphi_o(B_o)$ for every admissible
+$T'\subseteq B_o\cup J$ with at most two goods. (While there is no improvement this is Lemma~\ref{g:3.2}, whose proof uses
+Lemma~\ref{g:3.1} without claims.) Then $P'$ is regular. Moreover $\Phi'\ge\Phi$ and $\Sigma'\ge\Sigma$. The exchange is an improvement if one of the following holds.
+\begin{itemize}
+\item[(S1)] Some $z_t$ with $\low_t\ne\emptyset$ gets a complete edge, that is one of its edges in $P$ as its new
+base.
+\item[(S2)] Some agent that is neither a faller nor a receiver of a faller's good rises in $\varphi$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+\emph{(V1), (V2).} By (P2) needs of agents that do not fall are old needs. A faller needs only $t$, and $\{t\}$ is a base of
+one good. By (E1) no good of $J'$ or of a new base with two or more goods was needed in $P$.
+
+\emph{(V3).} Let an edge $T'$ of $y$ in $P'$ lie strictly inside a base $Y$ of another agent. The edge $T'$ is not a single
+good by (V2). So $|Y|\ge 3$. If $y$ is a faller, then $T'=K_y$ with $y$ at $\{b_y\}$, against (E4). So $\varphi_y$ did not
+fall. If $Y$ is an old base, it has stayed with its owner, so $T'$ is disjoint from $B_y$. By (P2) $T'$ contains an old edge
+of $y$, against (V3) in $P$. So $Y=T$ is new, with $|T|=3$ by (E3), and $|T'|=2$. If $T'$ is disjoint from $B_y$, it contains an old
+edge of $y$, strictly inside $T$. By (E3) then $T$ is a claim on $o$ and $y=o$. If $T'$ meets $B_y$, then $T$ is not inside
+$J$, so $T$ is a claim on $o$. As $T\subseteq B_o\cup J$, again $y=o$. So $T'\subseteq B_o\cup J$ is a pair, and by (P1)
+$\varphi_o(T')\ge\varphi_o(B'_o)\ge\varphi_o(B_o)$. By the assumption on $o$ both are equalities. So $o$ is mild,
+$B'_o=\{b_o\}$, $T'=K_o$ and $\varphi_o(B_o)=0$. As $o$ moved, $B_o=K_o$. This is excluded in (E2).
+
+\emph{Regular.} Only fallers become low, since a high agent whose $\varphi$ does not fall stays high. An agent that is low
+with top $t$ in $P'$ was low before or is the faller $z_t$. So $\low_t\ne\emptyset$ in $P$. In the first case the agent itself is in $\low_t$, and in the second this is part of the definition of a faller in
+(E2). If $z_t$ does not move, it still holds $\{t\}$. If it moves, then $\{t\}$ goes to a member of $\low_t$ by (E5), and this
+member is mild with top $t$.
+
+\emph{Key.} Each faller goes from $\varphi=1$ to $0$. Its receiver was low and becomes high, so it rises by at least $1$.
+All others keep $\varphi$ or rise, and a mild agent is high exactly if $\varphi\ge 1$. So $\Phi'\ge\Phi$, and
+$\Sigma'\ge\Sigma$ in every case. In (S1) the good $t$ goes to a low agent, which becomes high, and $z_t$ stays high by (P1). So
+$\Phi'>\Phi$. In (S2) $\Sigma'>\Sigma$.
+\qed\end{proof}
+
+\begin{lemma}[own improvement]\label{g:3.2}
+Let $x$ be free and let $T'\subseteq B_x\cup J$ be admissible with at most two goods. Then
+$\varphi_x(T')\le\varphi_x(B_x)$.
+\end{lemma}
+\begin{proof}
+Otherwise move $x$ to $T'$. By Lemma~\ref{g:3.1} (S2) this is an improvement.
+\qed\end{proof}
+
+\begin{definition}[the successor of a frozen agent]\label{g:succ}
+For a frozen $y$ let $s(y)$ be an agent that needs the good of $B_y$. If $y=z_t$ with $\low_t\ne\emptyset$ take a member of
+$\low_t$, and take $n_t$ if $U_t\ne\emptyset$. Following $s$ from a frozen agent never repeats an agent. So the walk ends at
+a free agent with a need. This agent is in $S$, in $U$, or has an empty base. If the walk ends in $U$, then it consists of
+one step from $z_t$ to $n_t$.
+\end{definition}
+\begin{proof}
+Suppose that the walk repeats an agent. Pass the bases along the cycle. All agents on it get a needed good and rise, and no
+agent falls. (E5) holds by the choice of $s(z_t)$, and no agent on the cycle is a receiver of a faller's good, so
+Lemma~\ref{g:3.1} gives an improvement by (S2). For the last statement, agents of $U$ need only their top $t$, the
+holder of $\{t\}$ is $z_t$, and $z_t$ has no needs, so no frozen agent has it as successor.
+\qed\end{proof}
+
+\begin{lemma}[hard edges in $J$]\label{g:3.3}
+Every hard edge $T\subseteq J$ strictly contains a soft edge.
+\end{lemma}
+\begin{proof}
+Let $T_0$ be inclusion-minimal among the edges of all agents that lie in $T$. If $T_0$ is not a hard edge of anybody, then it is a
+soft edge and $T_0\ne T$. Otherwise let $T_0$ be a hard edge of $x$. Give $T_0$ to $x$, and let the bases move along the walk
+$x,s(x),\dots$ if $x$ is frozen. The base of the last agent goes to $J$, which is the base of $x$
+itself if $x$ is free. In that case $x\notin U$, because a hard edge of an agent of $U$ is a need and no good of $J$ is
+needed. So a free $x$ is not soft, and the exception of (P1) can occur only for a frozen $x$, as treated below. (E1) holds as $T_0\subseteq J$ and the last agent is free, and (E5) by the choice of $s(z_t)$. (E3) holds since no edge lies strictly inside
+$T_0$. Nobody falls. Agent $x$ rises by (P1), unless it is a frozen mild agent at $\{b\}$ and $T_0=\{c,d\}$, and then $s(x)$
+gets a needed good and rises. If $x=z_t$ with $\low_t\ne\emptyset$ we have (S1). So this is an improvement.
+\qed\end{proof}
+
+\begin{lemma}[pair holders and children]\label{g:3.4}
+Let $q\in Q$.
+\begin{itemize}
+\item[(a)] The good $t_q$ is not in $J$, and $E_q\cap J=\emptyset$ if $q$ is locked.
+\item[(b)] For $k\in B_q$ the set $\{t_q,k\}$ is admissible with $\varphi(\{t_q,k\})\ge\varphi(B_q)$, and the inequality is
+strict if $q$ is not locked.
+\end{itemize}
+A member $q$ of $Q$ is a \emph{child} of $y\in S\cup U\cup Q$, and $y$ is a \emph{parent} of $q$, if $y\ne q$ and
+$E_q\subseteq B_y\cup J$. Then $t_q\in B_y$ by (a). So $q$ has at most one parent. The \emph{descendants} of $y$ are its
+children, their children, and so on. If $q$ is locked, then $E_q=B_y$, since $E_q\cap J=\emptyset$ and $|B_y|\le 2$.
+\begin{itemize}
+\item[(c)] There is no cycle of children in $Q$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) Otherwise $B_q\cup J$ contains a safe pair that is better for $q$, against Lemma~\ref{g:3.2}. If $q$ is not locked and
+$a\in J$, it is $\{a,k\}$ with $k\in B_q$. If $q$ is locked with $t_q\in J$, it is $\{a,b\}$ at $\{b,d\}$ and at $\{a,d\}$,
+and $\{a,c\}$ at $\{c,d\}$. If the other good of $E_q$ is in $J$, it is $\{b,c\}$ at $\{b,d\}$, $\{a,c\}$ at $\{a,d\}$,
+$\{b,c\}$ at $\{c,d\}$.
+
+(b) If $q$ is not locked, $\{a,k\}$ is safe and better. For a locked $q$ the sets are $\{a,b\}$, $\{a,d\}$ at $\{b,d\}$, they
+are $\{a,b\}$, $\{b,d\}$ at $\{a,d\}$, and they are $\{a,c\}$, $\{a,d\}$ at $\{c,d\}$. The sets $\{a,b\}$, $\{a,c\}$ are safe
+and better, $\pi(\{a,d\})=\pi(\{b,d\})$, and $\pi(\{a,d\})>c+d$.
+
+(c) Let $q_{i+1}$ be a child of $q_i$, cyclically. If all are locked, give $B_{q_i}=E_{q_{i+1}}$ to $q_{i+1}$, for all $i$.
+Otherwise give $q_i$ the base $\{t_{q_i}\}\cup(B_{q_i}\setminus\{t_{q_{i+1}}\})$. By (b) nobody loses $\varphi$, and an
+agent that is not locked rises. If all are locked, every agent rises by (P1). The new bases are pairs, and all goods come
+from bases of free agents. This is an improvement by Lemma~\ref{g:3.1} (S2).
+\qed\end{proof}
+
+\begin{definition}[zones]\label{g:zone}
+The chain of $u$ from Definition~\ref{g:chain2} consists of $u$ and descendants of $u$, since $E_q=B_{u_i}$ makes $q$ a
+child of $u_i$. For $m\in S\cup U$ let $\zone(m)$ be the union of the bases of $m$ and of all its descendants. Zones of
+different agents are disjoint, as parents are unique and no agent of $S\cup U$ is a child. Zones do not meet $J$, and all
+bases in a zone have at most two goods.
+\end{definition}
+
+\begin{lemma}[easy cases]\label{g:3.5}
+Suppose that nobody is live, or that a live free agent has an empty base, or that $S=U=\emptyset$. Then there is a valid
+split.
+\end{lemma}
+\begin{proof}
+The three cases are tried in this order.
+
+\emph{If nobody is live}, there are no edges and nobody is frozen, and $J$ can go to any agent.
+
+\emph{If a live free agent $o$ has an empty base}, let it take $J$. As long as a soft $K_j$ lies strictly inside its bundle,
+let $j$ take one good of $K_j$ from it. Each $j$ does this at most once, as then $K_j$ is no longer inside the bundle. In the
+end the bundle of $o$ strictly contains no soft edge, and so by
+Lemma~\ref{g:3.3} no hard edge. Pairs $\{b_j,g\}$ contain no needed good, so they strictly contain no edge. This is a valid
+split.
+
+\emph{If $S=U=\emptyset$} and no live free agent has an empty base, there are no frozen agents, since a walk along $s$
+would have to end in one of these places. So all live agents are in
+$Q$. By Lemma~\ref{g:3.4}(c) some $q\in Q$ has no child in $Q$. Let it take $J$. An edge of $x\ne q$ inside $B_q\cup J$ is
+$E_x$, and then $x$ would be a child of $q$. So this is a valid split.
+\qed\end{proof}
+
+\smallskip\noindent\textbf{Standing assumption.}\label{g:nonempty} From now on $S\cup U\ne\emptyset$, and every live free
+agent has a nonempty base.
