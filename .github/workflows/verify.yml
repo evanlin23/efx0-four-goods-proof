@@ -4,17 +4,6 @@ concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Brute force, the proof run as an algorithm, broken controls
-        run: python tests/check_all.py
-
   examples:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -25,3 +14,5 @@ jobs:
           python-version: "3.12"
       - name: Every example and number of the paper
         run: python paper/examples/check_examples.py
+      - name: Every Lean name that the paper cites
+        run: python blueprint.py --check

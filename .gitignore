@@ -1,8 +1,7 @@
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.toc
 __pycache__/
-*.pyc
-lean/.lake/
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.blg
-paper/*.bbl
