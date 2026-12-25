@@ -15,5 +15,7 @@ if ! command -v lake >/dev/null; then
 fi
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Fin \
   Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Fintype.Powerset Mathlib.Data.Fintype.Pi \
-  Mathlib.Combinatorics.Colex Mathlib.Data.Prod.Lex Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Card
+  Mathlib.Combinatorics.Colex Mathlib.Data.Prod.Lex Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Card \
+  Mathlib.GroupTheory.DivisibleHull Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup \
+  Mathlib.GroupTheory.MonoidLocalization.Order Mathlib.LinearAlgebra.Dual.Lemmas Mathlib.Basic.Real.Basic
 lake --version
