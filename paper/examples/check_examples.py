@@ -7,10 +7,18 @@ Exit status 0 iff every check passes. One process, standard library only, exact 
 floats in any computation; time.time() is used for the timing lines only). All random generators have fixed
 seeds, so the output is reproducible (except the timings).
 
+WHICH TEXT THIS PROGRAM FOLLOWS
+"The text" in this file is the first written proof of the theorem, proof/ALGO_TARGET4.md in the first release of the
+repository (commit 239fa1e4dcb5fa9520e2716f3253b0d84b1801ed). All numbers of sections and lemmas below refer to that
+text. The proof in the present paper and in Lean uses the same states, scale, exchanges, arcs and commits, but it
+organises the choice of the arcs differently, and it has no component Phi in the key. The key here was changed in the
+same way. So the program tests the definitions, the theorem and a closely related algorithm. It does not run the
+loadings of the present paper. Its section [PAPER2] checks the numbers that the present paper prints.
+
 WHAT THE PROGRAM DOES
 The proof is an algorithm that works in rounds on a pair (P, C): a regular state P and a commit system C. A round
 ends in a valid split (an EFX0 allocation) or in an improvement, a pair (P', C') with a lexicographically larger
-key (Phi, Sigma, |C|, -Lambda). Part E of this file implements a round as the text states it. Where the text says
+key (Sigma, |C|, -Lambda). Part E of this file implements a round as the text states it. Where the text says
 "contradiction" or "improvement", the improving exchange is built and returned. Where the text uses a fact that
 it proved from "there is no improvement" (Lemma 3.2, no cycle of successors, Lemma 3.3, 3.4(c), the own edge in
 4.2, Lemma 5.1), the round first searches for the improving exchange and returns it if it exists.
@@ -22,7 +30,7 @@ edges by brute force over subsets. For every round it checks
   * the state before and after: bases disjoint and admissible, (V1), (V2), (V3), regular;
   * C is a commit system: members lazy, T_u an edge of somebody else, a claim on e(u), T_u strictly contains
     B_e(u), costs pairwise disjoint;
-  * an improvement has a strictly larger key; where the text claims that (Phi, Sigma) rises, this is checked;
+  * an improvement has a strictly larger key; where the text claims that Sigma rises, this is checked;
   * the hypotheses (E1)-(E5) of Lemma 3.1 for every exchange that is carried out;
   * a valid split is a valid split (every good of J goes to a free agent, no bundle strictly contains an edge
     of another agent), it is EFX0 for the perturbed values, and the completed allocation is EFX0 for the
@@ -40,8 +48,9 @@ checks of part D must report at least one failure. A variant that is not caught 
 
 SECTIONS OF THE OUTPUT
   [READ]    the choices made where the text leaves one
-  [PAPER]   one fixed instance with 6 agents and 12 goods: rounds, keys, final allocation
-  [PAPER2]  the example of the Introduction and the other numbers that the paper prints about that instance
+  [PAPER]   the instance with 6 agents and 12 goods in the appendix: a run of the algorithm of the text, not in the paper
+  [PAPER2]  the example of the Introduction, the example with two agents at the end of Section 3, and the numbers that
+            the paper prints about the instance with 6 agents
   [GEN]     general random instances (ties, zeros, agents that are not critical), end to end
   [STR]     critical agents with shared tops; greedy start states and random regular start states
   [PLANT]   planted states (CORPUS at the end of the file, and the generator plant() with mutate())
@@ -453,10 +462,9 @@ class Raw:
         return errs
 
     def key(self, B, C):
-        Phi = sum(1 for i in range(self.n) if self.mild[i] and not self.low(i, B))
         Sigma = sum(self.phi[i][B[i]] for i in range(self.n))
         Lam = sum(1 for i in range(self.n) if self.mild[i] and B[i] == self.K[i])
-        return (Phi, Sigma, len(C), -Lam)
+        return (Sigma, len(C), -Lam)
 
     def in_Q(self, i, B):
         return pc(B[i]) >= 2 and not self.safe(i, B[i]) and not (self.mild[i] and B[i] == self.K[i])
@@ -657,8 +665,8 @@ VARIANTS = [
 
 class Round:
     """One round on (P, C). run() returns ('split', X, why) or ('imp', B', add, why, strict): add is None, or a
-    dict {u: T} of new commits to join to C if (Phi, Sigma) does not rise; strict says that the text claims a
-    rise of (Phi, Sigma)."""
+    dict {u: T} of new commits to join to C if Sigma does not rise; strict says that the text claims a
+    rise of Sigma."""
 
     def __init__(self, core, B, C, rng, var, st, claims):
         self.core, self.B, self.C, self.rng, self.var, self.st = core, list(B), dict(C), rng, var, st
@@ -1452,7 +1460,7 @@ def run_core(core, B, rng, var, st, max_rounds=3000, first=None, trace=None):
         errs.extend(('claim', c + ' [in a round that ended with: ' + res[-2 if res[0] == 'imp' else -1] + ']')
                     for c in claims)
         if trace is not None:
-            trace.append((raw.key(B, C), res[-2 if res[0] == 'imp' else -1]))
+            trace.append((raw.key(B, C), res[-2 if res[0] == 'imp' else -1], [goods_of(b) for b in B]))
         if res[0] == 'split':
             _, X, why = res
             st['round ends: ' + why] += 1
@@ -1466,7 +1474,7 @@ def run_core(core, B, rng, var, st, max_rounds=3000, first=None, trace=None):
             errs.extend(('state', 'after ' + why + ': ' + x) for x in se)
             return None, errs, rounds
         k1 = raw.key(B, C)
-        up = raw.key(B2, {})[:2] > k1[:2]
+        up = raw.key(B2, {})[0] > k1[0]
         if up:
             C2 = {}
         else:
@@ -1474,7 +1482,7 @@ def run_core(core, B, rng, var, st, max_rounds=3000, first=None, trace=None):
             if add:
                 C2.update(add)
             if strict:
-                errs.append(('key', 'after ' + why + ': the text claims that (Phi, Sigma) rises, and it does not'))
+                errs.append(('key', 'after ' + why + ': the text claims that Sigma rises, and it does not'))
             else:
                 st['plateau: ' + why] += 1
         ce = raw.commit_errors(B2, C2)
@@ -1488,7 +1496,7 @@ def run_core(core, B, rng, var, st, max_rounds=3000, first=None, trace=None):
             errs.extend(('hyp31', 'after ' + why + ': ' + x) for x in he)
             st['Lemma 3.1 checked'] += 1
             if not he and s12 and not up:
-                errs.append(('key', 'Lemma 3.1: (S1) or (S2) holds and (Phi, Sigma) does not rise'))
+                errs.append(('key', 'Lemma 3.1: (S1) or (S2) holds and Sigma does not rise'))
         if ce:
             return None, errs, rounds
         B, C = B2, C2
@@ -2021,7 +2029,7 @@ EXPECTED = [
         '7.2: the cycle has a cheap leg before the closing leg',
         'carried out: full leg', 'carried out: cheap leg',
         '7.3 with p = v', '7.3 with p before v on the path']),
-    ('rounds that end with the same (Phi, Sigma)', [
+    ('rounds that end with the same Sigma', [
         'plateau: Step 2: new commit of a soft agent',
         'plateau: case 2: new commit of a lazy main',
         'plateau: Lemma 6.4',
@@ -2186,11 +2194,11 @@ def sec_paper():
         out('  perturbed values v\' = 16 v + 2^r and classes: '
             + '; '.join(f'agent {i}: {w[k]} ({names[k]})' for k, i in enumerate(cag)))
         out('  start state (bases): ' + ', '.join(f'agent {i}: {goods_of(B0[k])}' for k, i in enumerate(cag)))
-        for r, (key, why) in enumerate(trace):
-            out(f'  round {r + 1}: key (Phi, Sigma, |C|, -Lambda) = {key}, the round ends with: {why}')
+        for r, (key, why, bases) in enumerate(trace):
+            out(f'  round {r + 1}: key (Sigma, |C|, -Lambda) = {key}, bases {bases}, the round ends with: {why}')
         ok = not perr and not errs and not core.scale_errors and Xc is not None
-        check([k for k, _ in trace] == [(2, 22, 0, 0), (2, 25, 0, 0), (2, 30, 0, 0), (2, 33, 0, 0), (2, 34, 0, 0)],
-              'the keys of the five rounds are those printed in the paper')
+        check([k for k, _, _ in trace] == [(22, 0, 0), (25, 0, 0), (30, 0, 0), (33, 0, 0), (34, 0, 0)],
+              'the keys of the five rounds are the expected ones')
         if Xc is not None:
             for i, bm in zip(cag, Xc):
                 X[i] = set(goods_of(bm))
@@ -2203,7 +2211,7 @@ def sec_paper():
 
 
 def sec_paper_numbers():
-    """The other numbers that the paper prints: the example of the Introduction, and Appendix H."""
+    """The other numbers that the paper prints: the examples of the Introduction and of Section 3, and the appendix on related work."""
     out('[PAPER2] the example of the Introduction and the numbers of the appendix on related work')
     # Introduction: values 8, 4, 3, 2 for a, b, c, d; the agent holds {a}; the other bundle is {b, c, d, g}, v(g) = 0.
     val = {'a': 8, 'b': 4, 'c': 3, 'd': 2, 'g': 0}
@@ -2242,6 +2250,39 @@ def sec_paper_numbers():
           'agent 5 mild and locked (perturbed values)')
 
 
+def sec_two_agents():
+    """The example with two agents at the end of Section 3, by brute force from the definitions."""
+    v = [{'a': 10, 'b': 6, 'c': 5, 'd': 2}, {'a': 11, 'b': 6, 'c': 4, 'd': 3}]
+    worth = lambda i, X: sum(v[i][g] for g in X)
+    sets = [frozenset(g for k, g in enumerate('abcd') if x >> k & 1) for x in range(16)]
+
+    def edges(i, B):
+        over = [X for X in sets if not X & B and worth(i, X) > worth(i, B)]
+        return {X for X in over if not any(Y < X for Y in over)}
+
+    def splits(P):
+        """the bundles of all valid splits of the state P"""
+        rest = [g for g in 'abcd' if g not in P[0] | P[1]]
+        found = []
+        for x in range(1 << len(rest)):
+            X = [P[0] | {g for k, g in enumerate(rest) if x >> k & 1}, P[1] | {g for k, g in enumerate(rest) if not x >> k & 1}]
+            if not any(T < X[1 - i] for i in range(2) for T in edges(i, P[i])):
+                found.append(X)
+        return found
+
+    F = frozenset
+    old, new = [F('a'), F('cd')], [F('b'), F('a')]
+    check(all(len({worth(i, X) for X in sets}) == 16 and v[i]['a'] < worth(i, 'bcd') for i in range(2)),
+          'Example with two agents: both agents are critical and have distinct subset sums')
+    check(all(v[i]['b'] < worth(i, 'cd') < v[i]['a'] for i in range(2)) and worth(1, 'bc') < v[1]['a']
+          and worth(0, 'bc') > v[0]['a'], 'Example with two agents: both agents are mild, only agent 2 is light')
+    check(edges(0, old[0]) == {F('bc')} and edges(1, old[1]) == {F('a')} and splits(old) == [],
+          'Example with two agents: the edges in the first state are {b,c} and {a}, and there is no valid split')
+    check(edges(1, new[1]) == {F('bcd')} and [F('bcd'), F('a')] in splits(new) and all(
+        worth(i, X[i]) >= worth(i, X[1 - i] - {h}) for X in [[F('bcd'), F('a')]] for i in range(2) for h in X[1 - i]),
+          'Example with two agents: after the exchange agent 2 has the only edge {b,c,d}, and {b,c,d}, {a} is a valid split and EFX0')
+
+
 def sec_findings():
     if not FINDINGS:
         return
@@ -2252,7 +2293,7 @@ def sec_findings():
             out('    ' + x)
 
 
-SECTIONS = [sec_readings, sec_paper, sec_paper_numbers, sec_general, sec_struct, sec_plant, sec_branches, sec_variants, sec_exhaustive,
+SECTIONS = [sec_readings, sec_paper, sec_paper_numbers, sec_two_agents, sec_general, sec_struct, sec_plant, sec_branches, sec_variants, sec_exhaustive,
             sec_findings]
 
 

@@ -1,0 +1,228 @@
+\section{States}\label{sec:states}
+
+\subsection{Bases and edges}
+
+Fix an agent $i$ and write $a,b,c,d$ for its goods and also for their values. If $i$ has four relevant goods, let $K_i=\{c,d\}$ and $T_i=\{b,c,d\}$. In this case we call $i$
+\begin{itemize}
+\item \emph{mild} if $b<c+d<a$,\leanx{Mild}
+\item \emph{light} if $b+c<a$,\leanx{Light}
+\item \emph{locked} if $a<b+d$ and $a+d<b+c$.\leanx{Locked}
+\end{itemize}
+Agents with three relevant goods have none of these properties. An agent can be mild and light, or mild and locked, but not light and locked. We often use that $a<b+c+d$, and $a<b+c$ for three goods, since $i$ is critical.
+
+\begin{definition}[edges]\label{def:edge}
+Let $B\subseteq R_i$. An \emph{edge} of $i$ at $B$ is an inclusion-minimal set $T\subseteq R_i\setminus B$ with $v_i(T)>v_i(B)$. The set $B$ is \emph{safe} for $i$ if $v_i(R_i\setminus B)\le v_i(B)$. \leanx{Safe}\lean{IsEdge}
+\end{definition}
+
+\noindent So $i$ has no edge at $B$ if and only if $B$ is safe, and every set $A$ with $A\cap B=\emptyset$ and $v_i(A)>v_i(B)$ contains an edge\leanx{no_edge_safe,exists_edge}.
+
+\begin{definition}[admissible bases]\label{def:adm}
+A set $B\subseteq R_i$ is an \emph{admissible base} of $i$ if it is empty, or a single good, or safe, or a pair in $R_i\setminus\{a\}$ worth more than $a$, or $K_i$ for a mild agent, or $\{a,d\}$ for a locked agent. \lean{Adm}
+\end{definition}
+
+\begin{lemma}[edges at small bases]\label{lem:edges}
+Table~\ref{tab:edges} lists all edges at $\emptyset$, at single goods, and at $K_i$ for a mild agent. \leanx{edge_low,edge_b,edge_a_light,edge_a_rank3,edge_lazy}\lean{edge_a}
+\end{lemma}
+
+\begin{table}[tb]
+\caption{The edges of an agent $i$ at small bases.}\label{tab:edges}
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+base & agent & edges \\
+\midrule
+$\emptyset$, $\{c\}$, $\{d\}$ & any & some single goods \\
+$\{b\}$ & three goods & $\{a\}$ \\
+$\{b\}$ & four goods & $\{a\}$, and also $K_i$ if $b<c+d$ \\
+$\{a\}$ & three goods & $\{b,c\}$ \\
+$\{a\}$ & light & $T_i=\{b,c,d\}$ \\
+$\{a\}$ & four goods, not light & the pairs in $T_i$ worth more than $a$ \\
+$K_i$ & mild & $\{a\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+At $\emptyset$, $\{c\}$ and $\{d\}$, a set that is worth more than the base either is or contains a single good that is worth more. At $\{b\}$ such a set contains $a$ or is $\{c,d\}$. At $\{a\}$ no single good is worth more than the base. For a light agent no pair in $T_i$ is worth more than $a$, and $T_i$ is. If $i$ is not light and has four goods, then $b+c>a$, so $T_i$ is not minimal. For a mild agent $b<c+d<a$, which gives the last row. \qed
+\end{proof}
+
+\noindent In particular, if a mild agent has the base $\{a\}$, then every edge contains $b$ and one of $c$, $d$, because $c+d<a$\leanx{edge_mild_a}.
+
+\begin{lemma}[pair bases]\label{lem:table}
+Let $B$ be an admissible base of $i$ with at least two goods that is not safe, and not $K_i$ for a mild agent $i$. Then $i$ has four relevant goods, $|B|=2$, and $E=R_i\setminus B$ is the only edge at $B$. The pair $E$ is safe. If $i$ is not locked, then $B\subseteq T_i$ and $B$ is worth more than $a$. If $i$ is locked, then $B$ is $\{b,d\}$, or $\{a,d\}$, or $\{c,d\}$ with $c+d>a$. \leanx{Tab,tab_of_live,tab_num,tab_edge}\lean{tab_facts}
+\end{lemma}
+
+\begin{proof}
+For three relevant goods every set of two goods is safe, since $a<b+c$. So $i$ has four. Admissible sets with three or more goods are safe, so $|B|=2$. Then $B$ is a pair in $T_i$ worth more than $a$, or $i$ is locked and $B=\{a,d\}$. In both cases no single good of $E$ is worth more than $B$. Since $B$ is not safe, $v_i(E)>v_i(B)$, so $E$ is the only edge at $B$ and is safe. If $i$ is locked, then $\{b,c\}$ is safe because $b+c>a+d$. \qed
+\end{proof}
+
+\noindent For $B$ as in Lemma~\ref{lem:table} we define the \emph{lead good} $t$ of $B$. It is the best good of $E$, so $t=b$ if $B=\{a,d\}$ and $t=a$ otherwise\leanx{topE}.
+
+\begin{corollary}[edges are admissible]\label{cor:edges}
+Every edge at an admissible base is an admissible base and has at most three goods. An edge with three goods is the edge $T_i$ of a light agent $i$ at $\{a\}$. \leanx{edge_shape,edge_three,edge_card}\lean{edge_adm}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:table} we only have to look at Table~\ref{tab:edges}. The edge $K_i$ at $\{b\}$ is admissible because $i$ is mild if $c+d<a$, and because $K_i$ is a pair worth more than $a$ if $c+d>a$. The edge $T_i$ of a light agent is safe, since $b+c+d>a$. The other edges are single goods or pairs in $R_i\setminus\{a\}$ worth more than $a$. \qed
+\end{proof}
+
+\subsection{The scale}
+
+We rank the admissible bases of $i$. Let $\pi(B)=v_i(B)$, except that $\pi(\{a,d\})=b+d$ if $i$ is locked. So $\pi(\{a,d\})=\pi(\{b,d\})$ for a locked agent, and these are the only two admissible bases with the same $\pi$. Number the admissible bases by consecutive integers in increasing order of $\pi$, where bases with the same $\pi$ get the same number. If $i$ is mild, also give $\{b\}$ and $K_i$ the same number, and shift all numbers so that this number is $0$. Let $\varphi_i(B)$ be the number of $B$.\leanx{piv,phi}
+
+For a mild agent, $\{b\}$ and $K_i$ are the only admissible bases $B$ with $b\le v_i(B)<a$\leanx{gap_mild}. Indeed a set that contains $a$ is worth at least $a$, the single goods $c$ and $d$ are worth less than $b$, and a safe set without $a$ and any other admissible pair without $a$ are worth more than $a$. So the definition makes sense, $\varphi_i(\{a\})=1$, and
+\begin{equation}\label{eq:low}
+\varphi_i(B)\le0\iff v_i(B)<a,\qquad \varphi_i(B)=0\iff B\in\{\{b\},K_i\}
+\end{equation}
+for every admissible base $B$ of a mild agent $i$\leanx{phi_mild,phi_low}. The scale $\varphi_i$ takes at most $16$ values, which are consecutive\leanx{phi_range}.
+
+\begin{lemma}[properties of the scale]\label{lem:scale}
+Let $B$ and $B'$ be admissible bases of $i$. \lean{P2}
+\begin{enumerate}
+\item If $T$ is an edge at $B$, then $\varphi_i(T)>\varphi_i(B)$, except that $\varphi_i(T)=\varphi_i(B)=0$ if $i$ is mild, $B=\{b\}$ and $T=K_i$.\leanx{P2K}
+\item Let $\varphi_i(B)\le\varphi_i(B')$. If $\{g\}$ is an edge at $B'$, then it is an edge at $B$. If $T$ is an edge at $B'$ and $T\cap B=\emptyset$, then $T$ contains an edge at $B$.\leanx{P3need,P3edge}
+\item If $B$ is not safe and $A\subseteq R_i$ is safe, then $\varphi_i(A)>\varphi_i(B)$.\leanx{safe_gt}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The base $\{a,d\}$ of a locked agent is never an edge. It would have to be an edge at a subset of $\{b,c\}$, but $\{b,c\}$ is safe and at the smaller sets $\{a\}$ is an edge. So $\pi(T)=v_i(T)>v_i(B)\ge\pi(B)$. The two bases have the same number only if they are $\{b\}$ and $K_i$ for a mild agent.
+
+(b) If $v_i(B)\le v_i(B')$, both claims follow from the definition of edges. Now let $v_i(B)>v_i(B')$. By the definition of $\varphi_i$ there are two cases. In the first one $i$ is mild, $B=K_i$ and $B'=\{b\}$. Then the only edge at $B'$ that is a single good or disjoint from $B$ is $\{a\}$, which is an edge at $B$. In the second case $i$ is locked, $B=\{a,d\}$ and $b+d\le v_i(B')<a+d$. The only admissible base in this range is $B'=\{b,d\}$\leanx{gap_locked,phi_exc}. The only possible edge at $\{b,d\}$ is $\{a,c\}$, which has two goods and meets $B$.
+
+(c) We have $v_i(B)<\frac12v_i(R_i)\le v_i(A)$. The set $\{a,d\}$ is not safe for a locked agent, so $\pi(A)=v_i(A)>\pi(B)$. For a mild agent neither $\{b\}$ nor $K_i$ is safe, so $A$ is not one of them. \qed
+\end{proof}
+
+\subsection{States and valid splits}
+
+\begin{definition}[states]\label{def:state}
+A \emph{state} $P$ gives every agent $i$ a base $B_i\subseteq R_i$ such that the bases are pairwise disjoint. $J$ is the set of goods in no base. An \emph{edge of $i$ in $P$} is an edge of $i$ at $B_i$. A good $g$ is \emph{needed} if $\{g\}$ is an edge of some agent, and we say that this agent needs $g$. The state is \emph{valid} if \lean{IsState}
+\begin{description}
+\item[(V1)] no good of $J$ is needed,
+\item[(V2)] no good of a base with at least two goods is needed, and
+\item[(V3)] no base strictly contains an edge of another agent.
+\end{description}
+An agent is \emph{frozen} if its base is a single needed good, and \emph{free} otherwise. It is \emph{live} if its base is not safe.\leanx{J,Needed,Valid,Frozen,Free,Live}
+\end{definition}
+
+\begin{definition}[valid splits]\label{def:split}
+A \emph{valid split} of a state is an allocation $X$ with $B_i\subseteq X_i$ for all $i$ such that no bundle strictly contains an edge of another agent. \leanx{HasSplit}\lean{IsSplit}
+\end{definition}
+
+\begin{lemma}[valid splits suffice]\label{lem:split}
+Every valid split is \efxz{}. \lean{split_efx}
+\end{lemma}
+
+\begin{proof}
+Suppose that $v_i(X_j\setminus\{h\})>v_i(X_i)$ for some $i\ne j$ and $h\in X_j$. This set is disjoint from $B_i$ and worth more than $B_i$, so it contains an edge of $i$, which $X_j$ strictly contains. \qed
+\end{proof}
+
+\subsection{Kinds of agents}\label{sec:kinds}
+
+\begin{definition}[kinds]\label{def:kinds}
+Let $P$ be a state. A mild agent $i$ is
+\begin{itemize}
+\item \emph{low} if $v_i(B_i)<v_i(a_i)$, \emph{soft} if it is free and $B_i=\{b_i\}$, and \emph{lazy} if $B_i=K_i$,
+\item a \emph{top holder} if $B_i=\{a_i\}$, and a \emph{leader} if it is a top holder and some soft or lazy agent has the same top.\leanx{Low,Soft,Lazy,Zt,ZU}
+\end{itemize}
+Let $U$ be the set of soft and lazy agents, $S$ the set of live free agents with at most one good that are not soft, and $Q$ the set of live agents with at least two goods that are not lazy.\leanx{InS,InQ}
+
+For admissible bases, Lemma~\ref{lem:table} applies to every $q\in Q$. We write $E_q=R_q\setminus B_q$ for its only edge and $t_q\in E_q$ for the lead good of $B_q$. The edge $K_j$ of a soft agent $j$ is called a \emph{soft edge}, and all other edges are \emph{hard}.\leanx{E,tq,Hard} \lean{InU}
+\end{definition}
+
+\begin{table}[tb]
+\caption{The kinds of agents in a regular state. A leader is a top holder whose top is also the top of an agent in $U$.}\label{tab:kinds}
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+kind & base & edges & \\
+\midrule
+soft, in $U$ & $\{b_i\}$ & $\{a_i\}$ and $K_i$ & free, low \\
+lazy, in $U$ & $K_i$ & $\{a_i\}$ & free, low \\
+leader & $\{a_i\}$ & contain $b_i$ and a good of $K_i$ & frozen \\
+in $S$ & at most one good & as in Table~\ref{tab:edges} & free, live, not soft \\
+in $Q$ & two goods & only $E_i=R_i\setminus B_i$ & free, live, not lazy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:kinds} summarizes the kinds.
+
+\begin{definition}[regular states]\label{def:regular}
+A state is \emph{regular} if it is valid, all bases are admissible, and for every low agent $i$ there is a top holder $z$ with $a_z=a_i$. \lean{Regular}
+\end{definition}
+
+\begin{lemma}[facts on the kinds]\label{lem:kinds}
+Let $P$ be a regular state. \lean{live_cases}
+\begin{enumerate}
+\item Every agent $u\in U$ is free and low, $\varphi_u(B_u)=0$, and $\{a_u\}$ is its only hard edge. So an edge of $u$ with at least two goods is the soft edge $K_u$ of a soft agent $u$.\leanx{inU_facts,hard_not_U,inU_edge}
+\item Every low agent needs its top. The top holder with a given top of a low agent is unique and frozen. A top holder needs no good.\leanx{need_a,no_need_a,zt_facts}
+\item Every agent that has a hard edge is live, and every live agent is frozen or in $S\cup U\cup Q$.\leanx{hard_live}
+\item Every $q\in Q$ is free, $|B_q|=|E_q|=2$, and $q$ needs no good. The sets $S$, $U$ and $Q$ are disjoint.\leanx{free_of_card,inQ_card,E_card,tab_edge,inU_not_Q,inS_not_Q}
+\item If $o$ is a free agent, then no good of $B_o\cup J$ is needed. So every edge $T\subseteq B_o\cup J$ has at least two goods, and a set of at most two goods of $B_o\cup J$ strictly contains no edge.\leanx{not_needed,two_goods,small_ok}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A lazy agent has two goods, so it is free. The edges are those of Table~\ref{tab:edges}. (b) An agent whose base is worth less than its top $a$ has the edge $\{a\}$. The top holder $z$ has the base $\{a\}$, so it is unique, and it is frozen because $a$ is needed. No single good is worth more than $a$. (c) and (d) follow from the definitions and Lemma~\ref{lem:table}. The first claim of (e) follows from (V1), (V2) and the definition of free agents, and the other two follow since no edge is empty. \qed
+\end{proof}
+
+\begin{lemma}[existence]\label{lem:exist}
+There is a regular state. \lean{regular_exists}
+\end{lemma}
+
+\begin{proof}
+For every good that is the top of some mild agent, choose one mild agent with this top and give it the good as its base. The other agents choose one after another. Each takes its best relevant good that is not taken yet, or nothing if there is none. Every good that an agent values more than its base is then in a base, and all bases have at most one good. So (V1) and (V2) hold, and (V3) holds because edges are not empty. The top of every low agent is the base of the mild agent chosen for it. \qed
+\end{proof}
+
+\subsection{Children and chains}\label{sec:children}
+
+\begin{definition}[children]\label{def:child}
+Let $P$ be a state with admissible bases. An agent $q\in Q$ is a \emph{child} of $y$ if $E_q\subseteq B_y\cup J$. The \emph{descendants} of $y$ are $y$, its children, their children, and so on. The \emph{zone} of $y$ is the union of the bases of its descendants. A \emph{host} is a free agent with at most two goods that is not a child of one of its descendants. \leanx{Desc,zone,Host}\lean{Child}
+\end{definition}
+
+\noindent Agents in $S\cup U$ are free, have at most two goods and are not in $Q$. So they are hosts and not children\leanx{host_of,not_child}.
+
+\begin{definition}[chains]\label{def:chain}
+Let $m$ be a host. Its \emph{chain} starts at $m$. If the chain has come to $y$ and some $q\in Q$ has $E_q=B_y$, then the chain goes on to one such $q$, where the choice depends only on the set of these $q$. The last agent of the chain is $e(m)$. \leanx{nextC,ChainEnd}\lean{cend}
+\end{definition}
+
+\begin{lemma}[chains end]\label{lem:chain}
+Let $m$ be a host. The chain of $m$ ends, and $e(m)$ is a free descendant of $m$ with at most two goods. No $q\in Q$ has $E_q=B_{e(m)}$. Moreover $e(m)=m$ or $e(m)\in Q$, and $e(m)=m$ if $|B_m|\le1$. \leanx{desc_cend,cend_eq_or,cend_card,cend_last,cend_one}\lean{chain_ends}
+\end{lemma}
+
+\begin{proof}
+Every agent of the chain after $m$ is a child of the previous one. If an agent $q$ repeated, it would not be $m$, since $m$ is a host. The agent before $q$ in the chain has the base $E_q$, so it is the same at both occurrences, and going back we would reach $m$ again. No $q\in Q$ has $E_q=B_{e(m)}$, because the chain stops at $e(m)$. The remaining claims follow from $|E_q|=|B_q|=2$. \qed
+\end{proof}
+
+\subsection{Claims, commits and the key}\label{sec:key}
+
+\begin{definition}[claims]\label{def:claim}
+A set $T$ is a \emph{claim of $x$ on $o$} if $x\ne o$, $T$ is an edge of $x$, $T\subseteq B_o\cup J$, and $T$ strictly contains no edge of an agent other than $o$. \lean{Claim}
+\end{definition}
+
+\noindent If $o$ took all goods of $B_o\cup J$, a claim of $x$ on $o$ would make $x$ envious, unless $o$ has exactly the goods of the claim.
+
+\begin{definition}[commits]\label{def:commit}
+Let $u$ be a lazy agent. An agent $x$ is a \emph{commit} of $u$ if $T_x$ is a claim of $x$ on $e(u)$ and $B_{e(u)}\subsetneq T_x$. The \emph{cost} of the commit is $T_x\setminus B_{e(u)}$. A \emph{commit system} $C$ assigns to some lazy agents $u$ a commit $C(u)$ such that the costs are pairwise disjoint. Let $|C|$ be the number of these agents, which we call \emph{committed}. \leanx{cst,CSys,nC}\lean{IsCommit}
+\end{definition}
+
+\begin{definition}[the key]\label{def:key}
+Let $\Sigma(P)=\sum_i\varphi_i(B_i)$, and let $\Lambda(P)$ be the number of lazy agents. A \emph{regular pair} $(P,C)$ consists of a regular state $P$ and a commit system $C$ of $P$. Its \emph{key} is $(\Sigma,|C|,-\Lambda)$, and keys are compared lexicographically. An \emph{improvement} of $(P,C)$ is a regular pair with a larger key. The state $P$ is \emph{maximal} if it is regular and no regular state has a larger $\Sigma$, and the pair $(P,C)$ is \emph{optimal} if it has no improvement. \leanx{Sig,Lam,Improves,Maximal,Optimal}\lean{KeyLt}
+\end{definition}
+
+\begin{lemma}[optimal pairs]\label{lem:optimal}
+There is an optimal pair, and the state of an optimal pair is maximal. \leanx{Optimal.maximal}\lean{optimal_exists}
+\end{lemma}
+
+\begin{proof}
+There are finitely many regular pairs, and there is one by Lemma~\ref{lem:exist}, since $C=\emptyset$ is always a commit system. If a regular state $P'$ had a larger $\Sigma$ than the state of an optimal pair, then $(P',\emptyset)$ would be an improvement. \qed
+\end{proof}
+
+\begin{example}\label{ex:two}
+Agents $1$ and $2$ value the goods $a,b,c,d$ at $10,6,5,2$ and at $11,6,4,3$. Both are mild, and agent $2$ is light. Let $P$ have the bases $\{a\}$ and $\{c,d\}$, so $J=\{b\}$. This state is regular. Agent $1$ is a leader, and its only edge is $\{b,c\}$. Agent $2$ is lazy, and its only edge is $\{a\}$. There is no valid split, since $\{a,b\}$ strictly contains the edge of agent $2$, and $\{b,c,d\}$ strictly contains the edge of agent $1$. Now let agent $1$ take $b$ and let agent $2$ take $a$. Then $\varphi_1$ drops from $1$ to $0$ and $\varphi_2$ rises from $0$ to $1$. So $\Sigma$ stays the same, but there is no lazy agent any more, and the key gets larger. In the new state $J=\{c,d\}$, and the only edge of agent $2$ is $\{b,c,d\}$. If agent $1$ gets $c$ and $d$, its bundle is this edge but does not strictly contain it. So the bundles $\{b,c,d\}$ and $\{a\}$ are a valid split.
+\end{example}
+
+\noindent The goal is to show that the state of an optimal pair has a valid split (Theorem~\ref{thm:optimal}). By Lemma~\ref{lem:split} and Proposition~\ref{prop:reduce} this proves Theorem~\ref{thm:main}.

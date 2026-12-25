@@ -1,0 +1,98 @@
+\section{The Path}\label{sec:path}
+
+\emph{As before, $(P,C)$ is an optimal pair and $s$ is a successor map.} We now load lazy agents, one after another, along one path.
+
+\subsection{Where walks end}
+
+\begin{lemma}[ends of walks]\label{lem:ends}
+Consider an acyclic loading in which all agents in $S$ are loaded. \lean{Load.leg}
+\begin{enumerate}
+\item If $y$ is frozen and $s(y)\in U$, then $y$ is a leader.\leanx{ZU.succ,frozen_into_U}
+\item The next agent after an active agent is frozen or in $S\cup U$. The walk from every active agent ends in an agent of $U$ that is not loaded.\leanx{Load.next_cases,Load.end}
+\item Suppose that no agent of $S$ lands, and let $v$ be a loaded lazy agent. The walk from $v$ contains a loaded agent $m$ such that $x_m$ is a leader, and $m\in S$ or there is a sequence of landings from $v$ to $m$. Here $m=v$ is allowed.\leanx{Load.into_zt}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The only good that $u=s(y)$ needs is $a_u$. So $B_y=\{a_u\}$. Since $u$ is low, there is a top holder with this base, and it is $y$.
+
+(b) The next agent $x$ has an edge and is not in $Q$. So it is frozen or in $S\cup U$ by Lemma~\ref{lem:kinds}(c). The walk does not return, so it ends in an agent that is not active, which can only be in $U$.
+
+(c) Follow the walk from $v$. We claim that as long as no such $m$ has been found, every loaded agent on the walk is in $S$ or is reached from $v$ by landings, and every frozen agent on it is not a leader. This holds at the beginning. Let $y$ be a loaded agent on the walk. If $x_y$ is a leader, take $m=y$. Otherwise $x_y$ is frozen and not a leader, or in $S$ and hence loaded, or in $U$. In the last case $y$ lands on $x_y$ by Lemma~\ref{lem:land}(a). So $y\notin S$, and $x_y$ is loaded and reached from $v$ by landings. Now let $y$ be a frozen agent on the walk, which is not a leader. By (a) the next agent $s(y)$ is not in $U$. So it is in $S$ and loaded, or it is frozen. It is not a leader, since it needs a good. The walk ends by (b) in an agent that is not active, but in all these cases the next agent is active. So $m$ is found. \qed
+\end{proof}
+
+\paragraph{Instances without mild agents.} Suppose that no agent is mild and that $P$ has no valid split. Then $U=\emptyset$, and nothing is ever released or committed. In the loading of Lemma~\ref{lem:smallload} all agents of $S$ are loaded, and by (b) there is no active agent, because its walk would have to end in $U$. So no agent is frozen, $S=\emptyset$, and all live agents are in $Q$. The last paragraph of the proof of Theorem~\ref{thm:optimal} then gives a valid split, a contradiction. So the rest of this section is needed only if some agent is mild. This remark is not formalized.
+
+\paragraph{Disjoint edges.} In every loading
+\begin{equation}\label{eq:apart}
+F_m\cap F_{m'}=\emptyset\quad\text{for all loaded agents $m\ne m'$ that are not released,}
+\end{equation}
+because $F_m\subseteq\zone(m)\cup D_m$, the zones are disjoint from each other and from $J$ by Corollary~\ref{cor:zones}, and the costs are disjoint by (L2)\leanx{Load.apart}.
+
+\begin{lemma}[second good of an exit]\label{lem:bnotin}
+Consider an acyclic loading in which all agents in $S$ and all soft agents are loaded, and in which every committed agent $u$ is loaded with the arc $(C(u),T_{C(u)},T_{C(u)}\cap J)$ and is not released. Let $m$ be a loaded agent that is not released and not committed and whose exit $z=x_m$ is a leader, and suppose that $z$ reaches no released agent. Then $b_z\notin D_m$. \lean{Load.b_notin}
+\end{lemma}
+
+\begin{proof}
+Suppose that $b_z\in D_m$. The edge $F_m$ also contains a good $k\in K_z$. It is in $J$ or in $\zone(m)$, and there it is in a base with at most two goods. By~\eqref{eq:apart} no edge $F_{m'}$ of another loaded agent $m'$ that is not released contains $k$, and by (L2) no cost of such an agent contains $b_z$.
+
+\emph{Let $s(z)$ not be loaded.} Then $s(z)\in U$ is not soft, so it is lazy, and it is not committed. The good $b_z\in J$ is in no cost of a commit, and $k\in K_z$ is in no set $T_x$ of a commit $x$. This contradicts Lemma~\ref{lem:lazynode}.
+
+\emph{Let $s(z)$ be loaded.} The walk from $z$ does not contain $m$, since $m$ reaches $z$ and the loading is acyclic. So $\{b_z\}$ is disjoint from the costs of the gifts along this walk. No such gift strictly contains $K_z$, because the gifts with at least two goods are edges of loaded agents that are not released and do not contain $k$. By Lemma~\ref{lem:walkrun}(a) with $p=z$ and $G_0=\{b_z\}$, the gifts along the walk from $z$ are part of a run. By Lemma~\ref{lem:ends}(b) this walk ends in an agent $u\in U$ that is not loaded. Let $f$ be the agent before $u$. If $f$ was loaded, it would land on $u$ by Lemma~\ref{lem:land}(a), and $u$ would be loaded. So $f$ is frozen and $s(f)=u$, and $f$ is a leader by Lemma~\ref{lem:ends}(a). Since $s(z)$ is loaded, $f\ne z$. Let $y$ be the agent before $f$ on the walk. It is not frozen, because $f$ needs no good. So $y$ is loaded, and it is not released by assumption. Hence it gives its whole edge $F_y$ to $f$. This is a hard edge with at least two goods, since $f$ is not soft, and contradicts Lemma~\ref{lem:run}. \qed
+\end{proof}
+
+\subsection{Claims on a lazy agent}
+
+\begin{lemma}[claims and released agents]\label{lem:claims}
+Consider a good loading. Let $v$ be a lazy agent that is not loaded and that is reached by all released agents, and let $(x,T,D)$ be an arc of $v$ such that $D$ is disjoint from the costs of all loaded agents that are not released. Then $T$ does not strictly contain $K_{x_l}$ for any released agent $l$. \leanx{Load.gB_sub}\lean{Load.claims}
+\end{lemma}
+
+\begin{proof}
+Suppose that it does. Choose such an agent $l$ so that the walk from $f=x_l$ contains no other such agent. This is possible because the loading is acyclic. Then $f$ is a leader, and it reaches $v$, since $l$ does. Since $|T|=3$, the arc is a root arc, and by Corollary~\ref{cor:edges} we have $B_x=\{a_x\}$ and $T=T_x$.
+
+\emph{Let $x=f$.} By the choice of $l$ and Lemma~\ref{lem:walkrun}(b), the gifts along the walk from $f$ and the gift $(T,D)$ from $v$ to $f$ form a run. But $T$ is a hard edge, since $f$ is not soft. This contradicts Lemma~\ref{lem:run}.
+
+\emph{Let $x\ne f$.} Let $v$ give $K_f$ to $f$ as in (G4). The cost $K_f\cap J$ is contained in $D$, and $K_f$ does not strictly contain any set $K_{x_{l'}}$, since these sets all have two goods. So by Lemma~\ref{lem:walkrun}(b) we again have a run. Let $P'$ be the state from Lemma~\ref{lem:run}. It has the same $\Sigma$ as $P$, and $e(v)=v$ in $P$ by part (c) of that lemma, so $T$ is a claim of $x$ on $v$. In $P'$ the agent $f$ is lazy. We show that $x$ is a commit of $f$ in $P'$ and that all old commits stay. This contradicts Lemma~\ref{lem:onemore}, because $f$ was not lazy in $P$ and so is not committed in $C$.
+
+First we look at the agents that move. The agent $v$ moves by Lemma~\ref{lem:run}(a), since it is a receiver. If an agent $i\ne f$ moves, then its new base is a gift of an active agent $y\ne v$ along the walk. This gift is contained in $\zone(y)$ and the cost of the gift. So it is disjoint from $\zone(v)\cup D$, and in particular
+\begin{equation}\label{eq:far}
+B_i'\cap T=\emptyset\quad\text{for every agent $i\ne f$ that moves.}
+\end{equation}
+Since $T\subseteq B_v\cup J$ and $v$ moves, it follows that $T\subseteq K_f\cup J'$. The agent $x$ does not move. Otherwise its new base would be $\{b_x\}$ or $K_x$ by Lemma~\ref{lem:run}(b), because $B_x=\{a_x\}$ shows that $x\notin U$, and it would meet $T_x$. So $T$ is an edge of $x$ in $P'$.
+
+Now suppose that $T$ strictly contains an edge $T'$ in $P'$ of an agent $y\ne f$. If $y$ has not moved, then $y\ne v$, and this contradicts the fact that $T$ is a claim on $v$ in $P$. So $y$ has moved. Since $T'\subseteq K_f\cup J'$ and $f$ is free in $P'$, the set $T'$ has two goods by Lemma~\ref{lem:kinds}(e), and $B_y'\ne K_y$. If $y=v$, then $v$ has moved from $K_v$ to $\{a_v\}$, and $T'\subseteq B_v\cup J$ is an admissible base of $v$ with $\varphi_v(T')>\varphi_v(\{a_v\})=1$. This contradicts Lemma~\ref{lem:own}. If $y\in U$ and $y\ne v$, then $B_y'=\{a_y\}$, and $T'$ contains $b_y$ and a good of $K_y$. So it meets $B_y$, but $T\subseteq B_v\cup J$ does not. If $y$ is a leader, then $B'_y=\{b_y\}$ and $T'=K_y$. Only released agents give a leader $y$ the set $\{b_y\}$. So $y$ is the exit of a released agent on the walk from $f$, and $K_y\subsetneq T$ contradicts the choice of $l$. Hence $T$ strictly contains no such edge. In particular no $q\in Q$ has $E_q=K_f$ in $P'$, and $e(f)=f$. So $x$ is a commit of $f$ in $P'$, and its cost $T\setminus K_f$ is disjoint from all costs of commits of $C$, since these are disjoint from $D=T\cap J$.
+
+It remains to check the conditions of Lemma~\ref{lem:commits}. Let $u$ be committed in $C$ and let $x'=C(u)$. Then $u$ is loaded and not released. If it was on the walk, then its gift $F_u=T_{x'}$ would be a hard edge with three goods, which contradicts Lemma~\ref{lem:run}. A receiver that is loaded is on the walk, so $u$ does not receive anything and does not move. The new bases are disjoint from $D_u$, because $K_f\subseteq T$ is, and the other gifts are contained in the zone and the cost of their givers. So $D_u\subseteq J'$. If a leader $f'$ gets $\{b_{f'}\}$, then it gets it from a released agent, and $K_{f'}\not\subseteq T_{x'}$ by (L4) for $F_u=T_{x'}$ and since $|T_{x'}|=3$. \qed
+\end{proof}
+
+\subsection{The end of the proof}
+
+\begin{definition}[main agent]\label{def:main}
+A \emph{main agent} of a good loading in which all agents in $S$ and all soft agents are loaded is a lazy agent that is not loaded and that is reached by all released agents. \lean{Main}
+\end{definition}
+
+\begin{lemma}[no main agent]\label{lem:nomain}
+If $P$ has no valid split, then no good loading has a main agent. \leanx{Main.step}\lean{no_main}
+\end{lemma}
+
+\begin{proof}
+Let $v$ be a main agent of a good loading. We construct another good loading with a main agent and with fewer agents that are not loaded. This is impossible, since the number of agents that are not loaded is finite.
+
+\emph{Loading $v$.} By Lemma~\ref{lem:newarc}(a) with $I=\emptyset$, $v$ has an arc with its cost in the pile. Let $\alpha=(x,T,D)$ be such an arc for which $|D|$ is smallest. By (H2) the cost $D$ is disjoint from the costs of all loaded agents that are not released. All soft agents are loaded, so $T$ meets $\zone(v)$ by Lemma~\ref{lem:newarc}(b). By Lemma~\ref{lem:claims}, $T$ does not strictly contain $K_{x_l}$ for any released agent $l$. So we can load $v$ with $\alpha$ by Lemma~\ref{lem:add}.
+
+\emph{Releasing an agent.} Take $m$ from Lemma~\ref{lem:ends}(c), so $v$ reaches $m$, the exit $z=x_m$ is a leader, and $m=v$, or $m\in S$, or $m$ is soft. No released agent $l$ is on the walk from $m$, since $l$ reaches $v$ and $v$ reaches $m$. In particular $m$ is not released. It is not committed either, since committed agents are lazy and were loaded before $v$. The loading that we have now is acyclic, and the committed agents are still loaded with their commits and not released. So Lemma~\ref{lem:bnotin}, which needs no holding, gives $b_z\notin D_m$. We release $m$. Condition (L3) holds because $v$ is lazy and loaded. For (L4) with $l=m$ note that $F_m$ contains a good of $K_z$, and by~\eqref{eq:apart} the edges of the other loaded agents that are not released do not.
+
+\emph{Held goods.} If $m=v$, we keep the holding. The cost of $v$ need not be held, since $v$ is released. Now let $m\ne v$. Then $m\in S$ or $m$ is soft, so $|B_m|\le1$ and $H_m\subseteq D_m$ by (H4). If $D=\emptyset$, let $Y=\emptyset$, and nothing has to be added. Otherwise let $Y$ be $D$ without one good. Since $|D|$ is smallest, no arc of $v$ has its cost in $Y$. So by Lemma~\ref{lem:placement} with $I=\emptyset$ the goods of $Y$ can be added to the bases of descendants of $v$ so that no bundle strictly contains an edge of another agent\leanx{split_cost}. Add them to the sets $H_i$ of these descendants $i$. These sets were empty by (H3). Moreover, $m$ drops all goods of $H_m$ and holds $D\setminus Y$ instead. This is allowed, because $B_m\cup(D\setminus Y)$ has at most two goods, none of which is needed. (H2) holds because the cost $D$ of $v$ is held by descendants of $v$ and by $m$, while the cost of $m$ need not be held any more and is disjoint from the other costs. (H3) holds because the zones of different agents of $S\cup U$ are disjoint, and both $v$ and $m$ are loaded. (H4) holds because $H_i$ does not change for any agent $i\ne m$ that is in $S$ or soft.
+
+\emph{The new main agent.} By Lemma~\ref{lem:ends}(b) the walk from $m$ ends in an agent $v'\in U$ that is not loaded. It is not soft, so it is lazy. The new released agent $m$ reaches $v'$, and the other released agents reach $v$, which reaches $m$. So $v'$ is a main agent, and $v$ is loaded now. \qed
+\end{proof}
+
+\begin{theorem}[optimal pairs have valid splits]\label{thm:optimal}
+In a reduced instance with at least one agent, the state of every optimal pair has a valid split. \leanx{split_Q}\lean{optimal_split}
+\end{theorem}
+
+\begin{proof}
+Suppose that the state $P$ of the optimal pair $(P,C)$ has no valid split. Take the good loading of Lemma~\ref{lem:smallload}. No agent of $U$ is unloaded, since otherwise it would be a main agent of this loading, in which nobody is released, and Lemma~\ref{lem:nomain} would give a contradiction. By Lemma~\ref{lem:ends}(b) there is no active agent, since its walk would end in an unloaded agent of $U$. So no agent is frozen or loaded, and $S\cup U=\emptyset$. By Lemma~\ref{lem:kinds}(c) all live agents are in $Q$.
+
+If there is an agent $q\in Q$, then it is a host by Lemmas~\ref{lem:kinds}(d) and~\ref{lem:children}(c). It has no arcs, because the exit of an arc has an edge, so it is live, but it is not in $Q$. So Lemma~\ref{lem:placement} with $m=q$, $Y=J$ and $I=\emptyset$ gives a valid split. If there is no live agent, then there are no edges, and we can give $J$ to any agent. In both cases $P$ has a valid split, a contradiction. \qed
+\end{proof}

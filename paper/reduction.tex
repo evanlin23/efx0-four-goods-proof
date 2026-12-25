@@ -1,0 +1,59 @@
+\section{Reduction}\label{sec:red}
+
+\subsection{Real values and natural numbers}
+
+The rest of the proof uses natural-number values. This is no restriction, because \efxz{} compares only finitely many sums of values.
+
+\begin{lemma}[a positive functional]\label{lem:functional}
+Let $x_1,\dots,x_k$ be positive elements of a linearly ordered vector space $E$ over $\mathbb Q$. There is a $\mathbb Q$-linear map $f\colon E\to\mathbb Q$ with $f(x_i)>0$ for all $i$. \lean{exists_pos_functional}
+\end{lemma}
+
+\begin{proof}
+We use induction on $k$. For $k=0$ take $f=0$. Otherwise let $x=x_k$, and let $f$ be positive on $x_1,\dots,x_{k-1}$. If $f(x)>0$ we are done. If not, we find a linear $h$ with $h(x)=0$ and $h(x_i)>0$ for $i<k$. If $f(x)=0$, take $h=f$. If $f(x)<0$, let $c_i=f(x_i)/(-f(x))>0$ and $y_i=x_i+c_ix$. Then $y_i>0$ and $f(y_i)=0$ for $i<k$. By induction there is a linear $k_0$ that is positive on all $y_i$. Let $h=k_0-(k_0(x)/f(x))f$. Then $h(x)=0$ and $h(x_i)=h(y_i)=k_0(y_i)>0$. Finally let $u$ be a linear map with $u(x)=1$, which exists because $x\ne0$. For small rational $\varepsilon>0$ the map $h+\varepsilon u$ is positive on $x_1,\dots,x_k$. \qed
+\end{proof}
+
+\begin{lemma}[natural-number values]\label{lem:nat}
+Let $v\colon M\to\mathbb R_{\ge0}$. There is a map $w\colon M\to\mathbb N$ such that $w(A)\le w(A')$ if and only if $v(A)\le v(A')$, for all $A,A'\subseteq M$. Hence every instance with nonnegative real values has an instance with natural-number values that has the same relevant goods and the same \efxz{} allocations. \leanx{exists_nat_instance}\lean{exists_nat_values}
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:functional} to $E=\mathbb R$ and all differences $v(A')-v(A)$ with $v(A)<v(A')$. Then $f(v(A))<f(v(A'))$ whenever $v(A)<v(A')$, and $f(v(A))=f(v(A'))$ if $v(A)=v(A')$. With $A=\emptyset$ this gives $f(v(g))\ge0$ for every good $g$. Multiply the rational numbers $f(v(g))$ by a common denominator to get $w$. For the second statement replace the values of each agent in this way. A good $g$ is relevant if and only if $v_i(\emptyset)<v_i(\{g\})$, and the \efxz{} condition compares two subset sums of one agent. \qed
+\end{proof}
+
+\noindent The formalization proves this for values in any linearly ordered commutative monoid in which $x+z\le y+z$ if and only if $x\le y$. Such a monoid embeds into its ordered group of differences, and this group embeds into an ordered vector space over $\mathbb Q$\leanx{exists_embedding}.
+
+\subsection{Critical agents and distinct sums}
+
+From now on all values are natural numbers. An agent is \emph{critical} if it has a relevant good and each of its relevant goods is worth less than all its other goods together\leanx{Critical}.
+
+\begin{lemma}[leaving]\label{lem:leave}
+Let $i\in N$ and $A\subseteq M$ with $|A|\le1$ and $v_i(A)\ge v_i(M\setminus A)$. If the instance with agents $N\setminus\{i\}$ and goods $M\setminus A$ has an \efxz{} allocation, then this allocation and $X_i=A$ form an \efxz{} allocation of the whole instance. If agent $i$ is not critical, such a set $A$ exists. \leanx{exists_step}\lean{reduce_step}
+\end{lemma}
+
+\begin{proof}
+Agent $i$ values every other bundle at most at $v_i(M\setminus A)\le v_i(A)$. The bundle $A$ is empty after a good is removed, so nobody envies $i$. The other comparisons do not involve $i$. If $i$ has no relevant good, take $A=\emptyset$. If a relevant good $g$ is worth at least all other goods together, take $A=\{g\}$. \qed
+\end{proof}
+
+\noindent A critical agent has at least three relevant goods, because the better one of two goods is worth at least the other. So after the reduction every agent has three or four of them.
+
+\begin{lemma}[distinct sums]\label{lem:perturb}
+Let all agents be critical, and number the goods from $0$ to $|M|-1$. Let $w_i(g)=2^{|M|}v_i(g)+2^{r}$ if $g$ is the good number $r$ and is relevant for $i$, and $w_i(g)=0$ otherwise. For every agent $i$, different sets of relevant goods have different values $w_i$, and $v_i(A)<v_i(A')$ implies $w_i(A)<w_i(A')$. All agents are critical for $w$, and every \efxz{} allocation for $w$ is one for $v$. \lean{core_of_critical}
+\end{lemma}
+
+\begin{proof}
+We have $w_i(A)=2^{|M|}v_i(A)+r_i(A)$, where $r_i(A)<2^{|M|}$ is the sum of the numbers $2^r$ over the relevant goods in $A$. The number $r_i(A)$ determines the relevant goods in $A$, so different sets of relevant goods have different values. If $v_i(A)<v_i(A')$, then $w_i(A)<2^{|M|}(v_i(A)+1)\le w_i(A')$. So every strict inequality between two sums stays. Critical agents are defined by strict inequalities, and a violation of \efxz{} for $v$ is a strict inequality that is a violation for $w$. \qed
+\end{proof}
+
+\begin{definition}[reduced instances]\label{def:core}
+An instance is \emph{reduced} if every agent $i$ is critical, has three or four relevant goods, and has different values for different subsets of its set $R_i$ of relevant goods. The goods of $R_i$ in decreasing order of value are $a_i$, $b_i$, $c_i$ and, if there is a fourth one, $d_i$. The good $a_i$ is the \emph{top} of $i$. We also allow the empty reduced instance without agents and goods. \leanx{exists_names}\lean{Core}
+\end{definition}
+
+\begin{proposition}[reduction]\label{prop:reduce}
+For every instance with at least one agent in which every agent has at most four relevant goods there is a reduced instance whose agents and goods are among those of the given instance, such that every \efxz{} allocation of the reduced instance extends to one of the given instance. The reduced instance has at least one agent, or it is empty. In the second case the given instance has an \efxz{} allocation. If all agents of the given instance are critical, then the reduced instance has the same agents and goods. \leanx{Reduced,EFX.target4_reduction}\lean{reduce}
+\end{proposition}
+
+\begin{proof}
+As long as at least two agents are left and some agent is not critical, let such an agent leave as in Lemma~\ref{lem:leave}. If the last agent is not critical, it takes all remaining goods, which gives an \efxz{} allocation, and we take the empty reduced instance. Otherwise apply Lemma~\ref{lem:perturb}. If all agents are critical at the beginning, then nobody leaves. \qed
+\end{proof}
+
+\noindent \emph{In Sections~\ref{sec:states} to~\ref{sec:path} we consider a reduced instance with at least one agent.}

@@ -12,48 +12,24 @@
 \maketitle
 
 \begin{abstract}
-An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof is constructive. It gives an algorithm that maintains a partial allocation, called a state, together with a key of four integers. In each round the algorithm tries to give out the unallocated goods. If this fails, it exchanges goods along walks of agents in which each agent passes goods on to the next one. The walks close into a cycle, and the exchange along the cycle gives a state with a larger key. Compared with three goods, the new difficulty is an agent whose best good is worth more than its second and third goods together. Such an agent, when it holds its best good, envies a bundle only if the bundle contains its three other goods, and exchanges must not create such a bundle. The text of the proof was checked by AI-assisted referees, but not by a human referee. The theorem is also proved in Lean~4 for natural-number values, by a closely related proof. A script runs the algorithm on small instances and checks every round.
-\keywords{Fair division \and Indivisible goods \and EFX \and Exchange cycles}
+An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof keeps a partial allocation together with a key of three integers. If the unallocated goods cannot be given out, then goods can be exchanged along a walk or a cycle of agents so that the key gets larger, and this happens fewer than $(15n+1)\,n(n+1)/2$ times for $n$ agents. Compared with three goods, the new difficulty is an agent whose best good is worth more than its second and third goods together. When it holds its best good, such an agent envies only bundles that contain its three other goods, and exchanges must not create such a bundle. The whole proof is machine-checked in Lean for real values, the bound on the number of improvements is machine-checked for natural-number values, and the text follows the Lean proof lemma by lemma.
+\keywords{Fair division \and Indivisible goods \and EFX \and Exchange cycles \and Lean}
 \end{abstract}
 
-\section{Introduction}\label{sec:intro}
-
-Let $N$ be a set of $n\ge1$ agents that share a set $M$ of $m$ indivisible goods and have nonnegative additive valuations $v_i(S)=\sum_{g\in S}v_i(g)$. An allocation $X$ assigns every good to exactly one agent, so no good is left out, and $X_i$ is the bundle of agent $i$. It is \emph{\efxz{}} if
-\[
-  v_i(X_i)\ \ge\ v_i(X_j\setminus\{h\})\qquad\text{for all } i\ne j \text{ and all } h\in X_j,
-\]
-while \emph{EFX} requires this only for goods $h$ with $v_i(h)>0$~\cite{AmanatidisBFV22}. So \efxz{}, which is also called strong EFX, implies EFX, and the two notions coincide when all values are positive. Whether complete EFX allocations always exist for additive valuations is open. They exist in special cases~\cite{ChaudhuryGM20,HVGNV25,Mahara21,CuiWW26,AlkassarFM26,Bratby26,AfshinmehrAMMS26,ChristodoulouFKS23,SgouritsaS25,KavianiSS24,LianeasSS26}, which Table~\ref{tab:rw} in Appendix~\ref{app:rw} lists. A good $g$ is \emph{relevant} for agent $i$ if $v_i(g)>0$. If every agent has at most two relevant goods, serial dictatorship gives an \efxz{} allocation~\cite{MrdEfx}. If every agent has at most three, an \efxz{} allocation exists and can be computed with at most $4n$ trades~\cite{Repo}. That paper asks whether four relevant goods can be handled as well. We show that an \efxz{} allocation exists in this case too.
-
-\begin{theorem}\label{thm:main}
-Every instance with $n\ge1$ agents and nonnegative additive valuations in which every agent positively values at most four goods has a complete \efxz{} allocation.
-\end{theorem}
-
-\paragraph{What is new.} We searched the literature and did not find the statement of Theorem~\ref{thm:main} elsewhere.\footnote{The search covered arXiv, the web, Zenodo, OpenAlex and Crossref up to 23 December 2026. Google Scholar and some conference programmes could not be reached.} The closest earlier work is the extended abstract of Viswanathan and Mehta~\cite{ViswanathanM24}. It announces, with a proof sketch, that EFX allocations exist and can be found in polynomial time when every agent values at most four goods. Their notion is EFX, in which only positively valued goods are removed, and their sketch gives the goods that nobody values to an arbitrary agent. We prove the stronger \efxz{} version, in which any good may be removed. Theorem~\ref{thm:main} therefore implies the existence part of their statement. Our proof also gives an algorithm, and Section~\ref{sec:limits} states what we know about its running time.
-
-The usual perturbation argument does not pass from EFX to \efxz{} here. It replaces zeros by small positive values~\cite[Proposition~2.3, for instances with a bounded number of different values]{AmanatidisBFHV21}. This makes every good relevant for every agent, so the perturbed instance is no longer in the class that we study. An example shows how the two notions differ. Let an agent value four goods $a$, $b$, $c$, $d$ at $8$, $4$, $3$, $2$ and hold $a$, and let another bundle be $\{b,c,d,g\}$ with $v(g)=0$. Removing $b$, $c$ or $d$ leaves at most $7$, so EFX holds. Removing $g$ leaves $9>8$, so \efxz{} fails.
-
-Each of the other existence results for complete \efxz{} allocations in Table~\ref{tab:rw} bounds a quantity that our model leaves free. These quantities are the number of agents, the number of goods compared with the number of agents ($m\le n+4$~\cite{Mahara21,CuiWW26}), the number of agents that value a good, the girth of the hypergraph of goods, the number of distinct valuations, and the number of relevant goods when it is at most three. Appendix~\ref{app:rw} gives an instance with six agents and twelve goods that none of them covers, checks it against each row, and shows an \efxz{} allocation for it.
-
-The proof for three goods~\cite{Repo} does not extend directly. There a bundle can make an agent envious only through one pair of goods, and an agent that holds such a pair never moves again. With four goods, an agent has up to three pairs that are worth more than its best good, and an agent that holds a pair can still improve. For some agents the dangerous set even has three goods.
-
-\paragraph{How the proof works.} First, every agent that can be satisfied with at most one good leaves with it, and the values are perturbed so that no two sets of goods have the same value for an agent (Section~\ref{sec:red2}). Every remaining agent holds a \emph{base}, a small set of its relevant goods, and the other goods are set aside. The bases of an agent are ranked on an integer scale, and every state has a \emph{key}, which is a vector of four integers (Section~\ref{sec:states2}). The algorithm works in rounds. A round first tries to give out the goods that were set aside. If this succeeds, the result is an \efxz{} allocation. If it fails, every agent that could take them is blocked by another agent. The blocked agent can give its base to the blocking agent, which passes its own base on, and so on along a walk. The round follows such walks until they close into a cycle, and the exchange along the cycle gives a state with a larger key (Section~\ref{sec:over2}). Sections~\ref{sec:red2} and~\ref{sec:states2} are complete except for the proofs, which are in Appendix~\ref{app2:proofs}. Section~\ref{sec:over2} is an overview, and the full argument is in Appendices~\ref{app2:3} to~\ref{app2:8}.
-
-\input{sec-red2}
-\input{sec-states2}
-\input{sec-tour2}
-\input{sec-concl2}
+\input{introduction}
+\input{reduction}
+\input{states}
+\input{exchanges}
+\input{arcs}
+\input{loading}
+\input{path}
+\input{algorithm}
+\input{conclusion}
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
 
 \appendix
-\input{app2-proofs}
-\input{app2-3}
-\input{app2-4}
-\input{app2-5}
-\input{app2-6}
-\input{app2-7}
-\input{app2-8}
-\input{app-rw2}
-\input{app-ver2}
+\input{app-related}
+\input{app-verification}
 \end{document}

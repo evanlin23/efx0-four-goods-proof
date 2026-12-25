@@ -1,0 +1,112 @@
+\section{Exchanges}\label{sec:ex}
+
+\subsection{The exchange lemma}
+
+Let $P$ be a regular state with bases $B_i$, and let $P'$ be another state with bases $B_i'$. We write $J'$ for its set $J$. An agent $i$ \emph{moves} if $B_i'\ne B_i$, and it \emph{rises} if $\varphi_i(B_i')>\varphi_i(B_i)$. A top holder $y$ \emph{falls} if some low agent of $P$ has the same top and $B_y'$ is $\{b_y\}$ or $K_y$\leanx{Falls}. Then $\varphi_y$ drops from $1$ to $0$.
+
+\begin{definition}[exchanges]\label{def:exchange}
+The step from $P$ to $P'$ is an \emph{exchange} if the following holds. \lean{Exchange}
+\begin{description}
+\item[(E1)] If a frozen agent with base $\{g\}$ moves, then $\{g\}$ is again a base in $P'$. If $g$ is the top of a low agent of $P$, then the new holder of $g$ is a low agent of $P$ with top $g$.
+\item[(E2)] Every agent $y$ that moves falls, or $B_y'$ is admissible with $\varphi_y(B_y')\ge\varphi_y(B_y)$ and it is not the case that $y$ is lazy and $B_y'=\{b_y\}$.
+\item[(E3)] Every new base $B_y'\ne B_y$ with at least three goods has exactly three goods, and there is an agent $o$ that moves with $B_y'\subseteq B_o\cup J$ such that $B_y'$ strictly contains no edge in $P$ of an agent other than $o$. Moreover, at least one of the following two alternatives holds. Either $B_y'\subseteq J$, and $B_y'$ strictly contains no edge of $o$ in $P$. Or $\varphi_o(T)\le\varphi_o(B_o)$ for every admissible base $T\subseteq B_o\cup J$ of $o$ with $|T|\le2$.
+\item[(E4)] If $y$ falls to $\{b_y\}$, then no base of $P'$ strictly contains $K_y$.
+\end{description}
+\end{definition}
+
+\begin{lemma}[exchange lemma]\label{lem:exchange}
+Let the step from the regular state $P$ to $P'$ be an exchange. Then $P'$ is regular and $\Sigma(P')\ge\Sigma(P)$. If some agent rises and its new base is not the top of an agent that falls, then $\Sigma(P')>\Sigma(P)$. \leanx{Exchange.cases,Exchange.loose,Exchange.need,Exchange.valid,Exchange.sig,Exchange.sig_le,Exchange.sig_lt}\lean{Exchange.regular}
+\end{lemma}
+
+\begin{proof}
+All new bases are admissible by (E2).
+
+\emph{A good $g$ that is in $J'$ or in a base of $P'$ with at least two goods was not needed in $P$.} If it was, then by (V1) and (V2) it was the base of a frozen agent. This agent still has the base $\{g\}$, or $\{g\}$ is a base in $P'$ by (E1). Both contradict the choice of $g$.
+
+\emph{A good $g$ that is needed in $P'$ was needed in $P$.} Let $\{g\}$ be an edge of $y$ in $P'$. If $y$ does not fall, then $\varphi_y(B_y)\le\varphi_y(B_y')$, and Lemma~\ref{lem:scale}(b) applies. If $y$ falls, then $g=a_y$, and a low agent of $P$ needs this good.
+
+These two facts give (V1) and (V2) for $P'$. For (V3) suppose that an edge $T$ of $y$ in $P'$ is strictly contained in $B_i'$ with $i\ne y$. By (V2) we have $|T|\ge2$, so $|B_i'|\ge3$. If $y$ falls, then $T=K_y$ and $B_y'=\{b_y\}$ by Table~\ref{tab:edges}, which contradicts (E4). So $\varphi_y(B_y)\le\varphi_y(B_y')$. We use the following three times. Whenever $T\cap B_y=\emptyset$, the set $T$ contains an edge of $y$ in $P$ by Lemma~\ref{lem:scale}(b), and $B'_i$ strictly contains this edge. If $i$ does not move, then $T\subseteq B_i$ is disjoint from $B_y$ and this contradicts (V3) for $P$. If $i$ moves, take $o$ from (E3). If $y\ne o$, then $T\subseteq B_o\cup J$ is disjoint from $B_y$, and we have a contradiction to (E3). The same holds if $y=o$ and the first alternative of (E3) holds. In the remaining case $y=o$ and $|T|=2$. The edge $T$ is an admissible base by Corollary~\ref{cor:edges}, so $\varphi_y(T)\le\varphi_y(B_y)\le\varphi_y(B_y')$. By Lemma~\ref{lem:scale}(a) this is only possible if $y$ is mild, $B_y'=\{b_y\}$ and all three numbers are $0$. Since $o=y$ moves, $B_y=K_y$ by~\eqref{eq:low}, so $y$ is lazy and moves to $\{b_y\}$. This contradicts (E2).
+
+Now let $i$ be low in $P'$. If $i$ fell, it was a top holder with $a_i$ and some low agent had this top. Otherwise $i$ was low in $P$ by~\eqref{eq:low}. In both cases some low agent of $P$ has the top $a_i$, and there is a top holder $z$ with $a_z=a_i$ in $P$. If $z$ does not move, it is still a top holder. If it moves, then by (E1) a mild agent with top $a_i$ has the base $\{a_i\}$ in $P'$. So $P'$ is regular.
+
+For every agent $y$ that falls, (E1) gives a low agent with top $a_y$ that gets the base $\{a_y\}$. Its $\varphi$ rises from at most $0$ to $1$, while $\varphi_y$ drops by $1$. Different falling agents have different tops. No other agent loses, so $\Sigma$ does not drop, and it grows if there is another agent that rises. \qed
+\end{proof}
+
+\noindent We mostly use the last claim in the following form. If $P$ is maximal, then in every exchange each agent that rises gets the top of an agent that falls\leanx{Maximal.no_exchange}. In an exchange without falling agents nobody rises. In particular, let only free agents move from a maximal state, let the new bases be admissible with at most two goods, let no $\varphi$ drop, and let no lazy agent $i$ move to $\{b_i\}$. This is an exchange without falling agents, and so nobody rises\leanx{Maximal.no_free_exchange}. We call this a \emph{free exchange}.
+
+\begin{lemma}[no better pair]\label{lem:own}
+Let $P$ be maximal and let $x$ be free. Every admissible base $T\subseteq B_x\cup J$ of $x$ with $|T|\le2$ has $\varphi_x(T)\le\varphi_x(B_x)$. \lean{own_improvement}
+\end{lemma}
+
+\begin{proof}
+Otherwise let $x$ move to $T$. If $x$ is lazy, then $T\ne\{b_x\}$, since $\varphi_x(\{b_x\})=\varphi_x(K_x)$. So this is a free exchange in which $x$ rises. \qed
+\end{proof}
+
+\noindent So at a maximal state, a new base that is a claim on a free agent $o$ satisfies (E3) whenever $o$ moves. It has at most three goods by Corollary~\ref{cor:edges}\leanx{Maximal.claim}.
+
+\subsection{Frozen agents}
+
+\begin{definition}[successors]\label{def:succ}
+A \emph{successor map} $s$ of a state assigns to every frozen agent $y$ an agent $s(y)$ that needs the good $g$ of $y$. If $g$ is the top of a low agent, then $s(y)$ is a low agent with the top $g$, and if $g$ is the top of an agent in $U$, then $s(y)$ is an agent in $U$ with the top $g$. \leanx{exists_succ}\lean{Succ}
+\end{definition}
+
+\noindent A successor map exists because agents in $U$ are low, and low agents need their top. If the frozen agent $y$ gives its base to $s(y)$, then $s(y)$ gets an edge and rises, by Lemma~\ref{lem:scale}(a).
+
+\begin{lemma}[walks of frozen agents]\label{lem:frozenwalk}
+Let $P$ be maximal. A walk that goes from every frozen agent $y$ to $s(y)$ never repeats an agent, and it ends at a free agent. \leanx{shift_false,frozen_walk}\lean{no_frozen_cycle}
+\end{lemma}
+
+\begin{proof}
+Suppose that the walk returns to an agent. Then some frozen agents form a cycle under $s$. Let each of them give its base to its successor. All new bases are single goods and edges of their new holders, so nobody falls, since a top holder needs no good. (E1) holds by the choice of $s$, and (E2) holds by Lemma~\ref{lem:scale}(a), since the agents of the cycle are frozen and so not lazy. So this is an exchange in which nobody falls and all agents of the cycle rise. This contradicts Lemma~\ref{lem:exchange}. \qed
+\end{proof}
+
+\begin{lemma}[hard edges in $J$]\label{lem:hardJ}
+Let $P$ be maximal. Every hard edge $T\subseteq J$ strictly contains $K_j$ for some soft agent $j$. \lean{hard_in_J}
+\end{lemma}
+
+\begin{proof}
+Let $T_0\subseteq T$ be an inclusion-minimal edge among all edges of all agents in $T$. If $T_0$ is a hard edge of some agent $x_1$, consider the walk $x_1,s(x_1),\dots$ from Lemma~\ref{lem:frozenwalk}, which ends at the first free agent. It may consist of $x_1$ only. Let $x_1$ take $T_0$ and let every frozen agent on the walk give its base to its successor. Condition (E1) holds as before, and (E3) holds with $o=x_1$ and the first alternative. Every new base is an edge of its new holder. At $\{a_y\}$ neither $\{b_y\}$ nor $K_y$ is an edge of a mild agent $y$, so nobody falls, and (E2) holds by Lemma~\ref{lem:scale}(a) and since the only edge of a lazy agent $i$ is $\{a_i\}$. If $x_1$ is frozen, its successor rises. If $x_1$ is free, then $x_1$ rises, because by Lemma~\ref{lem:scale}(a) the only exception is the soft edge of a soft agent. Both contradict Lemma~\ref{lem:exchange}. So $T_0$ is not a hard edge of any agent. Then $T_0=K_j$ for a soft agent $j$, and $T_0\ne T$ since $T$ is a hard edge. \qed
+\end{proof}
+
+\subsection{Pair holders}
+
+We now look at the agents of $Q$. Recall that $E_q=R_q\setminus B_q$ is the only edge of $q$ and that $t_q\in E_q$ is its lead good.
+
+\begin{lemma}[better pairs]\label{lem:pairs}
+Let $q\in Q$ in a regular state. \lean{pair_adm}
+\begin{enumerate}
+\item For every $k\in B_q$ the pair $\{t_q,k\}$ is admissible and $\varphi_q(\{t_q,k\})\ge\varphi_q(B_q)$. If $q$ is not locked, the inequality is strict.
+\item If $q$ is locked, then for every $h\in E_q$ there is a good $k\in B_q$ such that $\{h,k\}$ is admissible and $\varphi_q(\{h,k\})>\varphi_q(B_q)$.\leanx{better_pair}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use Lemma~\ref{lem:table}, and Lemma~\ref{lem:scale}(c), by which every safe pair is strictly better than $B_q$. The pairs $\{a,b\}$ and $\{a,c\}$ are always safe, and $\{b,c\}$ is safe if $q$ is locked.
+
+(a) Let $q$ not be locked. Then $t_q=a$, and $B_q\subseteq\{b,c,d\}$ is worth more than $a$. The pair $\{a,k\}$ is safe if $k\in\{b,c\}$. If $k=d$, then $b+d\ge v_q(B_q)>a$, and since $q$ is not locked, $a+d>b+c$. So $\{a,d\}$ is safe. Now let $q$ be locked. If $B_q=\{b,d\}$, the pairs are $\{a,b\}$, which is safe, and $\{a,d\}$, which has the same $\varphi_q$ as $B_q$. If $B_q=\{c,d\}$, they are $\{a,c\}$, which is safe, and $\{a,d\}$, for which $\pi(\{a,d\})=b+d>c+d$. If $B_q=\{a,d\}$, then $t_q=b$ and the pairs are $\{a,b\}$ and $\{b,d\}$.
+
+(b) If $B_q=\{b,d\}$, take $k=b$. If $B_q=\{c,d\}$, take $k=c$. If $B_q=\{a,d\}$, take $k=a$. In each case $\{h,k\}$ is a safe pair. \qed
+\end{proof}
+
+\begin{lemma}[children]\label{lem:children}
+Let $P$ be maximal and let $q\in Q$. \lean{no_child_cycle}
+\begin{enumerate}
+\item $t_q\notin J$. If $q$ is locked, then $E_q\cap J=\emptyset$.\leanx{pair_J}
+\item If $q$ is a child of $y$, then $t_q\in B_y$. So $q$ is a child of at most one agent. If moreover $q$ is locked and $|B_y|\le2$, then $E_q=B_y$.\leanx{child_top,parent_unique,child_locked}
+\item No agent is a child of one of its descendants.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Otherwise Lemma~\ref{lem:pairs} gives a pair in $B_q\cup J$ with a larger $\varphi_q$, which contradicts Lemma~\ref{lem:own}. (b) follows from (a) and $E_q\subseteq B_y\cup J$.
+
+(c) By (b), a violation is a cycle $q_1,\dots,q_r$ in $Q$ of $r\ge2$ different agents such that $q_{i+1}$ is a child of $q_i$, with indices modulo $r$. Here $r\ge2$, since $t_q\in E_q$ is not in $B_q$ and so $q$ is not a child of itself. If all $q_i$ are locked, then $E_{q_{i+1}}=B_{q_i}$, and we let every $q_{i+1}$ take the base of $q_i$. The set $E_{q_{i+1}}$ is safe, so everybody on the cycle rises. If some $q_i$ is not locked, let every $q_i$ take $t_{q_i}\in B_{q_{i-1}}$ and keep a good of $B_{q_i}$ other than $t_{q_{i+1}}$. By Lemma~\ref{lem:pairs}(a) nobody loses and every $q_i$ that is not locked rises. Both are free exchanges in which somebody rises, which is impossible at a maximal state. \qed
+\end{proof}
+
+\begin{corollary}[zones]\label{cor:zones}
+Let $P$ be maximal. Zones are disjoint from $J$, and if $y$ and $y'$ are different agents that are not children, then their zones are disjoint. \leanx{root_unique,zone_disj_J}\lean{zone_disj}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:children}(b) an agent has at most one parent. So it is a descendant of at most one agent that is not a child, and bases are disjoint. \qed
+\end{proof}

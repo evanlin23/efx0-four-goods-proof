@@ -1,0 +1,187 @@
+\section{Arcs}\label{sec:arcs}
+
+\emph{In this section $P$ is a maximal state.}
+
+\subsection{Arcs and how they are carried out}
+
+\begin{definition}[$g$-paths]\label{def:gpath}
+For $g\in J$ a \emph{$g$-step} goes from an agent $p$ to an agent $q\in Q$ with $E_q\subseteq B_p\cup\{g\}$. A \emph{$g$-path} is a sequence of at least one $g$-step. \leanx{GStep}\lean{GPath}
+\end{definition}
+
+\begin{definition}[arcs]\label{def:arc}
+Let $m$ be a host. An \emph{arc} of $m$ is a triple $(x,T,D)$ with an agent $x\ne m$, $x\notin Q$, called the \emph{exit}, an edge $T$ of $x$, and a \emph{cost} $D\subseteq J$, of one of the following two kinds. \leanx{RootArc,PathArc}\lean{IsArc}
+\begin{itemize}
+\item \emph{Root arcs}. $T$ is a claim of $x$ on $e(m)$, and $D=T\cap J$.
+\item \emph{Path arcs}. There are a good $g\in J$ and a $g$-path from $e(m)$ to an agent $q$ such that $D=\{g\}$ and $T=B_q$ or $T=\{h,g\}$ with $h\in B_q$.
+\end{itemize}
+\end{definition}
+
+\noindent So $T\subseteq\zone(m)\cup D$, and $|T|\ge2$, by Lemma~\ref{lem:kinds}(e) for root arcs\leanx{arc_sub,arc_two}. The edge of a path arc has two goods. Figure~\ref{fig:arc} shows a path arc.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\small,
+  ag/.style={draw, thick, circle, minimum size=9mm, inner sep=1pt},
+  st/.style={-{Stealth[length=2.4mm]}, thick}]
+\node[ag] (m) at (0,0) {$m$};
+\node[ag] (e) at (2.7,0) {$e(m)$};
+\node[ag] (q1) at (5.4,0) {$q_1$};
+\node[ag] (q) at (8.1,0) {$q$};
+\node[ag, dashed] (x) at (10.8,0) {$x$};
+\node[below=1mm of m] {$B_m$};
+\node[below=1mm of e] {$E_{e(m)}=B_m$};
+\node[below=1mm of q1] {$E_{q_1}\ni g$};
+\node[below=1mm of q] {$B_q=\{h,h'\}$};
+\draw[st] (m) -- node[above]{chain} (e);
+\draw[st] (e) -- node[above]{$g$-step} (q1);
+\draw[st] (q1) -- node[above]{$g$-step} (q);
+\draw[st, dashed] (q) -- node[above]{$\{h,g\}$} (x);
+\end{tikzpicture}
+\caption{A path arc $(x,\{h,g\},\{g\})$ of a host $m$. The chain has one step and the $g$-path has two. Every arrow between the solid circles goes from an agent to an agent whose only edge is contained in the base of the first one and, for $g$-steps, the good $g\in J$. If these agents pass their goods on, $m$ can give $\{h,g\}$ to the exit $x$.}\label{fig:arc}
+\end{figure}
+
+\begin{definition}[giving]\label{def:give}
+Let $m$ be an agent, $D\subseteq J$ and $A\subseteq\zone(m)\cup D$. We say that $m$ \emph{can give $A$ at the cost $D$} if some descendants $y\ne m$ of $m$ can get new bases, each of the form $E_y$ or $\{t_y,k\}$ with $k\in B_y$, such that
+\begin{itemize}
+\item the new bases and $A$ are pairwise disjoint subsets of $\zone(m)\cup D$,
+\item they are disjoint from the bases of all agents other than $m$ that get no new base, and
+\item if there are new bases at all, then somebody rises. \lean{Give}
+\end{itemize}
+\end{definition}
+
+\noindent These new bases are admissible pairs, and nobody's $\varphi$ drops, by Lemmas~\ref{lem:pairs}(a) and~\ref{lem:scale}(a). The base of $m$ itself is given up. Trivially $m$ can give $B_m$ at no cost\leanx{give_nil}.
+
+\begin{lemma}[giving]\label{lem:give}
+Let $(x,T,D)$ be an arc of the host $m$. Then $m$ can give $T$ at the cost $D$ in such a way that $e(m)$ gets a new base if the arc is a root arc and $e(m)\ne m$, and somebody gets a new base if it is a path arc. Moreover, $m$ can give $\{h\}$ at no cost for every $h\in T\setminus D$. For path arcs all this holds for $x=m$ as well. \leanx{give_step,give_cost,give_chain,give_gpath,give_path}\lean{give_arc}
+\end{lemma}
+
+\begin{proof}
+Let $m=y_0,y_1,\dots,y_k=e(m)$ be the chain of $m$, so $E_{y_i}=B_{y_{i-1}}$. Let every $y_i$ with $i\ge1$ take $E_{y_i}$, which is safe, so that $y_i$ rises. This makes the whole set $B_{e(m)}$ available at no cost. For a root arc $T\subseteq B_{e(m)}\cup D$, which proves the claim for root arcs.
+
+For a path arc let $e(m)=q_0,q_1,\dots,q_r=q$ be the $g$-path. All agents of the chain and the path are different by Lemma~\ref{lem:children}(c), and $t_{q_i}\in B_{q_{i-1}}$ by Lemma~\ref{lem:children}(b). By Lemma~\ref{lem:chain} we have $E_{q_1}\ne B_{e(m)}$, so $g\in E_{q_1}$, and $q_1$ is not locked by Lemma~\ref{lem:children}(a).
+
+\emph{One good $h\in B_{q}$ can be given at no cost.} Let $q_r$ take $t_{q_r}$ and keep the good of $B_{q_r}$ other than $h$. Then $q_{r-1}$ has to give only the good $t_{q_r}$, and we continue in the same way down to $q_1$, which needs $t_{q_1}\in B_{e(m)}$. Here $q_1$ rises by Lemma~\ref{lem:pairs}(a).
+
+\emph{The set $B_q$ can be given at the cost $\{g\}$.} Let $q_r$ take $E_{q_r}\subseteq B_{q_{r-1}}\cup\{g\}$. It rises. If $g\in E_{q_r}$, then $q_{r-1}$ has to give at most one good, which is possible at no cost. Otherwise $E_{q_r}=B_{q_{r-1}}$ and $r\ge2$, and we use induction.
+
+The two statements cover $T=B_q$ and $T=\{h,g\}$, and also the single goods of $T\setminus D$. \qed
+\end{proof}
+
+\subsection{The placement lemma}
+
+\begin{lemma}[$g$-paths]\label{lem:gpaths}
+Let $m$ be a host. \lean{gpath_unique}
+\begin{enumerate}
+\item A triple $(m,T,\{g\})$ that satisfies the conditions of a path arc of $m$ except $x\ne m$ and $x\notin Q$ does not exist.\leanx{no_self_arc}
+\item If a $g$-path and a $g'$-path from $e(m)$ have the same end, then $g=g'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $m$ give $T$ to itself, as in Lemma~\ref{lem:give}. All agents that move are free, all new bases have two goods, and $\varphi_m$ does not drop because $T$ is an edge of $m$. So this is a free exchange, and somebody rises, which is impossible. (b) Go back from the common end $y$. The previous agent is the same on both paths, since it is the only parent of $y$. By Lemma~\ref{lem:children}(c) the two paths reach $e(m)$ at the same time. So they have the same first agent $q_1$, and $g$ and $g'$ are both the only good of $E_{q_1}\setminus B_{e(m)}$. \qed
+\end{proof}
+
+\begin{lemma}[placement lemma]\label{lem:placement}
+Let $m$ be a host, $Y\subseteq J$, and $I$ a set of soft agents other than $m$. Suppose that every arc $(x,T,D)$ of $m$ with $D\subseteq Y$ satisfies $x\in I$ and $T\ne B_{e(m)}$. Then all goods of $Y$ can be added to the bases of descendants of $m$ and of agents of $I$ so that no bundle strictly contains an edge of another agent. \lean{placement}
+\end{lemma}
+
+\begin{proof}
+Let $p=e(m)$, and let $\Delta$ be the set of all $g\in Y$ for which there is a $g$-step from $p$. For $g\in\Delta$ choose a $g$-path from $p$ that cannot be extended, which exists by Lemma~\ref{lem:children}(c)\leanx{descend}, and let $y_g$ be its end. These ends are different and different from $p$ by Lemmas~\ref{lem:gpaths}(b) and~\ref{lem:children}(c). Give every $g\in\Delta$ to $y_g$ and all goods of $Y\setminus\Delta$ to $p$. Then go through the agents $x\in I$ one by one. If $K_x$ is strictly contained in the bundle of some $y_g$, then $x$ takes $g$ from it. If $K_x$ is strictly contained in the bundle of $p$, then $x$ takes a good of $K_x\cap Y$ from it. The bundles are disjoint, so only one bundle can strictly contain $K_x$, and $x$ takes at most one good. In the second case there is a good in $K_x\cap Y$, since otherwise $K_x=B_p$, and $(x,K_x,\emptyset)$ would be an arc of $m$ with edge $B_{e(m)}$. After this, no bundle of $p$ or of some $y_g$ strictly contains $K_x$ for an agent $x\in I$. Note that $p$ and $y_g$ are not in $I$, because they are $m$ or in $Q$.
+
+Suppose that the bundle of an agent $i$ strictly contains an edge $T$ of an agent $x\ne i$. By (V3) the bundle is not $B_i$. If $i\in I$, the bundle has two goods, none of which is needed, which contradicts Lemma~\ref{lem:kinds}(e).
+
+\emph{Let $i=p$.} The bundle lies in $B_p\cup Y$. Choose $T$ inclusion-minimal among the edges of agents other than $p$ in it. Then $T$ is a claim of $x$ on $p$ and $|T|\ge2$. If $x\in Q$, then $T=E_x$ and $x$ is a child of $p$. So $t_x\in B_p$, and $E_x\ne B_p$ by Lemma~\ref{lem:chain}. Hence $E_x=\{t_x,g\}$ with $g\in Y$, and there is a $g$-step from $p$ to $x$. But then $g\in\Delta$ is not in the bundle of $p$. If $x=m\notin Q$, then $e(m)\ne m$, so $|B_m|=2$ and $m$ is free and live. So $m$ is lazy and has no edge with two goods. In the remaining case $(x,T,T\cap J)$ is a root arc of $m$. So $x\in I$, and $T=K_x$ by Lemma~\ref{lem:kinds}(a), which is not strictly contained in the bundle.
+
+\emph{Let $i=y_g$.} The bundle is $B_i\cup\{g\}$ and has three goods. So $T=B_i$ or $T=\{h,g\}$ with $h\in B_i$. If $x\in Q$, then $T=E_x$, and the $g$-path to $i$ can be extended to $x$. The case $x=m$ is impossible by Lemma~\ref{lem:gpaths}(a). Otherwise $(x,T,\{g\})$ is a path arc of $m$, so again $x\in I$ and $T=K_x$, a contradiction. \qed
+\end{proof}
+
+\subsection{Runs}\label{sec:runs}
+
+We now combine arcs into exchanges. Fix a successor map $s$. Recall that a leader is a top holder $z$ such that some agent in $U$ has the same top. It is frozen, and $s(z)\in U$ has the top $a_z$\leanx{ZU,ZU.frozen}. If a leader $x$ is the exit of an arc $(x,T,D)$, then $T$ contains $b_x$ and a good of $K_x$, by the remark after Lemma~\ref{lem:edges}\leanx{arc_zu}.
+
+\begin{definition}[gifts]\label{def:gift}
+A \emph{gift} from an agent $y$ to an agent $x$ consists of a set $G$ of goods and a cost $D\subseteq J$ in one of the following cases. In (G2) to (G4) the giver $y$ is in $S\cup U$. \lean{Gift}
+\begin{description}
+\item[(G1)] $y$ is frozen, $x=s(y)$, $G=B_y$ and $D=\emptyset$.
+\item[(G2)] $(x,G,D)$ is an arc of $y$.
+\item[(G3)] $x$ is a leader, $G=\{b_x\}$ and $D=\emptyset$, and $y$ has an arc $(x,T,D')$ with $b_x\notin D'$.
+\item[(G4)] $x$ is a leader, $G=K_x$ and $D=K_x\cap J$, and $K_x\subsetneq T$ for some claim $T$ on $e(y)$.
+\end{description}
+\end{definition}
+
+\noindent In each case $y$ is not a child, and $y$ can give $G$ at the cost $D$ by Lemma~\ref{lem:give} and its proof\leanx{Gift.root,Gift.give}. The receiver $x$ is not in $Q$. Moreover, $G$ is a hard edge of $x$, or $x$ is soft and $G=K_x$, or $x$ is a leader and $G$ is $\{b_x\}$ or $K_x$\leanx{Gift.gets}. The sets $\{b_x\}$ and $K_x$ are not edges of a leader $x$. A leader $x$ receives $\{b_x\}$ only in case (G3), because it needs no good and the edges of arcs have at least two goods.
+
+\begin{definition}[runs]\label{def:run}
+A \emph{run} consists of a set $W$ of agents and, for every $y\in W$, a gift $(G_y,D_y)$ from $y$ to an agent $x_y$ such that the following holds. \lean{Run}
+\begin{description}
+\item[(R1)] The receivers $x_y$ are different, and the costs $D_y$ are pairwise disjoint.
+\item[(R2)] Every frozen receiver is in $W$. Every agent in $W$ is a receiver, except that there may be one \emph{start} $p\in W$ that is not a receiver. The start takes a set $G_0\subseteq J$ that is disjoint from all costs. Either $p$ is soft and $G_0=K_p$, or $p$ is a leader, $G_0=\{b_p\}$, and some good of $K_p$ is in $J$ or in a base with at most two goods.
+\item[(R3)] If a leader $f$ receives or takes $\{b_f\}$, then $K_f$ is not strictly contained in any $G_y$.
+\end{description}
+\end{definition}
+
+\begin{lemma}[run lemma]\label{lem:run}
+For every run there is a regular state $P'$ with $\Sigma(P')=\Sigma(P)$ such that the following holds. \leanx{Run.no_hard}\lean{Run.main}
+\begin{enumerate}
+\item Every receiver $x_y$ has the base $G_y$ in $P'$, the start has the base $G_0$, and all other agents have the same base as in $P$. The receivers and the start really move, and no agent of $Q$ moves.
+\item Every agent $x$ that moves is in $U$ and gets $\{a_x\}$ or $K_x$, or it is a leader and gets $\{b_x\}$ or $K_x$.
+\item If $y$ gives $K_x$ to a leader $x$, then $e(y)=y$.
+\end{enumerate}
+So no gift of a run is a hard edge with at least two goods.
+\end{lemma}
+
+\begin{proof}
+Let every $y\in W$ give $G_y$ at the cost $D_y$ as in Definition~\ref{def:give}, let the receivers and the start take their sets, and let all agents without a new base keep their old one. The agents in $W$ are not children, so their zones are pairwise disjoint and disjoint from $J$ by Corollary~\ref{cor:zones}. Every agent in $W$ gets a new base. The set that a receiver or the start gets is never its old base, by the remark after Definition~\ref{def:gift}. Moreover, receivers and the start are not in $Q$. The new bases of the descendants of $y$ and the gift $G_y$ lie in $\zone(y)\cup D_y$ and are disjoint by Definition~\ref{def:give}, the costs are disjoint by (R1), and $G_0$ is disjoint from all of them by (R2). So the result is a state $P'$. We first show that this is an exchange.
+
+(E1) A frozen agent that moves is in $W$ by (R2) and gives its base to its successor. (E2) The descendants with new bases are covered by the remark after Definition~\ref{def:give}. A receiver of a hard edge does not lose by Lemma~\ref{lem:scale}(a), and a lazy agent $x$ does not get $\{b_x\}$, since its only edge is $\{a_x\}$. A soft agent $x$ that gets $K_x$ has the same $\varphi_x$ as before. A leader that gets $\{b_x\}$ or $K_x$ falls. These are all agents that fall, since the other receivers get edges, and agents of $Q$ are free. (E3) Only a root arc $(x_y,G_y,D_y)$ of some $y$ can have a set $G_y$ with more than two goods. It is a claim on $e(y)$. This agent is free, and it moves by Lemma~\ref{lem:give}, or because $e(y)=y\in W$. So (E3) follows from Lemma~\ref{lem:own}, as noted there. (E4) Let a leader $f$ get $\{b_f\}$. This happens only for the start or in case (G3). Suppose that $K_f$ is strictly contained in a base of $P'$. By (R3) and since this base has at least three goods, it is an old base. But some good $k\in K_f$ is in $J$ or in an old base with at most two goods. For the start this is part of (R2). In case (G3) the set $T\subseteq\zone(y)\cup J$ contains a good of $K_f$, and all bases in the zone of a host have at most two goods\leanx{zone_small,Gift.small}. This is a contradiction.
+
+By Lemma~\ref{lem:exchange} the state $P'$ is regular, and since $P$ is maximal, $\Sigma(P')=\Sigma(P)$ and every agent that rises gets the top of an agent $z$ that falls. This $z$ is a leader and gives its base to $s(z)\in U$. Hence
+\begin{equation}\label{eq:rise}
+\text{every agent $x$ that rises is in $U$ and gets $\{a_x\}$.}
+\end{equation}
+If a descendant of some $y\in W$ gets a new base in the giving, then some agent of $Q$ rises, which contradicts~\eqref{eq:rise}. This proves (a). It also proves (c), because in case (G4) the agent $e(y)$ gets a new base if $e(y)\ne y$.
+
+For (b) we only have to consider an agent $x$ that receives a hard edge $G$. If $x$ rises, use~\eqref{eq:rise}. Otherwise $x$ is mild, $B_x=\{b_x\}$ and $G=K_x$ by Lemma~\ref{lem:scale}(a). Since the edge is hard, $x$ is not soft, so $x$ is frozen. So $x\in W$, and its successor gets $\{b_x\}$ and rises. By~\eqref{eq:rise} the good $b_x$ is the top of $s(x)\in U$. Since $P$ is regular, there is a top holder with the base $\{b_x\}$. This is $x$, but $b_x\ne a_x$, a contradiction.
+
+For the last claim, let $x$ receive a hard edge with at least two goods. By Lemma~\ref{lem:kinds}(a), $x\notin U$. So $x$ is a leader and gets $\{b_x\}$ or $K_x$, which are not edges of $x$. \qed
+\end{proof}
+
+\subsection{Commits}\label{sec:commits}
+
+Let $x$ be a commit of a lazy agent $u$. The bases on the chain of $u$ have two goods, so the claim has three goods. By Corollary~\ref{cor:edges}, $x$ is light, $B_x=\{a_x\}$, the claim is $T_x=\{b_x,c_x,d_x\}$, and the cost of the commit is $T_x\cap J$\leanx{commit_facts}.
+
+\begin{lemma}[commits stay]\label{lem:commits}
+Let $C$ be a commit system of $P$, and let $P'$ be a regular state in which only agents as in Lemma~\ref{lem:run}(b) have moved. Suppose that for every commit $x=C(u)$ the agent $u$ does not move, the cost of the commit is contained in $J'$, and $K_f\not\subseteq T_x$ for every leader $f$ that gets $\{b_f\}$. Then $C$ is a commit system of $P'$ with the same costs. \lean{commits_stay}
+\end{lemma}
+
+\begin{proof}
+Agents of $Q$ do not move, and an agent that moves is mild and gets a single good or its $K$, so it is not in $Q$ afterwards. So $Q$ and the bases of its members are the same in $P'$, and $u$ has the same chain and the same $e(u)$, with the same base. Let $x=C(u)$. Since $B_x=\{a_x\}$, we have $x\notin U$. If $x$ moved, then $B'_x$ would be $\{b_x\}$ or $K_x$ and would meet $T_x\subseteq B'_{e(u)}\cup J'$, which is impossible. So $T_x$ is still an edge of $x$.
+
+Suppose that $T_x$ strictly contains an edge $T$ in $P'$ of an agent $y\ne e(u)$. Then $y$ has moved, since $T_x$ is a claim in $P$. Since $T\subseteq B'_{e(u)}\cup J'$ and $e(u)$ is free, $|T|\ge2$. So $y$ does not have the base $K_y$. If $y\in U$ has moved to $\{a_y\}$, then $T$ contains $b_y$ and a good of $K_y$, so $T$ meets the old base of $y$. But $T_x\subseteq B_{e(u)}\cup J$ does not. If $y$ is a leader and has moved to $\{b_y\}$, then $T=K_y$, which was excluded. \qed
+\end{proof}
+
+\begin{lemma}[no further commit]\label{lem:onemore}
+Let $(P,C)$ be optimal, and let $P'$ be a regular state with $\Sigma(P')=\Sigma(P)$ for which $C$ is a commit system. Then no lazy agent $v$ of $P'$ that is not committed in $C$ has a commit in $P'$ whose cost is disjoint from the costs of $C$ in $P'$. \lean{one_more}
+\end{lemma}
+
+\begin{proof}
+Otherwise $C$ together with this commit would be a commit system of $P'$ with one more committed agent, and so an improvement of $(P,C)$. \qed
+\end{proof}
+
+\noindent The next two lemmas use the third and the second component of the key.
+
+\begin{lemma}[second good of a leader]\label{lem:lazynode}
+Let $(P,C)$ be optimal and let $z$ be a leader such that $s(z)$ is lazy and not committed. Suppose that some good of $K_z$ is in $J$ or in a base with at most two goods, and that $K_z\not\subseteq T_x$ for every commit $x$ of $C$. Then $b_z\notin J$ or $b_z$ is in the cost of a commit of $C$. \lean{lazy_node}
+\end{lemma}
+
+\begin{proof}
+Suppose not. Consider the run with $W=\{z\}$ in which the start $z$ takes $\{b_z\}$ and gives $\{a_z\}$ to $s(z)$. Lemmas~\ref{lem:run} and~\ref{lem:commits} give a state $P'$ with the same $\Sigma$ for which $C$ is a commit system. Here (R2) is the assumption on $K_z$, the costs of $C$ stay in $J'$ because $b_z$ is in none of them, and the last condition of Lemma~\ref{lem:commits} is the assumption on the sets $T_x$. In $P'$ the agent $s(z)$ is not lazy any more and nobody has become lazy. So $\Lambda$ is smaller, and $(P',C)$ is an improvement. \qed
+\end{proof}
+
+\begin{lemma}[claims on soft agents]\label{lem:softclaim}
+Let $(P,C)$ be optimal and let $v$ be soft. No claim $T\subseteq J$ on $v$ with $K_v\subsetneq T$ is disjoint from the costs of all commits of $C$. \lean{soft_claim}
+\end{lemma}
+
+\begin{proof}
+Suppose that $T$ is such a claim of an agent $x$. Then $|T|=3$, so $T=T_x$. Let $v$ take $K_v\subseteq J$ as its new base. This is an exchange, since $v$ is free and $\varphi_v$ stays $0$. So the new state $P'$ is regular and has the same $\Sigma$. Committed agents are lazy, so they do not move, and no leader moves. By Lemma~\ref{lem:commits}, $C$ is a commit system of $P'$. Now $v$ is lazy. No $q\in Q$ has $E_q=K_v$, since $T$ is a claim on $v$ and strictly contains $K_v$. So $e(v)=v$ in $P'$, and $x$ is a commit of $v$ with the cost $T\setminus K_v$, which is disjoint from the other costs. This contradicts Lemma~\ref{lem:onemore}. \qed
+\end{proof}

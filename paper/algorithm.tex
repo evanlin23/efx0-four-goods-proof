@@ -1,0 +1,34 @@
+\section{The Algorithm and the Main Theorem}\label{sec:algo}
+
+\begin{proof}[of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:nat} we may assume that the values are natural numbers, and by Proposition~\ref{prop:reduce} that the instance is reduced and has at least one agent. There is an optimal pair by Lemma~\ref{lem:optimal}. Its state has a valid split by Theorem~\ref{thm:optimal}, which is \efxz{} by Lemma~\ref{lem:split}. \qed
+\end{proof}
+
+\noindent\leanx{efx0_of,theorem1,main,atMost4_of}The proof describes an algorithm. After the reduction, start with the regular state of Lemma~\ref{lem:exist} and $C=\emptyset$. While the current state has no valid split, replace the pair $(P,C)$ by an improvement. Informally, the contradictions in Sections~\ref{sec:ex} to~\ref{sec:path} all come from exchanges and commits that are described explicitly and that would give an improvement.
+
+\begin{lemma}[number of keys]\label{lem:keys}
+The sum $\Sigma$ takes at most $15n+1$ values, $|C|\le\Lambda$, and $\Lambda\le n-1$. So an execution of the algorithm has fewer than
+\[
+  (15n+1)\cdot\frac{n(n+1)}2
+\]
+improvements. \leanx{Sig_range,nC_le,Lam_lt,keyS_lt,keyS_mono,cubic,improvement_exists,run_exists}\lean{run_lt}
+\end{lemma}
+
+\begin{proof}
+Every $\varphi_i$ takes at most $16$ values, which are consecutive integers. So $\Sigma$ takes at most $15n+1$ values. Only lazy agents are committed, so $|C|\le\Lambda$. If there is a lazy agent, then its top is held by a top holder, which is not lazy, so $\Lambda\le n-1$. Hence there are at most $1+2+\dots+n$ values of $(|C|,-\Lambda)$. The key grows in every step, so the number of improvements is smaller than the number of possible keys. \qed
+\end{proof}
+
+\begin{theorem}[number of improvements]\label{thm:rounds}
+Consider any reduced instance with $n\ge1$ agents. \lean{EFX.target4_rounds}
+\begin{enumerate}
+\item There is a regular pair with $C=\emptyset$, and every regular pair whose state has no valid split has an improvement.
+\item Every sequence of improvements, however they are chosen, has fewer than $(15n+1)\,n(n+1)/2$ steps, and from every regular pair some sequence of improvements leads to a state with a valid split.
+\item Every valid split of a state is an \efxz{} allocation.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The first part of (a) is Lemma~\ref{lem:exist}, and the second part is Theorem~\ref{thm:optimal}. Lemma~\ref{lem:keys} gives the bound in (b). So a sequence of improvements cannot be continued forever, and by (a) it can only stop at a state with a valid split. Part (c) is Lemma~\ref{lem:split}. \qed
+\end{proof}
+
+\noindent By Proposition~\ref{prop:reduce} every instance with at least one agent, at most four relevant goods per agent and natural-number values leads to a reduced instance with at most as many agents. If this instance is empty, nothing is left to do. Otherwise the bound counts the improvements there. It does not bound the time of the reduction or of finding an improvement.
