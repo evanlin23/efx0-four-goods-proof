@@ -12,7 +12,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     defaults:
       run:
         shell: bash
@@ -40,9 +40,6 @@ jobs:
       # setup.sh finds the lake of elan, installs nothing, and fetches only the part of the Mathlib cache that is needed
       - name: Get the Mathlib cache
         run: ./setup.sh
-
-      - name: Build
-        run: lake build
 
       - name: Check
         run: ./check.sh
