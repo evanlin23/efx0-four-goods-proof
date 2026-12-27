@@ -222,7 +222,7 @@ theorem phi_range (i : A) (B : Finset G) (h : I.Adm i B) : -I.low0 i ≤ I.phi i
     card_lt_card ⟨filter_subset _ _, fun hs => absurd (mem_filter.1 (hs (I.mem_levels i B h))).2 (lt_irrefl _)⟩
   unfold phi; omega
 
-theorem phi_lt_iff (i : A) (B B' : Finset G) (h : I.Adm i B) (h' : I.Adm i B') : I.phi i B < I.phi i B' ↔ I.phi0 i B < I.phi0 i B' := by
+theorem phi_lt_iff (i : A) (B B' : Finset G) (h : I.Adm i B) (_h' : I.Adm i B') : I.phi i B < I.phi i B' ↔ I.phi0 i B < I.phi0 i B' := by
   unfold phi
   constructor
   · intro hl; by_contra hc

@@ -1,105 +1,92 @@
 \section{Loading}\label{sec:load}
 
-\emph{In this section $(P,C)$ is an optimal pair, so $P$ is maximal, and $s$ is a successor map of $P$.}
+We hand out the loose goods to one agent after another. A good that does not fit into the bundle of an agent $m$ gives an edge of another agent $x$ that $m$ could give away. We record this edge and call $m$ loaded. In this section we do this for the small agents, and for those lazy agents and pair agents that can give away their base, if necessary together with one loose good.
 
-\subsection{Loadings and walks}
+\subsection{Main agents}
 
-We choose arcs for more and more agents of $S\cup U$.
+\begin{definition}[full, main and modest agents]\label{def:full}
+The set $F$ of \emph{full} agents is the smallest set that contains all agents $m$ with a commit $(m,x,e)\in C$, and all lazy agents and pair agents $m$ whose base is an edge of some agent $x$ that is neither a leader nor a pair agent outside $F$. There is a smallest such set, because the condition on $x$ only gets weaker when $F$ grows. The lazy agents and pair agents that are not in $F$ are the \emph{main} agents. A \emph{modest} agent is a leader or a pair agent that is not in $F$. For a modest agent $w$ let $t_w$ be its lead good if $w$ is a pair agent, and $t_w=b_w$ if $w$ is a leader. \leanx{Main,Modest,tm}\lean{Full}
+\end{definition}
+
+\noindent A modest agent can be content with the single good $t_w$, since it can receive it half or falling. The full agents are those that have something to give right away.
 
 \begin{definition}[loadings]\label{def:load}
-A \emph{loading} chooses for some agents $m$, which we call \emph{loaded}, an arc $(x_m,F_m,D_m)$ of $m$, and it marks some of the loaded agents as \emph{released}. A loaded agent $y$ \emph{lands on} $x_y$ if $x_y$ is soft. The following has to hold. \leanx{Land}\lean{Load}
+A \emph{loading} chooses a sequence of different agents that are small, lazy or pair agents. They are called \emph{loaded}, in this order. It marks some of them as \emph{released}. For every loaded agent $m$ it chooses an \emph{exit} $x_m\ne m$ and an edge $T_m\subseteq B_m\cup J$ of $x_m$. The set $D_m=T_m\cap J$ is the \emph{cost} of $m$. The following has to hold. \lean{Load}
 \begin{description}
-\item[(L1)] Loaded agents are in $S\cup U$. For every loaded agent $m$ the edge $F_m$ meets $\zone(m)$, and if $m$ lands on $x_m$, then $x_m$ is loaded.
-\item[(L2)] The costs of loaded agents that are not released are pairwise disjoint.
-\item[(L3)] If $m$ is released, then $x_m$ is a leader and $b_{x_m}\notin D_m$. Moreover, $m\in S$, or there are a loaded lazy agent $w$ and a sequence of landings from $w$ to $m$. Here $w=m$ is allowed.
-\item[(L4)] If $l$ is released and $m$ is loaded but not released, then $K_{x_l}$ is not strictly contained in $F_m$.
+\item[(L1)] Every set $T_m$ meets $B_m$ and strictly contains no edge of an agent other than $m$.
+\item[(L2)] The costs of the loaded agents that are not released are pairwise disjoint.
+\item[(L3)] All agents $m\in F$ are loaded and not released. If $(m,x,e)\in C$, then $x_m=x$ and $T_m=B_m\cup\{e\}$. For the other $m\in F$, the exit is not modest and $T_m=B_m$.
+\item[(L4)] If a small agent $m$ is loaded and not released, then $B_m\subseteq T_m$. If its exit is soft, then the exit was loaded before $m$.
+\item[(L5)] If $l$ is released, then its exit $w$ is modest and $t_w\in B_l$. If $w$ is a leader, then $K_w$ is not strictly contained in $T_m$ for any loaded agent $m$ that is not released.
+\item[(L6)] If a loaded main agent $v$ is a pair agent and is not released, then $|T_v\cap B_v|=1$.
+\end{description}
+A loading also says who \emph{holds} which loose goods. It chooses pairwise disjoint sets $H_i\subseteq J$, and the other loose goods form the \emph{pile} $Z$. Here the following has to hold. \leanx{Hold,pile}
+\begin{description}
+\item[(H1)] No set $B_i\cup H_i$ strictly contains an edge of an agent other than $i$. Agents that are not loaded hold nothing.
+\item[(H2)] The costs of the loaded agents that are not released are disjoint from $Z$.
+\item[(H3)] If $m$ is in $F$, or small, loaded and not released, then $H_m=D_m$.
 \end{description}
 \end{definition}
+
+\noindent Walks and runs depend only on (L1) to (L6). Holding is bookkeeping only. It never changes the state, and it is used only to see that the pile cannot be given to the next agent and that gifts taken from the pile are disjoint from the costs.
+
+Every edge $T_m$ has at least two goods by Lemma~\ref{lem:kinds}(a). If the exit of $m$ is soft or lazy, then by Lemma~\ref{lem:kinds}(d) it is soft and $T_m=K_{x_m}$. In this case we say that $m$ \emph{lands on} $x_m$\leanx[text after it, landing, edges have two goods, exits of full pair agents]{Lands,Load.two,Load.lands}. If a pair agent $m$ is in $F$, then its exit $x$ is not modest. If $m$ has a commit in $C$, then $x$ is not a leader by Definition~\ref{def:commit}, and it is not a pair agent, since $B_x=\{a_x\}$. Otherwise this is a part of (L3).
 
 \begin{definition}[walks]\label{def:walk}
-An agent is \emph{active} if it is loaded or frozen. A \emph{walk} goes from a loaded agent $y$ to $x_y$ and from a frozen agent $y$ to $s(y)$, and it stops at agents that are not active. An agent $p$ \emph{reaches} the agents on the walk from $p$, including $p$ itself. A loading is \emph{acyclic} if no walk returns to an agent. \leanx{Act,Step,Reach,walk}\lean{Acyc}
+A \emph{walk} goes from a loaded agent $m$ to its exit $x_m$ and from a frozen agent $y$ to $s(y)$. It stops at an agent that is neither loaded nor frozen. The \emph{gift} of a frozen agent is its base, the gift of a loaded agent $m$ that is not released is $T_m$, and the gift of a released agent with exit $w$ is $\{t_w\}$. An agent $y$ \emph{reaches} the agents on the walk from $y$. A walk \emph{returns} if it visits an agent twice. \leanx{Act,gift,Reach,Acyc}\lean{nx}
 \end{definition}
 
-\noindent No agent is both loaded and frozen, so every active agent has exactly one next agent. We now let the active agents on a walk give goods to their next agents. A frozen agent gives its base (G1), a loaded agent that is not released gives $F_m$ at the cost $D_m$ (G2), and a released agent $m$ gives $\{b_{x_m}\}$ at no cost (G3)\leanx{gB,gD,Load.gift}. We call these the gifts \emph{along the walk}.
+\noindent The following table sums up what the agents give on a walk and what they hold.
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lll}
+\toprule
+agent & gift & holds\\
+\midrule
+in $F$, loaded as in (L3) & $T_m$ & $D_m$\\
+small, loaded, not released & $T_m\supseteq B_m$ & $D_m$\\
+main, loaded, not released & $T_m$ & as (H1) and (H2) allow\\
+released, with exit $w$ & $\{t_w\}$ & as (H1) and (H2) allow\\
+frozen & its base & nothing\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\begin{lemma}[runs along walks]\label{lem:walkrun}
-Consider an acyclic loading. \leanx{Load.open,Load.cheap_iff,Load.walk_inj}\lean{Load.close}
-\begin{enumerate}
-\item Let $p$ be active, and let $G_0$ be a set as in \textup{(R2)} for the start $p$ that is disjoint from the costs of the gifts along the walk from $p$. If $p$ is a leader, suppose also that no gift along the walk strictly contains $K_p$. Then these gifts and the start $p$ with $G_0$ form a run.
-\item Let $v$ be an agent that is not active and that is reached by $p$. Let $(G,D)$ be a gift from $v$ to $p$ with $|G|\ge2$ such that $D$ is disjoint from the costs of the gifts along the walk from $p$, and such that $G$ does not strictly contain $K_{x_l}$ for any released agent $l$ on this walk. Then the gifts along the walk and this gift form a run.
-\end{enumerate}
+\noindent The next agent of a walk always has an edge. So a walk that does not return ends at an agent that is small, lazy or a pair agent and is not loaded (Lemma~\ref{lem:kinds}(c)).
+
+\begin{lemma}[gifts along walks]\label{lem:walk}
+Let $y_1,\dots,y_r$ be different agents of a loading, where each $y_{i+1}$ is the next agent after $y_i$ on a walk. Then the gifts from $y_i$ to $y_{i+1}$ satisfy \textup{(R1)} to \textup{(R4)}. The same holds if in addition the last agent $y_r$ gives a subset $G$ of $B_{y_r}\cup J$ to $y_1$, or $y_1$ takes a set $G\subseteq J$, provided that $G$ is disjoint from the other gifts, that $G$ itself is received as in \textup{(R2)} and satisfies \textup{(R3)} and \textup{(R4)}, that $G$ does not strictly contain $K_w$ for a leader $w$ that receives $\{b_w\}$, and that $y_r$ gives at most one good of its base if it is a main pair agent. \lean{Load.run}
 \end{lemma}
 
 \begin{proof}
-Two agents of the walk cannot have the same next agent, because the walk does not return. In (a) nobody gives to $p$ for the same reason. With (L2) this gives (R1). A frozen receiver is active and is on the walk, so (R2) holds. For (R3) note that a leader $f$ receives $\{b_f\}$ only from a released agent, by the remark after Definition~\ref{def:gift}. A gift that strictly contains $K_f$ would be $F_m$ for a loaded agent $m$ that is not released, or $G$ in (b). The first is excluded by (L4) and the second by assumption. If $f$ is the start $p$ in (a), use the assumption on $K_p$. In (b), $p$ does not receive $\{b_p\}$, because $|G|\ge2$. \qed
+(R1) The gifts are contained in $B_m\cup D_m$, or in $B_m$ if $m$ is released or frozen. So they are disjoint by (L2). (R2) Only a released agent $l$ does not give an edge. Then the exit $w$ is modest and receives $t_w$ half or falling, because $E_w=T_l\subseteq B_l\cup J$ if $w$ is a pair agent, and then $w$ gives at most one good of $B_w$ by (L6) or because it is released. For the gifts, (R3) is (L1). (R4) If a leader $w$ receives $\{b_w\}$ from a released agent $l$, then $T_l$ contains a good $k\in K_w$ by Lemma~\ref{lem:edges}(a). It is loose or in $B_l$, and $|B_l|\le2$. By (L5) no gift strictly contains $K_w$. \qed
 \end{proof}
+
+\noindent So if a walk returns, then the agents between the two visits form a closed run. It has at least two agents, since $x_m\ne m$ and $s(y)\ne y$. If a walk from $y$ does not return and $y$ can take a suitable set $G\subseteq Z$, then the walk is an open run. We use this without further notice\leanx[text after it, open and closed runs along walks]{Load.open,Load.close}.
 
 \begin{lemma}[landing]\label{lem:land}
-Consider an acyclic loading, and let $j$ be a soft agent. \lean{Load.stray}
 \begin{enumerate}
-\item If $y\in S\cup U$ has an arc $(x,T,D)$ with $x\in U$, then $x$ is soft and $T=K_x$. If a loaded agent $y$ lands on $j$, then $K_j$ contains a good of $\zone(y)$, and no other agent in $S\cup U$ has an arc with the exit $j$.\leanx{arc_inU,Load.land_far,Load.land_only,Load.land_inj}
-\item If $j$ is loaded and no agent lands on $j$, then no run contains all gifts along the walk from $j$.
-\item If $j$ is loaded, then $K_j$ is not a subset of $J$ that is disjoint from the costs of all loaded agents that are not released.\leanx{Load.self}
+\item At most one loaded agent lands on a given soft agent $j$, and none does if $K_j\subseteq B_v\cup J$ for an agent $v$ that is not loaded. \leanx[part (a)]{Load.land_none}\lean{Load.land_inj}
+\item Let $j$ be loaded and soft, and follow the landings from $j$. We come to a loaded soft agent $m$ that does not land on another agent. If $m$ is not released, then no run contains the gift of $m$. \leanx[part (b)]{Load.land_run}\lean{Load.land_end}
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(a) The edge $T$ has at least two goods, so the first claim is Lemma~\ref{lem:kinds}(a). By (L1), $K_j=F_y$ meets $\zone(y)$. If another agent $y'\in S\cup U$ had an arc with exit $j$, then $K_j\subseteq\zone(y')\cup J$, and this set is disjoint from $\zone(y)$ by Corollary~\ref{cor:zones}.
-
-(b) Follow the landings $j\to x_j\to\cdots$ until an agent $m$ that does not land, which exists because no walk returns. All these agents are soft and loaded by (L1). Suppose that $m$ is released. Since $m$ is not in $S$, some lazy agent $w$ reaches $m$ by landings. Nobody lands on $w$, since $w$ is not soft, and nobody lands on $j$. By (a) every agent has at most one agent that lands on it, so $w=j$, a contradiction. Hence $m$ gives its whole edge $F_m$, which has at least two goods. It is a hard edge, since $m$ does not land. By Lemma~\ref{lem:run} no run contains this gift.
-
-(c) Suppose that it is. By (a) nobody lands on $j$. By Lemma~\ref{lem:walkrun}(a) with $p=j$ and $G_0=K_j$, the gifts along the walk from $j$ are part of a run, which contradicts (b). \qed
+(a) If $m$ and $m'$ land on $j$, then $K_j=T_m\subseteq B_m\cup J$ meets $B_{m'}$, so $m=m'$. If $m$ lands on $j$ and $K_j\subseteq B_v\cup J$, then $B_v\cup J$ meets $B_m$ in the same way, so $v=m$ is loaded. (b) A released agent lands on nobody, since its exit is modest by (L5). So every agent that we meet before the last one is not released. All of them are soft and hence small, and by (L4) each one was loaded before the previous one. So we come to an end $m$. The gift $T_m$ is an edge with at least two goods whose receiver is not soft. This contradicts Lemma~\ref{lem:run}. \qed
 \end{proof}
 
-\begin{lemma}[loading one more agent]\label{lem:add}
-Consider an acyclic loading, let $v\in S\cup U$ be an agent that is not loaded, and let $(x,T,D)$ be an arc of $v$ such that $T$ meets $\zone(v)$, $x$ is loaded if it is soft, $D$ is disjoint from the costs of all loaded agents that are not released, and $T$ does not strictly contain $K_{x_l}$ for any released agent $l$. If we load $v$ with this arc, we again have an acyclic loading. \leanx{reach_update,reach_mono}\lean{Load.add}
+\subsection{Loading the small agents}
+
+\begin{lemma}[small agents]\label{lem:loadsmall}
+There is a loading in which exactly the agents in $F$ and all small agents are loaded, nobody is released, and no walk returns. \lean{small_load}
 \end{lemma}
 
 \begin{proof}
-(L1) to (L4) are clear. If a walk returns now, then $x$ reached $v$ before. By Lemma~\ref{lem:walkrun}(b) with $p=x$, the gifts along the walk from $x$ and the gift $(T,D)$ from $v$ to $x$ form a run. By Lemma~\ref{lem:run}, $T$ is not a hard edge. So $x$ is soft and loaded. If a loaded agent landed on $x$, then $v$ could not have an arc with the exit $x$ by Lemma~\ref{lem:land}(a). So nobody lands on $x$. This contradicts Lemma~\ref{lem:land}(b). \qed
-\end{proof}
+\emph{The agents in $F$\leanx[the agents in F]{full_load}.} Load them as in (L3), and let each of them hold its cost. By the definition of $F$ this is possible. The other agents hold nothing. (L1) and (H1) hold by the definition of commits and by (V2). If a walk returned, we would have a closed run. Nobody falls in it, because all gifts are edges. So by Lemma~\ref{lem:run} all its agents are soft. But soft agents are neither frozen nor loaded yet.
 
-\subsection{Held goods}
+\emph{One more small agent\leanx[one more small agent]{small_step,take_apart,split_of}.} Let $m$ be a small agent that is not loaded yet. Add the whole pile to $B_m$. As long as the rest of this bundle strictly contains $K_j$ for some soft agent $j\ne m$ that is not loaded, let one such $j$ take one good of $K_j\cap J$ from it. There is such a good because $|B_m|\le1$, and each $j$ does this at most once. All other agents keep $B_i\cup H_i$. Let $X$ be the rest of the bundle. The set $\{b_j,k\}$ that $j$ has now strictly contains no edge by Lemma~\ref{lem:kinds}(a). Since $P$ has no split, $X$ strictly contains an edge of an agent other than $m$. Let $T$ be an inclusion-minimal one, and let $x$ be its owner. If $x$ is soft, then $T=K_x$, and $x$ is loaded, because no $K_j$ of an unloaded soft $j\ne m$ is strictly contained in $X$. We undo these changes.
 
-\begin{definition}[held goods]\label{def:hold}
-A \emph{holding} for a loading consists of pairwise disjoint sets $H_i\subseteq J$, one for every agent $i$, such that the following holds. The \emph{pile} is the set of goods of $J$ that are in no $H_i$. \leanx{Hold,pile}\lean{Good}
-\begin{description}
-\item[(H1)] No set $B_i\cup H_i$ strictly contains an edge of an agent other than $i$.
-\item[(H2)] The cost of every loaded agent that is not released is contained in the union of all $H_i$.
-\item[(H3)] If $m\in S\cup U$ is not loaded, then $H_i=\emptyset$ for all descendants $i$ of $m$.
-\item[(H4)] If $m$ is loaded and not released, and $m$ is in $S$ or soft, then $H_m\subseteq D_m$.
-\end{description}
-A \emph{good loading} is an acyclic loading with a holding such that no agent in $S$ lands on another agent, and every agent $u$ that is committed in $C$ is loaded with the arc $(C(u),T_{C(u)},T_{C(u)}\cap J)$ and is not released.\leanx{Coms}
-\end{definition}
+\emph{Suppose that $T\cap B_m=\emptyset$.} Then $T\subseteq Z\subseteq J$. By Lemma~\ref{lem:loose} there are two cases. In the first one $x$ is soft and $T=K_x$. Then $x$ is loaded, and nobody lands on $x$ by Lemma~\ref{lem:land}(a). Let $x$ take $K_x\subseteq Z$ and follow the walk from $x$. This is an open run, which contradicts Lemma~\ref{lem:land}(b), since nobody is released. In the second case $T$ strictly contains $K_j$ for a soft agent $j$. As $T$ is minimal, $j=m$. Let $m$ take $K_m$. This is an open run with one agent. Its result $P'$ has the same $\Sigma$, and $C$ is a commit system of $P'$ by Lemma~\ref{lem:survive}, since $K_m\subseteq Z$ does not meet the sets $T_{m'}$ of loaded agents $m'$. In $P'$ the agent $m$ is lazy, and $T=K_m\cup\{e\}$ with a loose good $e\in Z$. All other agents have the same edges as before. So $(m,x,e)$ is a commit, and $C$ together with it is a larger commit system of $P'$. This contradicts the choice of $P$.
 
-\begin{lemma}[new arcs]\label{lem:newarc}
-Consider a good loading, suppose that $P$ has no valid split, and let $v\in S\cup U$ be an agent that is not loaded. \lean{Hold.exists_arc}
-\begin{enumerate}
-\item For every set $I$ of soft agents other than $v$ that are not loaded, $v$ has an arc $(x,T,D)$ with $D$ in the pile such that $x\notin I$ or $T=B_{e(v)}$.\leanx{split_of}
-\item If $v$ has an arc $(x,T,D)$ with $D$ in the pile such that $x$ is not soft or is loaded, then $T$ meets $\zone(v)$.\leanx{Load.meets}
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(a) Suppose not. Then Lemma~\ref{lem:placement} distributes the pile to descendants of $v$ and agents of $I$. By (H3) these agents hold nothing. So together with the sets $H_i$ of the other agents we get a valid split.
-
-(b) The edge of a path arc contains a good of some $B_q\subseteq\zone(v)$. So let $T$ be a claim of $x$ on $e(v)$, and suppose that $T\cap\zone(v)=\emptyset$. Then $T=D$ is in the pile, and by (H2) it is disjoint from the costs of all loaded agents that are not released. If $T=K_x$ and $x$ is soft, then $x$ is loaded, and this contradicts Lemma~\ref{lem:land}(c). Otherwise $T$ is a hard edge in $J$, and by Lemma~\ref{lem:hardJ} there is a soft agent $j$ with $K_j\subsetneq T$. Since $T$ is a claim on $e(v)$, we have $j=e(v)$. Soft agents are not in $Q$, so $e(v)=v$ by Lemma~\ref{lem:chain}. Hence $T$ is a claim on the soft agent $v$ that is disjoint from the costs of all commits of $C$. This contradicts Lemma~\ref{lem:softclaim}. \qed
-\end{proof}
-
-\begin{lemma}[loading the commits]\label{lem:comload}
-There is a good loading in which exactly the committed agents are loaded and nobody is released. \leanx{acyc_empty,coms_hold}\lean{coms_load}
-\end{lemma}
-
-\begin{proof}
-If nobody is loaded, then no walk returns, by Lemma~\ref{lem:frozenwalk}. Load the committed agents one after another as in Lemma~\ref{lem:add}. Let $x=C(u)$. Then $(x,T_x,T_x\cap J)$ is a root arc of $u$, because the base $\{a_x\}$ shows that $x\ne u$ and $x\notin Q$. Its edge contains $B_{e(u)}\subseteq\zone(u)$, the agent $x$ is not soft, and the costs are disjoint. Let $e(u)$ hold the cost of the commit of $u$. Then $B_{e(u)}\cup H_{e(u)}=T_x$, which strictly contains no edge of an agent other than $e(u)$, since it is a claim. Different zones of agents in $S\cup U$ are disjoint, so the agents $e(u)$ are different, and (H3) holds. The committed agents are lazy, so (H4) and the condition on $S$ hold trivially. \qed
-\end{proof}
-
-\begin{lemma}[loading $S$ and the soft agents]\label{lem:smallload}
-If $P$ has no valid split, then there is a good loading in which all agents of $S$ and all soft agents are loaded and nobody is released. \leanx{small_holds}\lean{small_load}
-\end{lemma}
-
-\begin{proof}
-Start with Lemma~\ref{lem:comload} and load first the agents of $S$ and then the soft agents. Let $v$ be the next one, and let $I$ be the set of all other soft agents that are not loaded. By Lemma~\ref{lem:newarc}(a), $v$ has an arc $(x,T,D)$ with $D$ in the pile such that $x\notin I$ or $T=B_{e(v)}$. Since $|B_v|\le1$, we have $e(v)=v$ and $|T|>|B_v|$. So $x\notin I$, and $x$ is loaded if it is soft. By Lemma~\ref{lem:newarc}(b), $T$ meets $\zone(v)$. So Lemma~\ref{lem:add} applies. If $v\in S$, then no soft agent is loaded yet, so $x$ is not soft, and $v$ does not land.
-
-Let $v$ hold $D$. It held nothing before by (H3). For (H1) consider $B_v\cup D$. If the arc is a path arc, this set has at most two goods, none of which is needed. If it is a root arc, then $T\subseteq B_v\cup J$ meets $\zone(v)$, so $T$ contains the only good of $B_v$ and $B_v\cup D=T$ is a claim on $v$. The other conditions are clear. \qed
+\emph{So $T\cap B_m\neq\emptyset$}, and hence $B_m\subseteq T$. Load $m$ with $x_m=x$ and $T_m=T$, and let it hold $T\cap J$. All conditions are clear. In particular $B_m\cup H_m=T$ strictly contains no edge of an agent other than $m$. If a walk returned, we would have a closed run that contains $m$ and all gifts along the walk from $m$, since no walk returned before. Nobody falls in it, so $m$ is soft by Lemma~\ref{lem:run}. This contradicts Lemma~\ref{lem:land}(b), since nobody is released. \qed
 \end{proof}

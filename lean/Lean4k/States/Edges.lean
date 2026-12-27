@@ -385,5 +385,53 @@ theorem split_efx (P : State A G) (X : G → A) (hX : ∀ i, ∀ g ∈ P i, X g 
   have hT' : T ⊆ (univ.filter fun g => X g = j).erase h := hT.trans (filter_subset _ _)
   exact lt_of_le_of_lt hT' (erase_ssubset (by simp [hh]))
 
+/-! ### Lemma 3.1 as it is stated in the paper -/
+
+/-- **edges, (a)**. For an agent with three goods `d = c`, so `{b,c,d} = {b,c}` -/
+theorem edges_a (i : A) :
+    (∀ B T, (B = ∅ ∨ B = {I.c i} ∨ B = {I.d i}) → I.IsEdge i B T → T.card = 1) ∧
+    (∀ T, I.IsEdge i {I.b i} T → T.card = 1 ∨ (¬ I.Rank3 i ∧ T = I.K i ∧ I.v i (I.b i) < I.v i (I.c i) + I.v i (I.d i))) ∧
+    (¬ I.Rank3 i → ∀ T, I.IsEdge i {I.b i} T ↔ T = {I.a i} ∨ (T = I.K i ∧ I.v i (I.b i) < I.v i (I.c i) + I.v i (I.d i))) ∧
+    (∀ T, I.IsEdge i {I.a i} T → (T ⊆ I.T3 i ∧ T.card = 2 ∧ I.v i (I.a i) < I.val i T) ∨ T = I.T3 i) ∧
+    (I.Mild i → (∀ T, I.IsEdge i (I.K i) T ↔ T = {I.a i}) ∧ ∀ T, I.IsEdge i {I.a i} T → I.b i ∈ T ∧ (T ∩ I.K i).Nonempty) := by
+  refine ⟨fun B T hB h => I.edge_low i B T (by tauto) h, fun T h => ?_, fun h4 => I.edge_b i h4, fun T h => ?_,
+    fun hm => ⟨I.edge_lazy i hm, fun T h => ?_⟩⟩
+  · by_cases h3 : I.Rank3 i
+    · exact Or.inl (I.edge_low i _ T (Or.inr (Or.inr (Or.inr ⟨h3, rfl⟩))) h)
+    · rcases (I.edge_b i h3 T).1 h with rfl | h
+      exacts [Or.inl (card_singleton _), Or.inr ⟨h3, h⟩]
+  · by_cases h3 : I.Rank3 i
+    · refine Or.inr (((I.edge_a_rank3 i h3 T).1 h).trans ?_)
+      unfold T3; rw [show I.d i = I.c i from h3, pair_eq_singleton]
+    · by_cases hl : I.Light i
+      exacts [Or.inr ((I.edge_a_light i hl T).1 h), Or.inl ((I.edge_a i hl h3 T).1 h)]
+  · refine I.edge_mild_a i T hm h ?_
+    by_contra hc
+    have h0 := card_pos.2 (I.edge_nonempty i _ T h)
+    obtain ⟨g, rfl⟩ := card_eq_one.1 (by omega : T.card = 1)
+    have h1 := h.2.1
+    have hg := (I.mem_R i g).1 (I.edge_sub i h (mem_singleton_self g))
+    have h2 := I.hab i; have h3 := I.hbc i; have h4 := I.vd_le i
+    simp only [val, sum_singleton] at h1
+    rcases hg with rfl | rfl | rfl | rfl <;> omega
+
+/-- **edges, (b)** -/
+theorem edges_b (i : A) (B : Finset G) (ha : I.Adm i B) (h2 : 2 ≤ B.card) (hs : ¬ I.Safe i B) (hk : ¬ (I.Mild i ∧ B = I.K i)) :
+    ¬ I.Rank3 i ∧ B.card = 2 ∧ (∀ T, I.IsEdge i B T ↔ T = I.R i \ B) ∧ I.Safe i (I.R i \ B) ∧
+    (¬ I.Locked i → B ⊆ I.T3 i ∧ I.v i (I.a i) < I.val i B) ∧
+    (I.Locked i → B = {I.b i, I.d i} ∨ B = {I.a i, I.d i} ∨ (B = {I.c i, I.d i} ∧ I.v i (I.a i) < I.v i (I.c i) + I.v i (I.d i))) := by
+  have ht := I.tab_of_live i B ha h2 hs hk
+  have hf := I.tab_facts i B ht
+  refine ⟨ht.1, hf.2.2.1, fun T => I.tab_edge i B T ht, hf.2.2.2.2.2.1, fun hL => ?_, fun hL => ?_⟩
+  · rcases ht.2.2 with h | h | h | h
+    exacts [⟨h.2.1, h.2.2.2⟩, absurd h.1 hL, absurd h.1 hL, absurd h.1 hL]
+  · rcases ht.2.2 with h | h | h | h
+    exacts [absurd hL h.1, Or.inl h.2, Or.inr (Or.inr h.2), Or.inr (Or.inl h.2)]
+
+/-- **edges, (c)** -/
+theorem edges_c (i : A) (B T : Finset G) (ha : I.Adm i B) (h : I.IsEdge i B T) :
+    I.Adm i T ∧ T.card ≤ 3 ∧ (T.card = 3 → T = I.T3 i ∧ B = {I.a i}) :=
+  ⟨I.edge_adm i B T ha h, I.edge_card i B T ha h, fun h3 => (I.edge_three i B T ha h h3.ge).2.symm⟩
+
 end Core
 end EFX.K4

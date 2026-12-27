@@ -1,5 +1,5 @@
-import Lean4k.States.Scale
-/-! # States: regular states -/
+import Lean4k.States.Swap
+/-! # States: regular states and the kinds of agents (Definition 3.4, Lemmas 3.6 and 3.7) -/
 set_option autoImplicit false
 open Finset
 namespace EFX.K4
@@ -7,6 +7,8 @@ variable {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G]
 namespace Core
 variable (I : Core A G)
 
+/-- a good of `J` or of the base of a free agent. In a regular state it is not needed. -/
+def Loose (P : State A G) (g : G) : Prop := g ∈ J P ∨ ∃ i, I.Free P i ∧ g ∈ P i
 
 /-- goods of `J` and of the bases of free agents are not needed -/
 theorem loose_not_needed (P : State A G) (hP : I.Valid P) (g : G) (h : I.Loose P g) : ¬ I.Needed P g := by
@@ -149,35 +151,12 @@ theorem regular_exists : ∃ P : State A G, I.Regular P := by
     have h := hrep i hi.1
     have hr : rep (rep i) = rep i := hcongr (rep i) i h.1 h.2
     have hW : rep i ∈ W₀ := by simp only [W₀, mem_filter, mem_univ, true_and]; exact ⟨h.1, hr⟩
-    exact ⟨rep i, ⟨h.1, by rw [p0 _ hW]; exact hP₀ _ ⟨h.1, hr⟩⟩, h.2⟩
+    exact ⟨rep i, h.1, by rw [p0 _ hW]; exact hP₀ _ ⟨h.1, hr⟩, h.2⟩
 
 theorem K_card (i : A) (h4 : ¬ I.Rank3 i) : (I.K i).card = 2 := card_pair (fun e => h4 e.symm)
 
 theorem K_ne_single (i : A) (h4 : ¬ I.Rank3 i) (g : G) : I.K i ≠ {g} := fun h => by
   have := I.K_card i h4; rw [h] at this; simp at this
-
-/-- members of U are free, low, and their only need is their top -/
-theorem inU_facts (P : State A G) (u : A) (h : I.InU P u) :
-    I.Mild u ∧ I.Free P u ∧ I.Low P u ∧ I.phi u (P u) = 0 ∧ (∀ T, I.Hard P u T ↔ T = {I.a u}) := by
-  rcases h with h | h
-  · have hm := h.1
-    have hb := I.bK u hm (P u) (Or.inl h.2.2)
-    refine ⟨hm, h.2.1, ⟨hm, hb.2.2.2⟩, hb.1, fun T => ?_⟩
-    unfold Hard
-    rw [h.2.2, I.edge_b u hm.1]
-    constructor
-    · rintro ⟨h1 | h1, h2⟩
-      · exact h1
-      · exact absurd ⟨h, h1.1⟩ h2
-    · rintro rfl
-      exact ⟨Or.inl rfl, fun h2 => I.K_ne_single u hm.1 _ h2.2.symm⟩
-  · have hm := h.1
-    have hb := I.bK u hm (P u) (Or.inr h.2)
-    refine ⟨hm, ?_, ⟨hm, hb.2.2.2⟩, hb.1, fun T => ?_⟩
-    · rintro ⟨g, hg, _⟩; exact I.K_ne_single u hm.1 g (h.2.symm.trans hg)
-    · unfold Hard
-      rw [h.2, I.edge_lazy u hm]
-      exact ⟨fun h1 => h1.1, fun h1 => ⟨h1, fun h2 => I.K_ne_single u hm.1 _ (h.2.symm.trans h2.1.2.2)⟩⟩
 
 /-- no good is worth more than `a` -/
 theorem v_le_a (i : A) (g : G) : I.v i g ≤ I.v i (I.a i) := by
@@ -201,170 +180,12 @@ theorem need_a (i : A) (B : Finset G) (h : I.val i B < I.v i (I.a i)) : I.IsEdge
 theorem unique_holder (P : State A G) (hP : I.IsState P) {g : G} {x y : A} (hx : g ∈ P x) (hy : g ∈ P y) : x = y := by
   by_contra h; exact disjoint_left.1 (hP.disj x y h) hx hy
 
-/-- if `low_t ≠ ∅` then `z_t` exists, is unique, is frozen and has no needs -/
-theorem zt_facts (P : State A G) (hP : I.Regular P) (t : G) (h : I.LowT P t) :
-    ∃ z, I.Zt P z ∧ I.a z = t ∧ I.Frozen P z ∧ (∀ g, ¬ I.IsEdge z (P z) {g}) ∧ ∀ y, t ∈ P y → y = z := by
-  obtain ⟨i, hi, rfl⟩ := h
-  obtain ⟨z, hz, ha⟩ := hP.top i hi
-  refine ⟨z, hz, ha, ⟨I.a z, hz.2, i, by rw [ha]; exact I.need_a i _ hi.2⟩, fun g => by rw [hz.2]; exact I.no_need_a z g, fun y hy => ?_⟩
-  exact I.unique_holder P hP.valid.toIsState hy (by rw [hz.2, ha]; exact mem_singleton_self _)
-
-
-
 /-- no good of `B_o ∪ J` is needed if `o` is free -/
 theorem not_needed (P : State A G) (hP : I.Valid P) (o : A) (ho : I.Free P o) (g : G) (hg : g ∈ P o ∪ J P) : ¬ I.Needed P g :=
   I.loose_not_needed P hP g ((mem_union.1 hg).elim (fun h => Or.inr ⟨o, ho, h⟩) Or.inl)
 
-theorem hard_not_U (P : State A G) (x : A) (T : Finset G) (h : I.Hard P x T) (h2 : 2 ≤ T.card) : ¬ I.InU P x := fun hU => by
-  have := ((I.inU_facts P x hU).2.2.2.2 T).1 h
-  rw [this] at h2; simp at h2
-
-/-- a hard edge makes its owner live -/
-theorem hard_live (P : State A G) (x : A) (T : Finset G) (h : I.Hard P x T) : I.Live P x := fun hs => I.no_edge_safe x _ T hs h.1
-
-
-theorem inQ_card (P : State A G) (q : A) (h : I.InQ P q) : (P q).card = 2 := (I.tab_facts q _ h).2.2.1
-theorem E_card (P : State A G) (q : A) (h : I.InQ P q) : (I.E P q).card = 2 := (I.tab_facts q _ h).2.2.2.1
-theorem tq_mem (P : State A G) (q : A) (h : I.InQ P q) : I.tq P q ∈ I.E P q := (I.tab_facts q _ h).2.2.2.2.1
-
-theorem lazy_not_Q (P : State A G) (u : A) (h : I.Lazy P u) : ¬ I.InQ P u := by
-  intro hq
-  have hn := I.tab_num u _ hq
-  have hm := h.1.2
-  have hv : I.val u (P u) = I.v u (I.c u) + I.v u (I.d u) := by rw [h.2, I.val_K u h.1.1]
-  have ha : I.a u ∉ P u := by
-    rw [h.2, K, mem_insert, mem_singleton, not_or]; exact ⟨I.ne_ac u, I.ne_ad u⟩
-  have := hn.2.1 ha; omega
-
-theorem inU_not_Q (P : State A G) (u : A) (h : I.InU P u) : ¬ I.InQ P u := h.elim
-  (fun h hq => by have := I.inQ_card P u hq; rw [h.2.2] at this; simp at this) (I.lazy_not_Q P u)
-
-theorem inS_not_Q (P : State A G) (o : A) (h : I.InS P o) : ¬ I.InQ P o := fun hq => by
-  have := I.inQ_card P o hq; have := h.2.2.1; omega
-
-/-- a *host*: a free agent with at most two goods. At a maximal state the last part, no returning chain of children, holds for every
-agent (`no_child_cycle`) -/
-def Host (P : State A G) (m : A) : Prop := I.Free P m ∧ (P m).card ≤ 2 ∧ ¬ Relation.TransGen (I.Child P) m m
-
-theorem inU_host (P : State A G) (m : A) (h : I.InU P m) : I.Host P m := by
-  refine ⟨(I.inU_facts P m h).2.1, ?_, fun hc => ?_⟩
-  on_goal 2 => obtain ⟨_, _, hy⟩ := Relation.TransGen.tail'_iff.1 hc; exact I.inU_not_Q P m h hy.1
-  rcases h with h | h
-  · rw [h.2.2]; simp
-  · rw [h.2, I.K_card m h.1.1]
-
-theorem inS_host (P : State A G) (m : A) (h : I.InS P m) : I.Host P m :=
-  ⟨h.1, h.2.2.1.trans one_le_two, fun hc => by obtain ⟨_, _, hy⟩ := Relation.TransGen.tail'_iff.1 hc; exact I.inS_not_Q P m h hy.1⟩
-
-theorem host_of (P : State A G) (m : A) (h : I.InS P m ∨ I.InU P m) : I.Host P m := h.elim (I.inS_host P m) (I.inU_host P m)
-
-/-- the agents of `S ∪ U` are not children -/
-theorem not_child (P : State A G) (m : A) (h : I.InS P m ∨ I.InU P m) (y : A) : ¬ I.Child P y m := fun hy =>
-  h.elim (fun h => I.inS_not_Q P m h hy.1) fun h => I.inU_not_Q P m h hy.1
-
-/-- a live agent is frozen, or in `S`, or in `U`, or in `Q` -/
-theorem live_cases (P : State A G) (hP : I.Regular P) (x : A) (h : I.Live P x) : I.Frozen P x ∨ I.InS P x ∨ I.InU P x ∨ I.InQ P x := by
-  by_cases hf : I.Frozen P x
-  · exact Or.inl hf
-  by_cases hU : I.InU P x
-  · exact Or.inr (Or.inr (Or.inl hU))
-  by_cases h1 : (P x).card ≤ 1
-  · exact Or.inr (Or.inl ⟨hf, h, h1, fun hs => hU (Or.inl hs)⟩)
-  · exact Or.inr (Or.inr (Or.inr (I.tab_of_live x _ (hP.adm x) (by omega) h fun hk => hU (Or.inr hk))))
-
 theorem free_of_card (P : State A G) (q : A) (h : 2 ≤ (P q).card) : I.Free P q := by
   rintro ⟨g, hg, _⟩; rw [hg] at h; simp at h
-
-/-! ### Chains -/
-
-theorem nextC_some (P : State A G) (y q : A) (h : I.nextC P y = some q) : I.InQ P q ∧ I.E P q = P y := by
-  unfold nextC at h
-  split_ifs at h with hex
-  · rw [Option.some.injEq] at h; rw [← h]; exact hex.choose_spec
-
-theorem nextC_none (P : State A G) (y : A) : I.nextC P y = none ↔ ¬ ∃ q, I.InQ P q ∧ I.E P q = P y := by
-  unfold nextC; split_ifs with h <;> simp [h]
-
-theorem nextC_child (P : State A G) (y q : A) (h : I.nextC P y = some q) : I.Child P y q := by
-  have := I.nextC_some P y q h; exact ⟨this.1, this.2 ▸ subset_union_left⟩
-
-/-- chains end -/
-theorem chain_ends (P : State A G) (hP : I.IsState P) (u : A) (hu : ¬ Relation.TransGen (I.Child P) u u) : ∃ z, I.ChainEnd P u z := by
-  by_contra hno
-  let f : A → A := fun y => (I.nextC P y).getD y
-  have reach : ∀ n, Relation.ReflTransGen (fun x y => I.nextC P x = some y) u (f^[n] u) ∧ I.nextC P (f^[n] u) = some (f^[n+1] u) := by
-    have st : ∀ y, Relation.ReflTransGen (fun x y => I.nextC P x = some y) u y → I.nextC P y = some (f y) := fun y hy => by
-      cases h : I.nextC P y with
-      | none => exact absurd ⟨y, hy, h⟩ hno
-      | some q => simp [f, h]
-    intro n
-    induction n with
-    | zero => exact ⟨.refl, st u .refl⟩
-    | succ n ih =>
-      have h := ih.1.tail ih.2
-      exact ⟨h, by rw [Function.iterate_succ_apply' f (n+1)]; exact st _ h⟩
-  have back : ∀ i j, f^[i] u = f^[i+(j+1)] u → False := by
-    intro i
-    induction i with
-    | zero =>
-      intro j h
-      have := I.nextC_child P _ _ (reach j).2
-      rw [Nat.zero_add] at h; rw [← h] at this
-      exact hu (.tail' (Relation.ReflTransGen.mono (fun _ _ h => I.nextC_child P _ _ h) _ _ (reach j).1) this)
-    | succ i ih =>
-      intro j h
-      have h1 := I.nextC_some P _ _ (reach i).2
-      have h2 := I.nextC_some P _ _ (reach (i+(j+1))).2
-      rw [show i + (j+1) + 1 = i + 1 + (j+1) by omega, ← h] at h2
-      obtain ⟨g, hg⟩ := card_pos.1 (by rw [I.E_card P _ h1.1]; omega : 0 < (I.E P (f^[i+1] u)).card)
-      exact ih j (I.unique_holder P hP (h1.2 ▸ hg) (h2.2 ▸ hg))
-  obtain ⟨i, j, hij, he⟩ := Finite.exists_ne_map_eq_of_infinite fun k : ℕ => f^[k] u
-  rcases Nat.lt_or_gt_of_ne hij with h | h
-  · exact back i (j - i - 1) (by rw [show i + (j - i - 1 + 1) = j by omega]; exact he)
-  · exact back j (i - j - 1) (by rw [show j + (i - j - 1 + 1) = i by omega]; exact he.symm)
-
-section
-variable {I} {P : State A G} (hP : I.IsState P) {m : A} (hm : I.Host P m)
-include hP hm
-
-theorem chainEnd_cend : I.ChainEnd P m (I.cend P m) := by
-  have h := I.chain_ends P hP m hm.2.2
-  unfold cend; rw [dif_pos h]; exact h.choose_spec
-
-theorem cend_eq_or : I.cend P m = m ∨ I.InQ P (I.cend P m) := by
-  rcases Relation.ReflTransGen.cases_tail (chainEnd_cend hP hm).1 with e | ⟨c, _, hc⟩
-  exacts [Or.inl e, Or.inr (I.nextC_some P _ _ hc).1]
-
-/-- an agent with at most one good has no chain -/
-theorem cend_one (h : (P m).card ≤ 1) : I.cend P m = m := by
-  rcases Relation.ReflTransGen.cases_head (chainEnd_cend hP hm).1 with e | ⟨c, hc, _⟩
-  · exact e.symm
-  · have := I.nextC_some P m c hc
-    have h2 := I.E_card P c this.1
-    rw [this.2] at h2; omega
-
-theorem cend_card : I.Free P (I.cend P m) ∧ (P (I.cend P m)).card ≤ 2 := by
-  rcases cend_eq_or hP hm with e | e
-  · rw [e]; exact ⟨hm.1, hm.2.1⟩
-  · have := I.inQ_card P _ e
-    exact ⟨I.free_of_card P _ (by omega), by omega⟩
-
-/-- no agent of `Q` has the edge `B_{e(m)}` -/
-theorem cend_last (q : A) (hq : I.InQ P q) : I.E P q ≠ P (I.cend P m) := fun e =>
-  (I.nextC_none P _).1 (chainEnd_cend hP hm).2 ⟨q, hq, e⟩
-end
-
-theorem chain_desc (P : State A G) (m x : A) (h : Relation.ReflTransGen (fun x y => I.nextC P x = some y) m x) : I.Desc P m x := by
-  induction h with
-  | refl => exact .refl
-  | tail _ h2 ih =>
-    have := I.nextC_some P _ _ h2
-    exact ih.tail ⟨this.1, this.2 ▸ subset_union_left⟩
-
-theorem desc_cend (P : State A G) (hP : I.IsState P) (m : A) (hm : I.Host P m) : I.Desc P m (I.cend P m) :=
-  I.chain_desc P m _ (chainEnd_cend hP hm).1
-
-/-! ### Edges and free agents -/
 
 /-- an edge inside `B_o ∪ J` for a free agent `o` has at least two goods -/
 theorem two_goods (P : State A G) (hP : I.Valid P) (o : A) (ho : I.Free P o) (x : A) (T : Finset G) (hE : I.IsEdge x (P x) T)
@@ -383,29 +204,90 @@ theorem small_ok (P : State A G) (S : Finset G) (hc : S.card ≤ 2) (hn : ∀ g 
   obtain ⟨g, rfl⟩ := card_eq_one.1 (by omega : T.card = 1)
   exact hn g (hss.1 (mem_singleton_self g)) ⟨j, hE⟩
 
-/-- the edges of an agent of `U` with two goods -/
-theorem inU_edge (P : State A G) (u : A) (h : I.InU P u) (T : Finset G) (hE : I.IsEdge u (P u) T) (h2 : 2 ≤ T.card) :
-    I.Soft P u ∧ T = I.K u := by
-  by_contra hc
-  rw [((I.inU_facts P u h).2.2.2.2 T).1 ⟨hE, hc⟩] at h2; simp at h2
+/-! ### Lemma 3.7 (kinds) -/
 
-/-! ### Optimal pairs -/
+/-- (a) no good of `B_m ∪ J` is needed if `m` is free, an edge in `B_m ∪ J` has at least two goods, and a set of at most two goods of
+`B_m ∪ J` strictly contains no edge -/
+theorem kinds_a (P : State A G) (hP : I.Regular P) (m : A) (hm : I.Free P m) :
+    (∀ g ∈ P m ∪ J P, ¬ I.Needed P g) ∧ (∀ x T, I.IsEdge x (P x) T → T ⊆ P m ∪ J P → 2 ≤ T.card) ∧
+    ∀ S, S ⊆ P m ∪ J P → S.card ≤ 2 → ∀ x T, I.IsEdge x (P x) T → ¬ T ⊂ S :=
+  ⟨I.not_needed P hP.valid m hm, fun x T => I.two_goods P hP.valid m hm x T,
+    fun S hS hc => I.small_ok P S hc fun g hg => I.not_needed P hP.valid m hm g (hS hg)⟩
 
-theorem csys_none (P : State A G) : I.CSys P fun _ => none := ⟨by simp, by simp⟩
+theorem low_need (P : State A G) (i : A) (h : I.Low P i) : I.IsEdge i (P i) {I.a i} := I.need_a i _ h.2
 
-theorem optimal_exists : ∃ (P : State A G) (C : A → Option A), I.Optimal P C := by
-  classical
-  let X := {p : State A G × (A → Option A) // I.Regular p.1 ∧ I.CSys p.1 p.2}
-  let r : X → X → Prop := fun p q => I.KeyLt q.1.1 q.1.2 p.1.1 p.1.2
-  have : Std.Irrefl r := ⟨fun p h => by simp only [r, KeyLt] at h; omega⟩
-  have : IsTrans X r := ⟨fun p q s h h' => by simp only [r, KeyLt] at h h' ⊢; omega⟩
-  have wf : WellFounded r := Finite.wellFounded_of_trans_of_irrefl r
-  obtain ⟨P, hP⟩ := I.regular_exists
-  obtain ⟨m, _, hm⟩ := wf.has_min Set.univ ⟨⟨(P, fun _ => none), hP, I.csys_none P⟩, trivial⟩
-  exact ⟨m.1.1, m.1.2, m.2.1, m.2.2, fun P' C' h h' hb => hm ⟨(P', C'), h, h'⟩ trivial hb⟩
+theorem Leader.no_need {I : Core A G} {P : State A G} {z : A} (h : I.Leader P z) (g : G) : ¬ I.IsEdge z (P z) {g} := by
+  rw [h.2.1]; exact I.no_need_a z g
 
-theorem Optimal.maximal {P : State A G} {C : A → Option A} (h : I.Optimal P C) : I.Maximal P :=
-  ⟨h.reg, fun P' h' => not_lt.1 fun hb => h.max P' _ h' (I.csys_none P') (Or.inl hb)⟩
+theorem Leader.frozen {I : Core A G} {P : State A G} {z : A} (h : I.Leader P z) : I.Frozen P z := by
+  obtain ⟨_, hz, i, hi, ha⟩ := h
+  exact ⟨I.a z, hz, i, ha ▸ I.low_need P i hi⟩
+
+theorem Leader.not_low {I : Core A G} {P : State A G} {z : A} (h : I.Leader P z) : ¬ I.Low P z := fun h' => by
+  have := h'.2; rw [h.2.1, val_single] at this; omega
+
+/-- (b) a low agent needs its top, which is the base of a leader; leaders are frozen and need no good -/
+theorem kinds_b (P : State A G) (hP : I.Regular P) : (∀ i, I.Low P i → I.IsEdge i (P i) {I.a i} ∧ ∃ z, I.Leader P z ∧ I.a z = I.a i) ∧
+    ∀ z, I.Leader P z → I.Frozen P z ∧ ∀ g, ¬ I.IsEdge z (P z) {g} :=
+  ⟨fun i hi => ⟨I.low_need P i hi, by
+    obtain ⟨z, h1, h2, h3⟩ := hP.top i hi; exact ⟨z, ⟨h1, h2, i, hi, h3.symm⟩, h3⟩⟩, fun z hz => ⟨hz.frozen, hz.no_need⟩⟩
+
+theorem Pair.tab {I : Core A G} {P : State A G} {q : A} (h : I.Pair P q) (hP : I.Regular P) : I.Tab q (P q) :=
+  I.tab_of_live q _ (hP.adm q) h.1 h.2.1 h.2.2
+
+theorem Lazy.card {I : Core A G} {P : State A G} {u : A} (h : I.Lazy P u) : (P u).card = 2 := by rw [h.2]; exact I.K_card u h.1.1
+
+/-- (c) an agent that has an edge is frozen, small, lazy or a pair agent -/
+theorem kinds_c (P : State A G) (x : A) (h : I.Live P x) : I.Frozen P x ∨ I.Small P x ∨ I.Lazy P x ∨ I.Pair P x := by
+  by_cases hf : I.Frozen P x
+  · exact Or.inl hf
+  by_cases h1 : (P x).card ≤ 1
+  · exact Or.inr (Or.inl ⟨hf, h1⟩)
+  by_cases hl : I.Lazy P x
+  · exact Or.inr (Or.inr (Or.inl hl))
+  · exact Or.inr (Or.inr (Or.inr ⟨by omega, h, hl⟩))
+
+theorem live_of_edge (P : State A G) (x : A) (T : Finset G) (h : I.IsEdge x (P x) T) : I.Live P x := fun hs => I.no_edge_safe x _ T hs h
+
+/-- (c) lazy agents are free and have two goods -/
+theorem Lazy.free {I : Core A G} {P : State A G} {u : A} (h : I.Lazy P u) : I.Free P u := I.free_of_card P u h.card.ge
+
+theorem Pair.free {I : Core A G} {P : State A G} {q : A} (h : I.Pair P q) : I.Free P q := I.free_of_card P q h.1
+
+/-- (c) pair agents are free, have two goods and need no good; `E_q` is their only edge, it has two goods and contains `t_q` -/
+theorem Pair.facts {I : Core A G} {P : State A G} {q : A} (h : I.Pair P q) (hP : I.Regular P) : (P q).card = 2 ∧
+    (∀ g, ¬ I.IsEdge q (P q) {g}) ∧ (∀ T, I.IsEdge q (P q) T ↔ T = I.E P q) ∧ (I.E P q).card = 2 ∧ I.tq P q ∈ I.E P q := by
+  have hf := I.tab_facts q _ (h.tab hP)
+  have he := fun T => I.tab_edge q _ T (h.tab hP)
+  refine ⟨hf.2.2.1, fun g hg => ?_, he, hf.2.2.2.1, hf.2.2.2.2.1⟩
+  have h2 := hf.2.2.2.1
+  rw [← (he _).1 hg] at h2; simp at h2
+
+theorem Soft.small {I : Core A G} {P : State A G} {j : A} (h : I.Soft P j) : I.Small P j := ⟨h.2.1, by rw [h.2.2]; simp⟩
+
+/-- (d) a soft agent has the edges `{a}` and `K`, and a lazy agent has the only edge `{a}` -/
+theorem Soft.edge {I : Core A G} {P : State A G} {j : A} (h : I.Soft P j) (T : Finset G) :
+    I.IsEdge j (P j) T ↔ T = {I.a j} ∨ T = I.K j := by
+  rw [h.2.2, I.edge_b j h.1.1]; have := h.1.2.1; tauto
+
+theorem Lazy.edge {I : Core A G} {P : State A G} {j : A} (h : I.Lazy P j) (T : Finset G) : I.IsEdge j (P j) T ↔ T = {I.a j} := by
+  rw [h.2, I.edge_lazy j h.1]
+
+theorem Soft.low {I : Core A G} {P : State A G} {j : A} (h : I.Soft P j) : I.Low P j :=
+  ⟨h.1, by rw [h.2.2, val_single]; exact I.hab j⟩
+theorem Lazy.low {I : Core A G} {P : State A G} {j : A} (h : I.Lazy P j) : I.Low P j :=
+  ⟨h.1, (I.bK j h.1 _ (Or.inr h.2)).2.2.2⟩
+
+/-- an edge with at least two goods of a soft or lazy agent: the agent is soft, and the edge is `K` -/
+theorem soft_of_two (P : State A G) (j : A) (h : I.Soft P j ∨ I.Lazy P j) (T : Finset G) (hE : I.IsEdge j (P j) T) (h2 : 2 ≤ T.card) :
+    I.Soft P j ∧ T = I.K j := by
+  rcases h with h | h
+  · refine ⟨h, ((h.edge T).1 hE).resolve_left ?_⟩; rintro rfl; simp at h2
+  · rw [(h.edge T).1 hE] at h2; simp at h2
+
+/-- a frozen agent has one good -/
+theorem Frozen.card {I : Core A G} {P : State A G} {y : A} (h : I.Frozen P y) : (P y).card = 1 := by
+  obtain ⟨g, hg, _⟩ := h; rw [hg]; simp
 
 end Core
 end EFX.K4

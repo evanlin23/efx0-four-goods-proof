@@ -1,0 +1,25 @@
+\section{Commits and the key}\label{sec:key}
+
+By Lemma~\ref{lem:run} a run leaves the largest $\Sigma$ as it is, so we need a finer measure of progress. We count, under some conditions, the agents with two goods whose base together with one loose good is an edge of another agent, and we prefer states with few lazy agents.
+
+\begin{definition}[commits]\label{def:commit}
+Let $P$ be a regular state. A \emph{commit} $(m,x,e)$ consists of a lazy agent or pair agent $m$, a loose good $e$, and an agent $x\ne m$ with the edge $B_m\cup\{e\}$ such that $B_m\cup\{e\}$ strictly contains no edge of an agent other than $m$. If $m$ is a pair agent, we also demand that $x$ is not a leader. A \emph{commit system} is a set of commits with different agents $m$ and different goods $e$. Let $\gamma(P)$ be the largest size of a commit system, and let $\Lambda(P)$ be the number of lazy agents.
+
+The \emph{key} of $P$ is $(\Sigma(P),\gamma(P),-\Lambda(P))$. Keys are compared lexicographically. \leanx{CSys,gam,Lam,KeyLt}\lean{IsCommit}
+\end{definition}
+
+\noindent So $m$ may hold $e$, and then its bundle is exactly the edge $B_m\cup\{e\}$ of $x$. This edge has three goods\leanx[text after it, the edge has three goods]{IsCommit.shape}. By Lemma~\ref{lem:edges}(c), $B_x=\{a_x\}$ and $B_m\cup\{e\}=\{b_x,c_x,d_x\}$.
+
+\begin{lemma}[commits survive]\label{lem:survive}
+Let no regular state have a larger $\Sigma$ than $P$, and let $C$ be a commit system of $P$. Consider a run with the result $P'$. Suppose that for every $(m,x,e)\in C$ with $T=B_m\cup\{e\}$ the agent $m$ is not in the run, no set received in the run meets $T$, and $T$ does not strictly contain $K_f$ if a leader $f$ receives $\{b_f\}$. Then $C$ is a commit system of $P'$. \lean{commits_survive}
+\end{lemma}
+
+\begin{proof}
+The agent $m$ keeps its base and stays lazy or a pair agent, and $e$ stays loose. If $x$ was in the run, then by Lemma~\ref{lem:run} it would be a leader and receive $\{b_x\}$ or $K_x$, since $B_x=\{a_x\}$. This set would meet $T$. So $T$ is still an edge of $x$.
+
+Suppose that $T$ strictly contains an edge $T'$ in $P'$ of an agent $y\ne m$. Then $y$ is in the run. No good of $T\subseteq B_m\cup J$ is needed in $P'$, since $m$ is free, so $|T'|=2$. If $y$ has the base $K_y$, its only edge is $\{a_y\}$. If $y$ was soft or lazy and has the base $\{a_y\}$, then $T'$ contains $b_y$ and a good of $K_y$, so it meets the old base of $y$. But $T\subseteq B_m\cup J$ does not. If $y$ is a leader that received $\{b_y\}$, then $T'=K_y$, which was excluded.
+
+Finally let $m$ be a pair agent, and suppose that $x$ is a leader in $P'$. Then some agent $i$ with top $a_x$ is low in $P'$. It was not low in $P$, since $x$ was no leader. So it has fallen, and it had the base $\{a_i\}=\{a_x\}$. So $i=x$, but $x$ does not move. \qed
+\end{proof}
+
+\noindent\emph{From now on $P$ is a regular state with the largest key, and we suppose that $P$ has no split.} We will find a contradiction\leanx[text after it, the choice of P and C]{Optimal,optimal_exists,exists_csys}. We fix a commit system $C$ of $P$ with $\gamma(P)$ commits. All lemmas of Section~\ref{sec:ex} hold for $P$.

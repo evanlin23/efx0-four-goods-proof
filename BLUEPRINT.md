@@ -1,12 +1,12 @@
 # Blueprint
 
-One proof, in the paper and in Lean. This list names the Lean declarations of every definition, lemma and theorem of the paper, in the
-order of the paper. The paper prints only the main name of each statement. The proofs are the same. Appendix B of the paper lists the
-small differences in form between the statements.
+The proof in `paper/` and in Lean. This list names the Lean declarations of every definition, lemma, proposition and theorem of the paper, in the
+order of the paper. The paper prints only the main names. Each section of the paper has its own directory in `lean/Lean4k`. The proofs are the same,
+step by step. [`lean/DEVIATIONS.md`](lean/DEVIATIONS.md) lists the differences in form and the small facts that were added.
 
 The names are in the namespace `EFX.K4` or `EFX.K4.Core` unless they start with `EFX`. The file is written by `blueprint.py`, which checks that
-all names exist and that no section uses a directory of a later one. It does not check that a statement of the paper means the same as its Lean
-version. That has to be read. Small helper lemmas in Lean that the paper does not mention are not listed.
+all statements of the paper have a name, that all names exist and that no section uses a directory of a later one. It does not check that a statement of
+the paper means the same as its Lean version. That has to be read. Small helper lemmas in Lean that the paper does not mention are not listed.
 
 ## 1. Introduction (`paper/introduction.tex`)
 
@@ -14,133 +14,100 @@ version. That has to be read. Small helper lemmas in Lean that the paper does no
 |---|---|---|
 | Theorem 1.1 | `EFX.target4_ordered`, `EFX.target4`, `EFX.target4_real` | `StatementReal.lean`, `Statement.lean` |
 
-## 2. Reduction (`paper/reduction.tex`)
+## 2. Reduction (`paper/reduction.tex`, `lean/Lean4k/Reduction/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| Lemma 2.1 (a positive functional) | `exists_pos_functional` | `Reduction/Values.lean` |
-| Lemma 2.2 (natural-number values) | `exists_nat_instance`, `exists_nat_values` | `Reduction/Values.lean` |
-| text after Lemma 2.2 | `exists_embedding` | `Reduction/Values.lean` |
-| text after Lemma 2.2 | `Critical` | `Reduction/Critical.lean` |
-| Lemma 2.3 (leaving) | `exists_step`, `reduce_step` | `Reduction/Critical.lean` |
-| Lemma 2.4 (distinct sums) | `core_of_critical` | `Reduction/Critical.lean` |
-| Definition 2.5 (reduced instances) | `exists_names`, `Core` | `Reduction/Critical.lean`, `Reduction/Core.lean` |
-| Proposition 2.6 (reduction) | `Reduced`, `EFX.target4_reduction`, `reduce` | `Reduction/Critical.lean`, `StatementRounds.lean` |
+| Section text, critical agents | `Critical` | `Reduction/Critical.lean` |
+| Section text, real values are replaced by natural numbers (only in Lean) | `exists_pos_functional`, `exists_nat_values`, `exists_embedding` | `Reduction/Values.lean` |
+| Lemma 2.1 (reduction) | `Reduced`, `EFX.target4_reduction`, `reduce` | `Reduction/Critical.lean`, `StatementRounds.lean` |
+| Lemma 2.1, an agent that is not critical | `exists_step`, `reduce_step` | `Reduction/Critical.lean` |
+| Lemma 2.1, different values for different sets | `core_of_critical` | `Reduction/Critical.lean` |
+| Lemma 2.1, text after it, the names a, b, c, d | `exists_names`, `Core` | `Reduction/Critical.lean`, `Reduction/Core.lean` |
 
-## 3. States (`paper/states.tex`)
+## 3. Bases, edges and states (`paper/states.tex`, `lean/Lean4k/States/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| text at the beginning | `Mild` | `States/Basic.lean` |
-| text at the beginning | `Light` | `States/Basic.lean` |
-| text at the beginning | `Locked` | `States/Basic.lean` |
-| Definition 3.1 (edges) | `Safe`, `IsEdge` | `States/Basic.lean` |
-| text after Definition 3.1 | `no_edge_safe`, `exists_edge` | `States/Edges.lean` |
-| Definition 3.2 (admissible bases) | `Adm` | `States/Basic.lean` |
-| Lemma 3.3 (edges at small bases) | `edge_low`, `edge_b`, `edge_a_light`, `edge_a_rank3`, `edge_lazy`, `edge_a` | `States/Edges.lean` |
-| text after Lemma 3.3 | `edge_mild_a` | `States/Edges.lean` |
-| Lemma 3.4 (pair bases) | `Tab`, `tab_of_live`, `tab_num`, `tab_edge`, `tab_facts` | `States/Basic.lean`, `States/Edges.lean` |
-| text after Lemma 3.4 | `topE` | `States/Basic.lean` |
-| Corollary 3.5 (edges are admissible) | `edge_shape`, `edge_three`, `edge_card`, `edge_adm` | `States/Edges.lean` |
-| text after Corollary 3.5 | `piv`, `phi` | `States/Basic.lean` |
-| text after Corollary 3.5 | `gap_mild` | `States/Scale.lean` |
-| text after Corollary 3.5 | `phi_mild`, `phi_low` | `States/Scale.lean` |
-| text after Corollary 3.5 | `phi_range` | `States/Scale.lean` |
-| Lemma 3.6 (properties of the scale) | `P2`, `P2K`, `P3need`, `P3edge`, `safe_gt` | `States/Scale.lean` |
-| text after Lemma 3.6 | `gap_locked`, `phi_exc` | `States/Scale.lean` |
-| Definition 3.7 (states) | `IsState`, `J`, `Needed`, `Valid`, `Frozen`, `Free`, `Live` | `States/Basic.lean` |
-| Definition 3.8 (valid splits) | `HasSplit`, `IsSplit` | `States/Basic.lean` |
-| Lemma 3.9 (valid splits suffice) | `split_efx` | `States/Edges.lean` |
-| Definition 3.10 (kinds) | `Low`, `Soft`, `Lazy`, `Zt`, `ZU`, `InS`, `InQ`, `E`, `tq`, `Hard`, `InU` | `States/Basic.lean` |
-| Definition 3.11 (regular states) | `Regular` | `States/Basic.lean` |
-| Lemma 3.12 (facts on the kinds) | `live_cases`, `inU_facts`, `hard_not_U`, `inU_edge`, `need_a`, `no_need_a`, `zt_facts`, `hard_live`, `free_of_card`, `inQ_card`, `E_card`, `tab_edge`, `inU_not_Q`, `inS_not_Q`, `not_needed`, `two_goods`, `small_ok` | `States/Regular.lean`, `States/Edges.lean` |
-| Lemma 3.13 (existence) | `regular_exists` | `States/Regular.lean` |
-| Definition 3.14 (children) | `Desc`, `zone`, `Host`, `Child` | `States/Basic.lean`, `States/Regular.lean` |
-| text after Definition 3.14 | `host_of`, `not_child` | `States/Regular.lean` |
-| Definition 3.15 (chains) | `nextC`, `ChainEnd`, `cend` | `States/Basic.lean` |
-| Lemma 3.16 (chains end) | `desc_cend`, `cend_eq_or`, `cend_card`, `cend_last`, `cend_one`, `chain_ends` | `States/Regular.lean` |
-| Definition 3.17 (claims) | `Claim` | `States/Basic.lean` |
-| Definition 3.18 (commits) | `cst`, `CSys`, `nC`, `IsCommit` | `States/Basic.lean` |
-| Definition 3.19 (the key) | `Sig`, `Lam`, `Improves`, `Maximal`, `Optimal`, `KeyLt` | `States/Basic.lean` |
-| Lemma 3.20 (optimal pairs) | `Optimal.maximal`, `optimal_exists` | `States/Regular.lean` |
+| Section text, critical agents that are mild or locked, and K (from the end of Section 2) | `K`, `Mild`, `Locked` | `States/Basic.lean` |
+| Section text, edges, safe sets | `IsEdge`, `Safe`, `exists_edge`, `no_edge_safe` | `States/Basic.lean`, `States/Edges.lean` |
+| Section text, admissible bases | `Adm` | `States/Basic.lean` |
+| Lemma 3.1 (edges) | `edges_a`, `edges_b`, `edges_c` | `States/Edges.lean` |
+| Lemma 3.1, exactly the edges at {a} | `edge_a`, `edge_a_light`, `edge_a_rank3` | `States/Edges.lean` |
+| Lemma 3.1, text after it, the lead good | `topE` | `States/Basic.lean` |
+| Lemma 3.2 (swapping one good) | `swap` | `States/Swap.lean` |
+| Lemma 3.2, text after it, the scale | `piv`, `phi`, `phi_range` | `States/Basic.lean`, `States/Scale.lean` |
+| Lemma 3.2, text after it, equation (1) | `phi_mild`, `phi_low`, `gap_mild`, `gap_locked` | `States/Scale.lean` |
+| Lemma 3.3 (scale) | `P2`, `P3edge`, `safe_gt` | `States/Scale.lean` |
+| Lemma 3.3, part (a) | `P2K` | `States/Scale.lean` |
+| Lemma 3.3, part (b) | `P3need` | `States/Scale.lean` |
+| Lemma 3.3, part (c) | `pair_adm` | `States/Swap.lean` |
+| Lemma 3.3, text after it, states, loose and needed goods, frozen, free and low agents | `State`, `IsState`, `J`, `Needed`, `Frozen`, `Free`, `Low` | `States/Basic.lean` |
+| Definition 3.4 (regular) | `Valid`, `Regular` | `States/Basic.lean` |
+| Lemma 3.5 (splits) | `IsSplit`, `HasSplit`, `split_efx` | `States/Basic.lean`, `States/Edges.lean` |
+| Lemma 3.6 (existence) | `regular_exists` | `States/Regular.lean` |
+| Lemma 3.6, text after it, the kinds of agents | `Small`, `Soft`, `Lazy`, `Pair`, `E`, `tq`, `Leader` | `States/Basic.lean` |
+| Lemma 3.7 (kinds) | `kinds_a`, `kinds_b`, `kinds_c`, `Soft.edge` | `States/Regular.lean` |
+| Lemma 3.7, part (c) | `Lazy.free`, `Lazy.card`, `Pair.free`, `Pair.facts` | `States/Regular.lean` |
+| Lemma 3.7, part (d) | `Lazy.edge` | `States/Regular.lean` |
 
-## 4. Exchanges (`paper/exchanges.tex`)
+## 4. Exchanges (`paper/exchanges.tex`, `lean/Lean4k/Exchanges/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| text at the beginning | `Falls` | `Exchanges/Exchange.lean` |
-| Definition 4.1 (exchanges) | `Exchange` | `Exchanges/Exchange.lean` |
-| Lemma 4.2 (exchange lemma) | `Exchange.cases`, `Exchange.loose`, `Exchange.need`, `Exchange.valid`, `Exchange.sig`, `Exchange.sig_le`, `Exchange.sig_lt`, `Exchange.regular` | `Exchanges/Exchange.lean` |
-| text after Lemma 4.2 | `Maximal.no_exchange` | `Exchanges/Exchange.lean` |
-| text after Lemma 4.2 | `Maximal.no_free_exchange` | `Exchanges/Frozen.lean` |
-| Lemma 4.3 (no better pair) | `own_improvement` | `Exchanges/Frozen.lean` |
-| text after Lemma 4.3 | `Maximal.claim` | `Exchanges/Frozen.lean` |
-| Definition 4.4 (successors) | `exists_succ`, `Succ` | `Exchanges/Frozen.lean` |
-| Lemma 4.5 (walks of frozen agents) | `shift_false`, `frozen_walk`, `no_frozen_cycle` | `Exchanges/Frozen.lean` |
-| Lemma 4.6 (hard edges in J) | `hard_in_J` | `Exchanges/Frozen.lean` |
-| Lemma 4.7 (better pairs) | `pair_adm`, `better_pair` | `Exchanges/Pairs.lean` |
-| Lemma 4.8 (children) | `no_child_cycle`, `pair_J`, `child_top`, `parent_unique`, `child_locked` | `Exchanges/Pairs.lean` |
-| Corollary 4.9 (zones) | `root_unique`, `zone_disj_J`, `zone_disj` | `Exchanges/Pairs.lean` |
+| Section text, the sum, and the assumption of the section | `Sig`, `Maximal` | `States/Basic.lean` |
+| Lemma 4.1 (small exchange) | `small_exchange` | `Exchanges/Small.lean` |
+| Lemma 4.1, the common part of the proofs of Lemmas 4.1 and 4.4 | `Exchange`, `Exchange.valid`, `Exchange.regular`, `Exchange.sig_le`, `Maximal.no_exchange` | `Exchanges/Exchange.lean` |
+| Lemma 4.2 (no better pair) | `own_a`, `own_b` | `Exchanges/Small.lean` |
+| Lemma 4.2, text after it, the agents s(y) | `Succ`, `exists_succ` | `Exchanges/Runs.lean` |
+| Definition 4.3 (runs) | `Run` | `Exchanges/Runs.lean` |
+| Definition 4.3, fully, falling | `RFull`, `RFall` | `Exchanges/Runs.lean` |
+| Definition 4.3, a run gives a state | `Run.exists`, `Run.exchange` | `Exchanges/Loose.lean`, `Exchanges/Runs.lean` |
+| Lemma 4.4 (runs) | `Kind`, `Run.main` | `Exchanges/Runs.lean` |
+| Lemma 4.4, its last sentence | `Run.no_pair`, `Run.two_goods` | `Exchanges/Runs.lean` |
+| Lemma 4.4, nobody receives half | `Run.no_half` | `Exchanges/Runs.lean` |
+| Lemma 4.5 (loose edges) | `loose_edges` | `Exchanges/Loose.lean` |
+| Lemma 4.5, walks of frozen agents end | `frozen_walk`, `frozen_run` | `Exchanges/Loose.lean` |
 
-## 5. Arcs (`paper/arcs.tex`)
-
-| Paper | Lean declarations | File in `lean/Lean4k` |
-|---|---|---|
-| Definition 5.1 (g-paths) | `GStep`, `GPath` | `Arcs/Giving.lean` |
-| Definition 5.2 (arcs) | `RootArc`, `PathArc`, `IsArc` | `Arcs/Giving.lean` |
-| text after Definition 5.2 | `arc_sub`, `arc_two` | `Arcs/Run.lean` |
-| Definition 5.3 (giving) | `Give` | `Arcs/Giving.lean` |
-| text after Definition 5.3 | `give_nil` | `Arcs/Giving.lean` |
-| Lemma 5.4 (giving) | `give_step`, `give_cost`, `give_chain`, `give_gpath`, `give_path`, `give_arc` | `Arcs/Giving.lean` |
-| Lemma 5.5 (g-paths) | `gpath_unique`, `no_self_arc` | `Arcs/Placement.lean` |
-| Lemma 5.6 (placement lemma) | `placement` | `Arcs/Placement.lean` |
-| text after Lemma 5.6 | `descend` | `Arcs/Placement.lean` |
-| text after Lemma 5.6 | `ZU`, `ZU.frozen` | `States/Basic.lean`, `Arcs/Run.lean` |
-| text after Lemma 5.6 | `arc_zu` | `Arcs/Run.lean` |
-| Definition 5.7 (gifts) | `Gift` | `Arcs/Run.lean` |
-| text after Definition 5.7 | `Gift.root`, `Gift.give` | `Arcs/Run.lean` |
-| text after Definition 5.7 | `Gift.gets` | `Arcs/Run.lean` |
-| Definition 5.8 (runs) | `Run` | `Arcs/Run.lean` |
-| Lemma 5.9 (run lemma) | `Run.no_hard`, `Run.main` | `Arcs/Run.lean` |
-| text after Lemma 5.9 | `zone_small`, `Gift.small` | `Arcs/Run.lean` |
-| text after Lemma 5.9 | `commit_facts` | `Arcs/Commits.lean` |
-| Lemma 5.10 (commits stay) | `commits_stay` | `Arcs/Commits.lean` |
-| Lemma 5.11 (no further commit) | `one_more` | `Arcs/Commits.lean` |
-| Lemma 5.12 (second good of a leader) | `lazy_node` | `Arcs/Commits.lean` |
-| Lemma 5.13 (claims on soft agents) | `soft_claim` | `Arcs/Commits.lean` |
-
-## 6. Loading (`paper/loading.tex`)
+## 5. Commits and the key (`paper/key.tex`, `lean/Lean4k/Key/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| Definition 6.1 (loadings) | `Land`, `Load` | `Loading/Load.lean` |
-| Definition 6.2 (walks) | `Act`, `Step`, `Reach`, `walk`, `Acyc` | `Loading/Load.lean` |
-| text after Definition 6.2 | `gB`, `gD`, `Load.gift` | `Loading/Load.lean` |
-| Lemma 6.3 (runs along walks) | `Load.open`, `Load.cheap_iff`, `Load.walk_inj`, `Load.close` | `Loading/Load.lean` |
-| Lemma 6.4 (landing) | `Load.stray`, `arc_inU`, `Load.land_far`, `Load.land_only`, `Load.land_inj`, `Load.self` | `Loading/Load.lean` |
-| Lemma 6.5 (loading one more agent) | `reach_update`, `reach_mono`, `Load.add` | `Loading/Load.lean` |
-| Definition 6.6 (held goods) | `Hold`, `pile`, `Good`, `Coms` | `Loading/Hold.lean` |
-| Lemma 6.7 (new arcs) | `Hold.exists_arc`, `split_of`, `Load.meets` | `Loading/Hold.lean` |
-| Lemma 6.8 (loading the commits) | `acyc_empty`, `coms_hold`, `coms_load` | `Loading/Hold.lean` |
-| Lemma 6.9 (loading $S$ and the soft agents) | `small_holds`, `small_load` | `Loading/Hold.lean` |
+| Definition 5.1 (commits) | `CSys`, `gam`, `Lam`, `KeyLt`, `IsCommit` | `Key/Defs.lean` |
+| Definition 5.1, text after it, the edge has three goods | `IsCommit.shape` | `Key/Survive.lean` |
+| Lemma 5.2 (commits survive) | `commits_survive` | `Key/Survive.lean` |
+| Lemma 5.2, text after it, the choice of P and C | `Optimal`, `optimal_exists`, `exists_csys` | `Key/Defs.lean`, `Key/Survive.lean` |
 
-## 7. The Path (`paper/path.tex`)
+## 6. Loading (`paper/loading.tex`, `lean/Lean4k/Loading/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| Lemma 7.1 (ends of walks) | `Load.leg`, `ZU.succ`, `frozen_into_U`, `Load.next_cases`, `Load.end`, `Load.into_zt` | `Path/Walks.lean` |
-| text after Lemma 7.1 | `Load.apart` | `Path/Walks.lean` |
-| Lemma 7.2 (second good of an exit) | `Load.b_notin` | `Path/Walks.lean` |
-| Lemma 7.3 (claims and released agents) | `Load.gB_sub`, `Load.claims` | `Path/Claims.lean` |
-| Definition 7.4 (main agent) | `Main` | `Path/Finish.lean` |
-| Lemma 7.5 (no main agent) | `Main.step`, `no_main` | `Path/Finish.lean` |
-| text after Lemma 7.5 | `split_cost` | `Path/Finish.lean` |
-| Theorem 7.6 (optimal pairs have valid splits) | `split_Q`, `optimal_split` | `Path/Finish.lean` |
+| Definition 6.1 (full, main and modest agents) | `Main`, `Modest`, `tm`, `Full` | `Loading/Defs.lean` |
+| Definition 6.2 (loadings) | `Load`, `Hold`, `pile` | `Loading/Defs.lean` |
+| Definition 6.2, text after it, landing, edges have two goods, exits of full pair agents | `Lands`, `Load.two`, `Load.lands` | `Loading/Landing.lean`, `Loading/Walks.lean` |
+| Definition 6.3 (walks) | `Act`, `gift`, `Reach`, `Acyc`, `nx` | `Loading/Defs.lean` |
+| Lemma 6.4 (gifts along walks) | `Load.run` | `Loading/Walks.lean` |
+| Lemma 6.4, text after it, open and closed runs along walks | `Load.open`, `Load.close` | `Loading/Walks.lean` |
+| Lemma 6.5 (landing) | `Load.land_inj`, `Load.land_end` | `Loading/Landing.lean` |
+| Lemma 6.5, part (a) | `Load.land_none` | `Loading/Landing.lean` |
+| Lemma 6.5, part (b) | `Load.land_run` | `Loading/Landing.lean` |
+| Lemma 6.6 (small agents) | `small_load` | `Loading/Small.lean` |
+| Lemma 6.6, the agents in F | `full_load` | `Loading/Full.lean` |
+| Lemma 6.6, one more small agent | `small_step`, `take_apart`, `split_of` | `Loading/Small.lean` |
 
-## 8. The Algorithm and the Main Theorem (`paper/algorithm.tex`)
+## 7. The main agents (`paper/mainagents.tex`, `lean/Lean4k/MainAgents/`)
 
 | Paper | Lean declarations | File in `lean/Lean4k` |
 |---|---|---|
-| text at the beginning | `efx0_of`, `theorem1`, `main`, `atMost4_of` | `Main.lean` |
-| Lemma 8.1 (number of keys) | `Sig_range`, `nC_le`, `Lam_lt`, `keyS_lt`, `keyS_mono`, `cubic`, `improvement_exists`, `run_exists`, `run_lt` | `Algorithm/Key.lean`, `Algorithm/Rounds.lean` |
-| Theorem 8.2 (number of improvements) | `EFX.target4_rounds` | `StatementRounds.lean` |
+| Section text, (L7), and the loadings of the section | `MLoad` | `MainAgents/Second.lean` |
+| Lemma 7.1 (soft agents) | `MLoad.soft_end` | `MainAgents/Second.lean` |
+| Lemma 7.2 (second good of a leader) | `MLoad.second` | `MainAgents/Second.lean` |
+| Proposition 7.3 (one more main agent) | `Stage`, `Stage.step` | `MainAgents/Edge.lean`, `MainAgents/Step.lean` |
+| Proposition 7.3, Step 1 | `Choice`, `Stage.step1` | `MainAgents/Edge.lean` |
+| Proposition 7.3, Step 2 | `Stage.step2`, `Stage.release_v` | `MainAgents/Edge.lean`, `MainAgents/Step.lean` |
+| Proposition 7.3, Step 3 | `Stage.step3` | `MainAgents/Conflict.lean` |
+| Proposition 7.3, Step 4 | `Stage.load_v`, `Stage.find`, `Load.before_lazy`, `Load.full_exit`, `Load.release`, `Stage.hold_small` | `MainAgents/Step.lean`, `Loading/Add.lean` |
+| Proposition 7.3, Step 5 | `Load.end_main`, `next_stage` | `MainAgents/Step.lean` |
+| Proposition 7.4 (largest key) | `optimal_split` | `MainAgents/Step.lean` |
+| Proposition 7.4, proof of Theorem 1.1 | `theorem1`, `main` | `Main.lean` |
+| Theorem 7.5 (number of improvements) | `Improves`, `IsRounds`, `improvement_exists`, `rounds_lt`, `rounds_exist`, `EFX.target4_rounds` | `Key/Defs.lean`, `MainAgents/Rounds.lean`, `Key/Count.lean`, `StatementRounds.lean` |

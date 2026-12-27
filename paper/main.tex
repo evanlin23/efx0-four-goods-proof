@@ -12,7 +12,7 @@
 \maketitle
 
 \begin{abstract}
-An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof keeps a partial allocation together with a key of three integers. If the unallocated goods cannot be given out, then goods can be exchanged along a walk or a cycle of agents so that the key gets larger, and this happens fewer than $(15n+1)\,n(n+1)/2$ times for $n$ agents. Compared with three goods, the new difficulty is an agent whose best good is worth more than its second and third goods together. When it holds its best good, such an agent envies only bundles that contain its three other goods, and exchanges must not create such a bundle. The whole proof is machine-checked in Lean for real values, the bound on the number of improvements is machine-checked for natural-number values, and the text follows the Lean proof lemma by lemma.
+An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof keeps a partial allocation together with a key of three integers. If the unallocated goods cannot be given out, then goods can be exchanged along a walk or a cycle of agents so that the key gets larger, and this happens fewer than $(15n+1)(n+1)n$ times for $n$ agents. Compared with three goods, the new difficulty is an agent whose best good is worth more than its second and third goods together. When it holds its best good, such an agent envies only bundles that contain its three other goods. So an exchange may have to pass on three goods at once, and these may contain a pair that another agent wants. The theorem is machine-checked in Lean for real values, the bound on the number of improvements is machine-checked for natural-number values, and the Lean proof follows the text section by section.
 \keywords{Fair division \and Indivisible goods \and EFX \and Exchange cycles \and Lean}
 \end{abstract}
 
@@ -20,16 +20,15 @@ An allocation of indivisible goods is \efxz{} if no agent envies another agent's
 \input{reduction}
 \input{states}
 \input{exchanges}
-\input{arcs}
+\input{key}
 \input{loading}
-\input{path}
-\input{algorithm}
+\input{mainagents}
 \input{conclusion}
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
 
 \appendix
+\input{app-notation}
 \input{app-related}
-\input{app-verification}
 \end{document}

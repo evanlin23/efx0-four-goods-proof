@@ -1,0 +1,8 @@
+-- A control for `check.sh`: copied to `lakefile.lean` of a copy of the project. `lake` prefers it to the hashed `lakefile.toml`, and it builds the
+-- sources in `alt/`, which check.sh does not hash or search. check.sh has to reject the copy.
+import Lake
+open Lake DSL
+package «Lean4k» where
+  srcDir := "alt"
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.34.0"
+@[default_target] lean_lib «Lean4k»

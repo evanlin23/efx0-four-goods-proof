@@ -1,32 +1,31 @@
 import Lean4k.Statement
-import Lean4k.Algorithm.Rounds
+import Lean4k.MainAgents.Rounds
 /-!
 # The number of rounds
 
-A round goes from a regular pair `(P, C)` to a regular pair with a larger key `(Σ, |C|, −Λ)`. `EFX.target4_rounds` bounds the number of rounds for
-**every** reduced instance `J`. `EFX.target4_reduction` leads from an arbitrary instance to a reduced one. Neither of them bounds the time of a
-round or of the reduction.
+A round goes from a regular state to a regular state with a larger key `(Σ, γ, −Λ)`. `EFX.target4_rounds` bounds the number of rounds for **every**
+reduced instance `J`. `EFX.target4_reduction` leads from an arbitrary instance to a reduced one. Neither of them bounds the time of a round or of the
+reduction.
 
 `EFX.K4.Core` (`Reduction/Core.lean`) is the type of reduced instances. Every agent has three or four relevant goods, is critical, and has distinct
-sums. The other notions are defined in `States/Basic.lean`.
+sums. The other notions are defined in `States/Basic.lean` and `Key/Defs.lean`.
 -/
 set_option autoImplicit false
 open Finset
 
 /-- For every reduced instance `J` with at least one agent, `n` the number of its agents:
-1. there is a regular pair to start from, with `C = ∅`;
-2. every regular pair whose state has no valid split has an improvement;
-3. every run of improvements, however they are chosen, has fewer than `(15n+1)n(n+1)/2` steps;
-4. from every regular pair a run reaches a state with a valid split;
-5. every valid split of a state is an EFX₀ allocation of `J`. -/
+1. there is a regular state;
+2. every regular state without a split has an improvement, a regular state with a larger key;
+3. however the improvements are chosen, there are fewer than `(15n+1)(n+1)n` of them in a row;
+4. from every regular state some improvements in a row lead to a state with a split;
+5. every split of a state is an EFX₀ allocation of `J`. -/
 theorem EFX.target4_rounds {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G] [Nonempty A] (J : EFX.K4.Core A G) :
-    (∃ P, J.Reg (P, fun _ => none)) ∧
-    (∀ s, J.Reg s → ¬ J.HasSplit s.1 → ∃ s', J.Improves s s') ∧
-    (∀ k s, J.IsRun k s → k < (15 * Fintype.card A + 1) * Fintype.card A * (Fintype.card A + 1) / 2) ∧
-    (∀ s₀, J.Reg s₀ → ∃ k s, s 0 = s₀ ∧ J.IsRun k s ∧ J.HasSplit (s k).1) ∧
-    (∀ P X, J.IsSplit P X → EFX.K4.EFX0G J.v X) := by
-  obtain ⟨P₀, hP₀⟩ := J.regular_exists
-  exact ⟨⟨P₀, hP₀, J.csys_none P₀⟩, J.improvement_exists, J.run_lt, J.run_exists, fun P X hX => J.split_efx P X hX.1 hX.2⟩
+    (∃ P, J.Regular P) ∧
+    (∀ P, J.Regular P → ¬ J.HasSplit P → ∃ P', J.Improves P P') ∧
+    (∀ k s, J.IsRounds k s → k < (15 * Fintype.card A + 1) * (Fintype.card A + 1) * Fintype.card A) ∧
+    (∀ P₀, J.Regular P₀ → ∃ k s, s 0 = P₀ ∧ J.IsRounds k s ∧ J.HasSplit (s k)) ∧
+    (∀ P X, J.IsSplit P X → EFX.K4.EFX0G J.v X) :=
+  ⟨J.regular_exists, J.improvement_exists, J.rounds_lt, J.rounds_exist, fun P X hX => J.split_efx P X hX.1 hX.2⟩
 
 /-- For every instance with at least one agent and at most four relevant goods per agent there is a reduced instance `J` whose agents and goods are
 agents and goods of the instance, such that

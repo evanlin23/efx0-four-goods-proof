@@ -6,19 +6,20 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 
 \DeclareUrlCommand\file{\urlstyle{tt}}
-% \lean{a}: the main Lean declaration of a statement, printed in brackets. \leanx{b,c}: further ones, not printed.
+% \lean{a}: the main Lean declaration of a statement or of a part of it, printed in brackets.
+% \leanx[what]{b,c}: further declarations, not printed. `what` says which part of the text they belong to.
 % blueprint.py reads both.
-\DeclareUrlCommand\lean{\def\UrlFont{\normalfont\ttfamily\footnotesize}\def\UrlLeft{[}\def\UrlRight{]}\def\UrlBreaks{\do\.\do\_}\Urlmuskip=0mu\relax}
-\newcommand{\leanx}[1]{}
+\DeclareUrlCommand\lean{\def\UrlFont{\normalfont\ttfamily\footnotesize}\def\UrlLeft{[}\def\UrlRight{]}\def\UrlBreaks{\do\.}\Urlmuskip=0mu\relax}
+\newcommand{\leanx}[2][]{}
 \newcommand{\efxz}{\texorpdfstring{\mbox{EFX$_0$}}{EFX0}}
-\newcommand{\st}{\mathrel{:}}
-\newcommand{\zone}{\operatorname{zone}}
-\newcommand{\cost}{\operatorname{cost}}
 \setlist[enumerate]{label=\textup{(\alph*)},topsep=2pt,itemsep=1pt,parsep=0pt}
 \setlist[description]{topsep=2pt,itemsep=1pt,parsep=0pt}
 \setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt}
 \setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}

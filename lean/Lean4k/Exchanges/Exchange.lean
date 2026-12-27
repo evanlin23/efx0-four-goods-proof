@@ -1,5 +1,9 @@
 import Lean4k.States.Regular
-/-! # Exchanges: the exchange lemma -/
+/-!
+# Exchanges: the common part of the proofs of Lemma 4.1 (small exchange) and Lemma 4.4 (runs)
+
+`Exchange P P'` collects what both proofs use to show that the new state is regular and that `Σ` does not drop.
+-/
 set_option autoImplicit false
 open Finset
 namespace EFX.K4
@@ -7,8 +11,8 @@ variable {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G]
 namespace Core
 variable (I : Core A G)
 
-/-- `y = z_t` falls: it had `{a_y}`, there is a low agent with the same top, and the new base is `{b_y}` or `K_y` -/
-def Falls (P P' : State A G) (y : A) : Prop := I.Zt P y ∧ I.LowT P (I.a y) ∧ (P' y = {I.b y} ∨ P' y = I.K y)
+/-- the leader `y` falls: the new base is `{b_y}` or `K_y` -/
+def Falls (P P' : State A G) (y : A) : Prop := I.Leader P y ∧ (P' y = {I.b y} ∨ P' y = I.K y)
 
 /-- **exchanges** -/
 structure Exchange (P P' : State A G) : Prop where
@@ -17,9 +21,9 @@ structure Exchange (P P' : State A G) : Prop where
   e1 : ∀ y g, P y = {g} → I.Needed P g → P' y ≠ P y → ∃ m, P' m = {g} ∧ (I.LowT P g → I.Low P m ∧ I.a m = g)
   /-- (E2) every mover falls, or keeps or raises φ -/
   e2 : ∀ y, P' y ≠ P y → I.Falls P P' y ∨
-    (I.Adm y (P' y) ∧ I.phi y (P y) ≤ I.phi y (P' y) ∧ ¬ (I.Lazy P y ∧ P' y = {I.b y}))
+    (I.Adm y (P' y) ∧ I.phi y (P y) ≤ I.phi y (P' y))
   /-- (E3) a new base with three goods lies in `B_o ∪ J` and strictly contains no edge of an agent other than `o` -/
-  e3 : ∀ y, P' y ≠ P y → 3 ≤ (P' y).card → (P' y).card ≤ 3 ∧ ∃ o, P' o ≠ P o ∧ P' y ⊆ P o ∪ J P ∧
+  e3 : ∀ y, P' y ≠ P y → 3 ≤ (P' y).card → (P' y).card ≤ 3 ∧ ∃ o, P' o ≠ P o ∧ ¬ (I.Lazy P o ∧ P' o = {I.b o}) ∧ P' y ⊆ P o ∪ J P ∧
     (∀ x T, x ≠ o → I.IsEdge x (P x) T → ¬ T ⊂ P' y) ∧
     ((P' y ⊆ J P ∧ ∀ T, I.IsEdge o (P o) T → ¬ T ⊂ P' y) ∨
       ∀ T, I.Adm o T → T.card ≤ 2 → T ⊆ P o ∪ J P → I.phi o T ≤ I.phi o (P o))
@@ -34,7 +38,8 @@ include hP h
 theorem Exchange.cases (y : A) : I.Adm y (P' y) ∧ ((I.phi y (P y) ≤ I.phi y (P' y) ∧ ¬ I.Falls P P' y) ∨
     (I.Falls P P' y ∧ I.phi y (P y) = 1 ∧ I.phi y (P' y) = 0 ∧ ∃ m, I.Low P m ∧ I.a m = I.a y ∧ P' m = {I.a y})) := by
   by_cases hf : I.Falls P P' y
-  · obtain ⟨hz, ⟨i, hi, ha⟩, hn⟩ := id hf
+  · obtain ⟨⟨hz1, hz2, i, hi, ha⟩, hn⟩ := id hf
+    have hz := And.intro hz1 hz2
     have hm := I.phi_mild y hz.1
     have hne : P' y ≠ P y := fun e => by
       rw [hz.2] at e; rw [e] at hn
@@ -51,7 +56,7 @@ theorem Exchange.cases (y : A) : I.Adm y (P' y) ∧ ((I.phi y (P y) ≤ I.phi y 
   · by_cases e : P' y = P y
     · rw [e]; exact ⟨hP.adm y, Or.inl ⟨le_refl _, hf⟩⟩
     · have := (h.e2 y e).resolve_left hf
-      exact ⟨this.1, Or.inl ⟨this.2.1, hf⟩⟩
+      exact ⟨this.1, Or.inl ⟨this.2, hf⟩⟩
 
 /-- goods that are in `J` or in a base with two or more goods after an exchange were not needed before -/
 theorem Exchange.loose (g : G) (hg : g ∈ J P' ∨ ∃ y, g ∈ P' y ∧ 2 ≤ (P' y).card) : I.Loose P g := by
@@ -73,14 +78,14 @@ theorem Exchange.loose (g : G) (hg : g ∈ J P' ∨ ∃ y, g ∈ P' y ∧ 2 ≤ 
 
 /-- a need after the exchange is an old need, or the top of an agent that falls -/
 theorem Exchange.need (g : G) (y : A) (hE : I.IsEdge y (P' y) {g}) : I.Needed P g := by
-  rcases (h.cases hP y).2 with ⟨hle, _⟩ | ⟨⟨hz, ⟨i, hi, ha⟩, e⟩, _⟩
+  rcases (h.cases hP y).2 with ⟨hle, _⟩ | ⟨⟨⟨hz, _, i, hi, ha⟩, e⟩, _⟩
   · exact ⟨y, I.P3need y _ _ (hP.adm y) (h.cases hP y).1 hle g hE⟩
   · have : ({g} : Finset G) = {I.a y} := by
       rcases e with e | e <;> rw [e] at hE
-      · rcases (I.edge_b y hz.1.1 _).1 hE with h' | h'
+      · rcases (I.edge_b y hz.1 _).1 hE with h' | h'
         · exact h'
-        · exact absurd h'.1.symm (I.K_ne_single y hz.1.1 g)
-      · exact (I.edge_lazy y hz.1 _).1 hE
+        · exact absurd h'.1.symm (I.K_ne_single y hz.1 g)
+      · exact (I.edge_lazy y hz _).1 hE
     rw [singleton_injective this]; exact ⟨i, ha ▸ I.need_a i _ hi.2⟩
 
 theorem Exchange.valid : I.Valid P' := by
@@ -98,7 +103,7 @@ theorem Exchange.valid : I.Valid P' := by
   swap
   · -- an agent that has fallen has only the edge `K_y` with two goods
     have hz := hf.1
-    rcases hf.2.2 with e | e <;> rw [e] at hE
+    rcases hf.2 with e | e <;> rw [e] at hE
     · rcases (I.edge_b y hz.1.1 _).1 hE with h' | h'
       · rw [h'] at h2; simp at h2
       · exact h.e4 y hf e i (h'.1 ▸ hss)
@@ -107,7 +112,7 @@ theorem Exchange.valid : I.Valid P' := by
   · rw [hi] at hss
     obtain ⟨T', hT', hE'⟩ := I.P3edge y _ _ (hP.adm y) ha hle T hE (disjoint_of_subset_left hss.1 (hP.valid.disj i y hiy))
     exact hP.valid.v3 i y T' hiy hE' (lt_of_le_of_lt hT' hss)
-  obtain ⟨h3, o, hmo, hsub, hno, ho⟩ := h.e3 i hi (by omega)
+  obtain ⟨h3, o, hmo, hlz, hsub, hno, ho⟩ := h.e3 i hi (by omega)
   -- if `T` is disjoint from the old base of `y`, it contains an old edge
   have old : Disjoint T (P y) → ∃ T', I.IsEdge y (P y) T' ∧ T' ⊂ P' i := fun hd => by
     obtain ⟨T', hT', hE'⟩ := I.P3edge y _ _ (hP.adm y) ha hle T hE hd
@@ -130,10 +135,9 @@ theorem Exchange.valid : I.Valid P' := by
       have := I.P2 y _ T ha hE hk; omega
     have h5 := I.phi_mild y hk.1
     have h6 : I.phi y (P y) = 0 := by rw [hk.2.2] at h4; rw [hk.2.1] at hle; omega
-    have h7 := (h.e2 y hmo).resolve_left hnf
     rcases (I.phi_low y hk.1 _ (hP.adm y)).2.1 h6 with h8 | h8
     · exact hmo (hk.2.1.trans h8.symm)
-    · exact h7.2.2 ⟨⟨hk.1, h8⟩, hk.2.1⟩
+    · exact hlz ⟨⟨hk.1, h8⟩, hk.2.1⟩
 
 /-- **the exchange lemma, first part**: an exchange gives a regular state -/
 theorem Exchange.regular : I.Regular P' := by
@@ -142,19 +146,21 @@ theorem Exchange.regular : I.Regular P' := by
     rcases h.cases hP i with ⟨ha, ⟨hle, _⟩ | ⟨hf, _⟩⟩
     · have h1 := (I.phi_low i hi.1 _ ha).1.1 hi.2
       exact ⟨i, ⟨hi.1, (I.phi_low i hi.1 _ (hP.adm i)).1.2 (by omega)⟩, rfl⟩
-    · exact hf.2.1
+    · exact hf.1.2.2
   obtain ⟨j, hj, ha⟩ := hl
-  obtain ⟨z, hz, hza⟩ := hP.top j hj
+  obtain ⟨z, hz1, hz2, hza⟩ := hP.top j hj
+  have hz := And.intro hz1 hz2
   by_cases e : P' z = P z
-  · exact ⟨z, ⟨hz.1, e.trans hz.2⟩, hza.trans ha⟩
+  · exact ⟨z, hz.1, e.trans hz.2, hza.trans ha⟩
   · have hn : I.Needed P (I.a z) := ⟨j, hza ▸ I.need_a j _ hj.2⟩
     obtain ⟨m, h1, h2⟩ := h.e1 z _ hz.2 hn e
     have h2 := h2 ⟨j, hj, hza.symm⟩
-    exact ⟨m, ⟨h2.1.1, by rw [h1, h2.2]⟩, h2.2.trans (hza.trans ha)⟩
+    exact ⟨m, h2.1.1, by rw [h1, h2.2], h2.2.trans (hza.trans ha)⟩
 
 /-- the sum over the agents: an agent that falls loses 1, and the low agent that gets its good gains at least 1. The agents of `M` gain
-and do not get the good of an agent that falls. -/
-theorem Exchange.sig (M : Finset A) (hM : ∀ m ∈ M, I.phi m (P m) < I.phi m (P' m) ∧ ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) :
+and do not get the good of an agent that falls, or they get such a good and had a negative `φ`. -/
+theorem Exchange.sig (M : Finset A) (hM : ∀ m ∈ M, (I.phi m (P m) < I.phi m (P' m) ∧ ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) ∨
+      (I.phi m (P m) < 0 ∧ ∃ y, I.Falls P P' y ∧ P' m = {I.a y})) :
     I.Sig P + M.card ≤ I.Sig P' := by
   classical
   set F := univ.filter fun y => I.Falls P P' y with hF
@@ -166,8 +172,8 @@ theorem Exchange.sig (M : Finset A) (hM : ∀ m ∈ M, I.phi m (P m) < I.phi m (
   have inj : Set.InjOn β (F : Set A) := fun y hy y' hy' e => by
     have e1 := (hβ y hy).2.2.symm.trans (e ▸ (hβ y' hy').2.2)
     refine I.unique_holder P hP.valid.toIsState (g := I.a y) ?_ ?_
-    · rw [((mF y).1 hy).1.2]; exact mem_singleton_self _
-    · rw [((mF y').1 hy').1.2, singleton_injective e1]; exact mem_singleton_self _
+    · rw [((mF y).1 hy).1.2.1]; exact mem_singleton_self _
+    · rw [((mF y').1 hy').1.2.1, singleton_injective e1]; exact mem_singleton_self _
   have term : ∀ y ∈ (univ : Finset A), I.phi y (P y) + ((if y ∈ F.image β then 1 else 0) - (if y ∈ F then 1 else 0) + (if y ∈ M then 1 else 0))
       ≤ I.phi y (P' y) := by
     intro y _
@@ -178,16 +184,25 @@ theorem Exchange.sig (M : Finset A) (hM : ∀ m ∈ M, I.phi m (P m) < I.phi m (
       have h2 := (I.phi_mild _ hb.1.1).1
       rw [hb.2.1, ← hb.2.2] at h2
       have h3 : β z ∉ F := fun h' => by
-        have h' := ((mF _).1 h').1; have := hb.1.2; rw [h'.2, val_single] at this; omega
-      have h4 : β z ∉ M := fun h' => (hM _ h').2 z ((mF z).1 hz) hb.2.2
-      simp only [hB, h3, h4, if_true, if_false]; omega
-    · simp only [hB, if_false]
+        have h' := ((mF _).1 h').1; have := hb.1.2; rw [h'.2.1, val_single] at this; omega
+      by_cases h4 : β z ∈ M
+      · have := (hM _ h4).resolve_left fun h' => h'.2 z ((mF z).1 hz) hb.2.2
+        simp only [hB, h3, h4, if_true, if_false]; omega
+      · simp only [hB, h3, h4, if_true, if_false]; omega
+    · have hM : y ∈ M → I.phi y (P y) < I.phi y (P' y) := fun hy => by
+        rcases hM y hy with h' | ⟨_, z, hz, e⟩
+        · exact h'.1
+        · refine absurd (mem_image.2 ⟨z, (mF z).2 hz, ?_⟩) hB
+          refine I.unique_holder P' h.st (g := I.a z) ?_ ?_
+          · rw [(hβ z ((mF z).2 hz)).2.2]; exact mem_singleton_self _
+          · rw [e]; exact mem_singleton_self _
+      simp only [hB, if_false]
       rcases (h.cases hP y).2 with ⟨hle, hn⟩ | ⟨hf, h1, h2, _⟩
       · simp only [(mF y).not.2 hn, if_false]
         by_cases hy : y ∈ M
-        · have := (hM y hy).1; simp only [hy, if_true]; omega
+        · have := hM hy; simp only [hy, if_true]; omega
         · simp only [hy, if_false]; omega
-      · have : y ∉ M := fun h' => by have := (hM y h').1; omega
+      · have : y ∉ M := fun h' => by have := hM h'; omega
         simp only [(mF y).2 hf, this, if_true, if_false]; omega
   have hsum := sum_le_sum term
   have cnt : ∀ S : Finset A, ∑ y, (if y ∈ S then (1:ℤ) else 0) = S.card := fun S => by simp
@@ -197,56 +212,19 @@ theorem Exchange.sig (M : Finset A) (hM : ∀ m ∈ M, I.phi m (P m) < I.phi m (
 /-- **the exchange lemma, second part**: Σ does not fall -/
 theorem Exchange.sig_le : I.Sig P ≤ I.Sig P' := by simpa using h.sig hP ∅ (by simp)
 
-/-- **the exchange lemma, third part**: Σ rises if an agent rises that does not get the good of an agent that falls -/
-theorem Exchange.sig_lt (m : A) (hm : I.phi m (P m) < I.phi m (P' m)) (hf : ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) : I.Sig P < I.Sig P' := by
-  have := h.sig hP {m} (by simpa using ⟨hm, hf⟩)
+/-- **the exchange lemma, third part**: Σ rises if an agent rises that does not get the good of an agent that falls,
+or if an agent with a negative `φ` gets such a good -/
+theorem Exchange.sig_lt (m : A) (hm : (I.phi m (P m) < I.phi m (P' m) ∧ ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) ∨
+    (I.phi m (P m) < 0 ∧ ∃ y, I.Falls P P' y ∧ P' m = {I.a y})) : I.Sig P < I.Sig P' := by
+  have := h.sig hP {m} (by simpa using hm)
   rw [card_singleton] at this; push_cast at this; omega
 end
 
 /-- at a maximal state such an exchange is impossible -/
-theorem Maximal.no_exchange {P P' : State A G} (hP : I.Maximal P) (h : I.Exchange P P') (m : A) (hm : I.phi m (P m) < I.phi m (P' m))
-    (hf : ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) : False := by
-  have := hP.max P' (h.regular hP.toRegular); have := h.sig_lt hP.toRegular m hm hf; omega
-
-/-! ### New states from moves -/
-
-/-- `N i m B`: move `i` gives the new base `B` to the agent `m`. The goods of move `i` come from `Src i`. If the sources are disjoint and
-every agent that loses a good gets a new base, then there is a new state. -/
-theorem apply_moves {ι : Type} (P : State A G) (hP : I.IsState P) (N : ι → A → Finset G → Prop) (Src : ι → Finset G)
-    (sub : ∀ i m B, N i m B → B ⊆ I.R m) (src : ∀ i m B, N i m B → B ⊆ Src i)
-    (sd : ∀ i j m m' B B', N i m B → N j m' B' → i ≠ j → Disjoint (Src i) (Src j))
-    (dj : ∀ i m m' B B', N i m B → N i m' B' → m ≠ m' → Disjoint B B')
-    (uq : ∀ i j m B B', N i m B → N j m B' → B = B')
-    (fr : ∀ i m B g x, N i m B → g ∈ B → g ∈ P x → ∃ j B', N j x B') :
-    ∃ P' : State A G, I.IsState P' ∧ (∀ i m B, N i m B → P' m = B) ∧ ∀ m, (∀ i B, ¬ N i m B) → P' m = P m := by
-  classical
-  let P' : State A G := fun m => if h : ∃ B, ∃ i, N i m B then h.choose else P m
-  have e1 : ∀ i m B, N i m B → P' m = B := fun i m B h => by
-    have h' : ∃ B, ∃ i, N i m B := ⟨B, i, h⟩
-    simp only [P', dif_pos h']
-    obtain ⟨j, hj⟩ := h'.choose_spec
-    exact uq j i m _ _ hj h
-  have e2 : ∀ m, (∀ i B, ¬ N i m B) → P' m = P m := fun m h => by
-    have h' : ¬ ∃ B, ∃ i, N i m B := fun ⟨B, i, hi⟩ => h i B hi
-    simp only [P', dif_neg h']
-  have cs : ∀ m, (∃ i, N i m (P' m)) ∨ ((∀ i B, ¬ N i m B) ∧ P' m = P m) := fun m => by
-    by_cases h : ∃ i B, N i m B
-    · obtain ⟨i, B, h⟩ := h; exact Or.inl ⟨i, by rw [e1 i m B h]; exact h⟩
-    · push Not at h; exact Or.inr ⟨h, e2 m h⟩
-  have half : ∀ m m' i, N i m (P' m) → (∀ i B, ¬ N i m' B) → P' m' = P m' → Disjoint (P' m) (P' m') := fun m m' i h h' e =>
-    disjoint_left.2 fun g hg hg' => by
-      rw [e] at hg'; obtain ⟨j, B', hj⟩ := fr i m _ g m' h hg hg'; exact h' j B' hj
-  refine ⟨P', ⟨fun m => ?_, fun m m' hne => ?_⟩, e1, e2⟩
-  · rcases cs m with ⟨i, h⟩ | ⟨_, e⟩
-    · exact sub i m _ h
-    · rw [e]; exact hP.sub m
-  · rcases cs m with ⟨i, h⟩ | ⟨h, e⟩ <;> rcases cs m' with ⟨j, h'⟩ | ⟨h', e'⟩
-    · by_cases hij : i = j
-      · subst hij; exact dj i m m' _ _ h h' hne
-      · exact disjoint_of_subset_left (src i m _ h) (disjoint_of_subset_right (src j m' _ h') (sd i j m m' _ _ h h' hij))
-    · exact half m m' i h h' e'
-    · exact (half m' m j h' h e).symm
-    · rw [e, e']; exact hP.disj m m' hne
+theorem Maximal.no_exchange {P P' : State A G} (hP : I.Maximal P) (h : I.Exchange P P') (m : A)
+    (hm : (I.phi m (P m) < I.phi m (P' m) ∧ ∀ y, I.Falls P P' y → P' m ≠ {I.a y}) ∨
+      (I.phi m (P m) < 0 ∧ ∃ y, I.Falls P P' y ∧ P' m = {I.a y})) : False := by
+  have := hP.max P' (h.regular hP.toRegular); have := h.sig_lt hP.toRegular m hm; omega
 
 end Core
 end EFX.K4

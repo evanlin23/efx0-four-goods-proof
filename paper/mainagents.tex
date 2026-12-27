@@ -1,0 +1,126 @@
+\section{The main agents}\label{sec:main}
+
+The bundle of a main agent $v$ is filled in the same way until a good $g$ does not fit, and this gives an exit and an edge for $v$. But the base of $v$ has two goods, and $v$ cannot always hold the loose goods of this edge. Let $w$ be the first modest agent after $v$ on the walk from $v$, and let $m$ be the agent before $w$. Since $w$ can be content with the one good $t_w$, which lies in the base of $m$, the agent $m$ does not need its loose goods any more. We say then that $m$ is released. If $m\ne v$, then $t_w$ is the only good in the base of $m$, so $m$ can hold $g$, and $v$ holds the other goods. Figure~\ref{fig:walk} shows this. If $m=v$, then $v$ needs no loose goods and holds nothing.
+
+We now load the main agents, and we release some agents. In every loading of this section\leanx[(L7), and the loadings of the section]{MLoad} all agents of $F$ and all small agents are loaded, no walk returns, and the following holds in addition.
+\begin{description}
+\item[(L7)] For every released soft agent $l$, some loaded agent lands on $l$. If we go back from $l$ along landings, we come to a loaded agent that is not soft.
+\end{description}
+By Lemma~\ref{lem:land}(a) the way back is unique.
+
+\begin{lemma}[soft agents]\label{lem:soft}
+Let $j$ be a soft agent on which no loaded agent lands. Then no run contains all gifts along the walk from $j$. \lean{MLoad.soft_end}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:land}(b) we only have to show that the last agent $m$ of the landings from $j$ is not released. The way back from $m$ along landings is unique, so it leads to $j$ and stops there, and $j$ is soft. By (L7), $m$ is not released. \qed
+\end{proof}
+
+\begin{lemma}[second good of a leader]\label{lem:second}
+Let $w$ be a leader that reaches no released agent. Suppose that $b_w$ is loose and that some good $k\in K_w$ is loose or in a base with at most two goods. Then $b_w$ or $k$ is in $T_m$ for some loaded agent $m$ that is not released and that is in $F$ or reached by $w$. \lean{MLoad.second}
+\end{lemma}
+
+\begin{proof}
+Suppose not. Let $w$ take $\{b_w\}$, and follow the walk from $w$. The gifts on this walk are bases of frozen agents and sets $T_m$ of loaded agents $m$ that are not released and are reached by $w$. The good $b_w$ is loose, so it is in no base, and a base of a frozen agent is a single good. By our supposition the sets $T_m$ contain neither $b_w$ nor $k$. So all these gifts are disjoint from $\{b_w\}$, and none of them strictly contains $K_w$. With the assumption on $k$ this gives (R4) for $w$, and we have an open run. By Lemma~\ref{lem:run} the agent $u=s(w)$ is soft or lazy.
+
+If $u$ is not loaded, then $u$ is lazy, and only $w$ and $u$ move. The good $a_w$ is needed, so it is in no commit set $B_m\cup\{e\}$. By assumption Lemma~\ref{lem:survive} applies, and $C$ is a commit system of the new state. The sum $\Sigma$ is the same, and there is one lazy agent less. So the key is larger, a contradiction.
+
+If $u$ is loaded, then it is not released. It gives $T_u$ with at least two goods. By Lemma~\ref{lem:run} it lands on a soft agent. Follow the landings to the end. The last agent is not released since $w$ reaches it. This contradicts Lemma~\ref{lem:land}(b). \qed
+\end{proof}
+
+\begin{proposition}[one more main agent]\label{prop:step}
+Consider a loading as described, and let $v$ be a main agent that is not loaded and that is reached by all released agents. Then there is such a loading with one more loaded agent, and in it there is again a main agent that is not loaded and that is reached by all released agents. \leanx{Stage}\lean{Stage.step}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1. An edge for $v$\leanx[Step 1]{Choice,Stage.step1}.} Add the goods of $Z$ to $B_v$ one after another. At some point the bundle strictly contains an edge of an agent other than $v$, since otherwise we get a split. Let $Y\subseteq Z$ be the set of goods added until then, and let $g$ be the last one. So $B_v\cup(Y\setminus\{g\})$ strictly contains no such edge. Let $T\subseteq B_v\cup Y$ be an inclusion-minimal edge of an agent other than $v$, and let $x$ be its owner. So $T$ strictly contains no edge of an agent other than $v$, and $|T|\ge2$ by Lemma~\ref{lem:kinds}(a). The set $T$ need not contain $g$.
+
+Suppose that $T\cap B_v=\emptyset$. Then $T\subseteq Z$. By Lemma~\ref{lem:loose} and since $T$ is minimal and $v$ is not soft, $x$ is soft and $T=K_x$. Nobody lands on $x$ by Lemma~\ref{lem:land}(a). Let $x$ take $K_x$ and follow the walk from $x$. This contradicts Lemma~\ref{lem:soft}. So $T$ meets $B_v$.
+
+Suppose that $T=B_v\cup\{e\}$ with $e\in Y$, and that $v$ is lazy or $x$ is not a leader. Then $(v,x,e)$ is a commit. The agent $v$ is not in $F$, and $e\in Z$ is held by nobody. So we could add this commit to $C$, a contradiction.
+
+\emph{Step 2. The case that $v$ is a pair agent and $B_v\subseteq T$\leanx[Step 2]{Stage.step2,Stage.release_v}.} If $T=B_v$, then $x$ is modest since $v\notin F$. Otherwise $x$ is a leader by Step~1. So $x$ is modest in both cases. If $x$ is a leader, then no set $T_m$ with $m$ loaded and not released strictly contains $K_x$, because $T\subseteq B_v\cup Z$ contains a good of $K_x$ and is disjoint from $T_m$.
+
+We claim that $t_x\in B_v$. If $x$ is a pair agent, this holds since $t_x\in E_x=T$ and $t_x\notin J$. If $x$ is a leader, then $T$ contains $b_x$ and a good $k\in K_x$ by Lemma~\ref{lem:edges}(a). Suppose that $b_x\notin B_v$. Then $T=B_v\cup\{b_x\}$, so $b_x\in Z$ and $k\in B_v$. If $x$ reaches $v$, let $x$ take $\{b_x\}$ and follow the walk from $x$ to $v$. This is an open run that contains the pair agent $v$, against Lemma~\ref{lem:run}. If $x$ does not reach $v$, then it reaches no released agent. By Lemma~\ref{lem:second}, $b_x$ or $k$ is in $T_m$ for some loaded agent $m$ that is not released. But $T$ is disjoint from $T_m$, a contradiction.
+
+If $x$ reaches $v$, let $v$ give $\{t_x\}$ to $x$. By Lemma~\ref{lem:walk} this makes a closed run that contains the pair agent $v$, against Lemma~\ref{lem:run}. So $x$ does not reach $v$. We load $v$ with the exit $x$ and the edge $T$, and we release it at once. It holds nothing. No walk returns. It is the last agent in the order. The conditions are clear, and the end of the walk from $v$ is the new main agent, as we show in Step~5.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  ag/.style={draw, thick, circle, minimum size=8mm, inner sep=1pt},
+  st/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[ag] (v) at (0,0) {$v$};
+\node (p) at (1.9,0) {$\cdots$};
+\node[ag] (m) at (3.8,0) {$m$};
+\node[ag] (w) at (6.4,0) {$w$};
+\node (q) at (8.1,0) {$\cdots$};
+\node[ag, dashed] (e) at (9.8,0) {$v'$};
+\draw[st] (v) -- node[above]{$T$} (p);
+\draw[st] (p) -- (m);
+\draw[st] (m) -- node[above]{$\{t_w\}\subseteq B_m$} (w);
+\draw[st] (w) -- (q);
+\draw[st] (q) -- (e);
+\node[below=1mm of v] {holds $Y\setminus\{g\}$};
+\node[below=1mm of m] {holds $g$};
+\node[below=1mm of w] {modest};
+\node[below=1mm of e] {not loaded};
+\end{tikzpicture}
+\caption{The walk from $v$ after Step~4 of the proof of Proposition~\ref{prop:step}, if the released agent $m$ is small. The agents $w$ and $v'$ can be the same. If $m=v$, then $v$ is released itself, holds nothing and gives $\{t_w\}$ to $w$.}\label{fig:walk}
+\end{figure}
+
+\emph{Step 3. No conflict with released agents\leanx[Step 3]{Stage.step3}.} From now on $v$ is lazy, or $v$ is a pair agent and $|T\cap B_v|=1$. We claim that $T$ does not strictly contain $K_f$ for any leader $f$ that is the exit of a released agent. Suppose that it does. All such $f$ reach $v$, because the released agent with the exit $f$ reaches $v$, and its walk goes through $f$. Choose $f$ such that no other one is on the walk from $f$ to $v$. Since $|T|=3$, we have $B_x=\{a_x\}$ and $T=\{b_x,c_x,d_x\}$.
+
+Below, (R3) holds since $T$ is minimal, and (R4) holds by (L5) and the choice of $f$. We have $x\ne f$, because by (L5) the good $b_f=t_f$ is in the base of a released agent $l\ne v$, so it is not in $T\subseteq B_v\cup J$. Let $v$ give $K_f\subseteq T$ to $f$, so $f$ falls to $K_f$. This is again a closed run. So $v$ is not a pair agent by Lemma~\ref{lem:run}, and $v$ is lazy. Let $P'$ be the result. We show that $\gamma(P')>\gamma(P)$, a contradiction.
+
+First, $C$ is a commit system of $P'$. For $(m,x',e')\in C$ the agent $m$ is not in the run, since otherwise it would give an edge with three goods. The gifts are disjoint from $T_m$ by (L2) and (H2), since $K_f\subseteq B_v\cup Z$. If a leader $f'$ receives $\{b_{f'}\}$, then it receives it from a released agent, and $K_{f'}$ is not strictly contained in $T_m$ by (L5). So Lemma~\ref{lem:survive} applies.
+
+Secondly, let $T=K_f\cup\{e\}$. We show that $(f,x,e)$ is a commit in $P'$. The agent $f$ is lazy in $P'$. The good $e$ is in $B_v\cup Z$. The agent $v$ gives only $K_f$ and gets the base $\{a_v\}$, and the other gifts are disjoint from $B_v\cup Z$. So $e$ is loose in $P'$. If $x$ moved, then it would be a leader and receive $\{b_x\}$ or $K_x$, since $B_x=\{a_x\}$. This is a subset of $T$, but the only gift that meets $T$ is $K_f$, which $f$ receives. So $T$ is an edge of $x$ in $P'$. Suppose that $T$ strictly contains an edge $T'$ in $P'$ of an agent $y\ne f$. If $y$ has not moved, then $y\neq v$, and $T'$ contradicts the minimality of $T$. So $y$ has moved. No good of $T\subseteq B_v\cup J$ is needed in $P$, and hence none is needed in $P'$. So $|T'|=2$, and $y$ does not have the base $K_y$. If $y$ is a leader that received $\{b_y\}$, then $T'=K_y$ and $y$ is the exit of a released agent on the walk from $f$ to $v$, against the choice of $f$. Otherwise $y$ was soft or lazy and has the base $\{a_y\}$. Then $T'$ contains $b_y$ and a good of $K_y$, so it meets $B_y$. As $T'\subseteq B_v\cup J$, we get $y=v$. But then $T'$ is an admissible base of $v$ with $\varphi_v(T')>\varphi_v(\{a_v\})=1$, against Lemma~\ref{lem:own}(a). So $(f,x,e)$ is a commit.
+
+The good $e$ is in no commit of $C$, and $f$ is in none, since $B_f=\{a_f\}$ in $P$. So $\gamma(P')>\gamma(P)$.
+
+\emph{Step 4. Loading $v$\leanx[Step 4]{Stage.load_v,Stage.find,Load.before_lazy,Load.full_exit,Load.release,Stage.hold_small}.} Suppose that $x$ reaches $v$. Let $v$ give $T$ to $x$. This makes a closed run, where (R3) holds since $T$ is minimal, and (R4) by (L5) and Step~3. By Lemma~\ref{lem:run}, $x$ is soft and $T=K_x$. Since $K_x=T\subseteq B_v\cup J$ and $v$ is not loaded, no loaded agent lands on $x$ by Lemma~\ref{lem:land}(a). The run contains all gifts along the walk from $x$, which contradicts Lemma~\ref{lem:soft}. So $x$ does not reach $v$. We give $v$ the exit $x$ and the edge $T$. No walk returns. Conditions (L1) to (L7) hold. For (L2) note that the cost of $v$ is in the old pile, for (L5) use Step~3, and (L6) is the assumption of Step~3. We choose below who holds the cost of $v$. Lemmas~\ref{lem:walk}, \ref{lem:land} and~\ref{lem:second} do not depend on this, so we may apply them now.
+
+\emph{The agents $w$ and $m$.} The walk from $v$ ends at an agent $v'$ that is not loaded. It is a main agent, since all others are loaded or frozen. Let $w$ be the first modest agent on the walk after $v$. There is one. If $v'$ is a pair agent, it is modest. If $v'$ is lazy, then it needs only $a_{v'}$, and the agent before it gives $\{a_{v'}\}$. This is not a set $T_{m'}$, which has at least two goods, and not the gift of a released agent, whose exit is modest. So the agent before $v'$ is frozen with the base $\{a_{v'}\}$, and it is a leader by (V3), since $v'$ is low. Let $m$ be the agent before $w$. Since $w$ needs no good, $m$ is loaded.
+
+We claim that $m=v$ or $m$ is small. Suppose that $m\ne v$ is lazy or a pair agent. If $m$ is lazy, then the agent before $m$ is a leader, as we have just seen, against the choice of $w$. If $m$ is a main pair agent, then it is modest itself. If $m\in F$ is a pair agent, then its exit is not modest. All this is impossible.
+
+The agent $m$ is not released. If it was, then it would reach $v$, but $v$ reaches $m$. For the same reason $w$ reaches no released agent. We claim that $t_w\in B_m$. If $w$ is a pair agent, this follows from $t_w\in E_w=T_m$ and $t_w\notin J$. Let $w$ be a leader and suppose that $b_w\in D_m$. The edge $T_m$ also contains a good $k\in K_w$, which is loose or in $B_m$. The edges $T_{m'}$ of the other loaded agents that are not released contain neither $b_w$ nor $k$, and $w$ does not reach $m$, and $m\notin F$. This contradicts Lemma~\ref{lem:second}.
+
+\emph{Now release $m$.} If $m=v$, then $v$ holds nothing, its cost goes back to the pile, and the pile is as it was before Step~4. If $m$ is small, then $B_m=\{t_w\}$. In this case $m$ puts all goods that it holds back on the pile and holds $g$ instead, and $v$ holds $Y\setminus\{g\}$. The cost of $v$ is contained in $Y$, so it is held by $v$ and $m$.
+
+\emph{The conditions.} (H1) The set $\{t_w,g\}$ strictly contains no edge by Lemma~\ref{lem:kinds}(a), and for $v$ use the choice of $g$. (H2) If $v$ is not released, then its cost is in $Y$, which was in the pile and is not in the new pile. The goods that $m$ puts back are in no other cost by (L2). (H3) and (L1) to (L4) are clear. (L5) For the released agents other than $m$ and the edge $T_v=T$ this is Step~3. If $w$ is a leader, then $T_m$ contains a good of $K_w$, and the edges of the loaded agents that are not released are disjoint from $T_m$. (L6) is the assumption of Step~3. (L7) Let $m$ be soft. The agent before $m$ on the walk from $v$ gives an edge of $m$. This is not $\{a_m\}$, since otherwise this agent would be a leader, against the choice of $w$. So this agent lands on $m$. If it is soft, it is not $v$, and we repeat the argument. In the end we come to an agent that is not soft.
+
+\emph{Step 5. The new main agent\leanx[Step 5]{Load.end_main,next_stage}.} The walk from $v$ does not return and ends at a main agent $v'$ that is not loaded. All agents that were released before reach $v$ and hence $v'$, and so does the agent that we have released now. \qed
+\end{proof}
+
+\begin{proposition}[largest key]\label{prop:largest}
+Every regular state with the largest key has a split. \lean{optimal_split}
+\end{proposition}
+
+\begin{proof}
+Suppose that $P$ is such a state without a split, as fixed at the end of Section~\ref{sec:key}. Take the loading of Lemma~\ref{lem:loadsmall}. If there is a main agent, then no main agent is loaded and nobody is released, so we can apply Proposition~\ref{prop:step} again and again. Each time one more agent is loaded, which is impossible. So there is no main agent, and every agent that has an edge is loaded or frozen. If there is such an agent, then the walk from it never ends, so it returns, a contradiction. If no agent has an edge, then we may give all loose goods to one agent, and $P$ has a split, a contradiction. \qed
+\end{proof}
+
+\begin{proof}[of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:reduce} we may consider an instance as described there\leanx[proof of Theorem 1.1]{theorem1,main}. By Lemma~\ref{lem:exist} it has a regular state. There are finitely many states, so there is a regular state with the largest key. By Proposition~\ref{prop:largest} it has a split, which is an \efxz{} allocation by Lemma~\ref{lem:split}. \qed
+\end{proof}
+
+The proof is an algorithm. An \emph{improvement} of a regular state is a regular state with a larger key. Every contradiction to the choice of $P$ comes from an explicit exchange, which gives an improvement. The only other choice is that of $C$ in Section~\ref{sec:key}, and a contradiction to it gives a commit system of $P$ with one more commit.
+
+\begin{theorem}[number of improvements]\label{thm:rounds}
+Consider an instance with $n\ge1$ agents as in Lemma~\ref{lem:reduce}. \leanx{Improves,IsRounds,improvement_exists,rounds_lt,rounds_exist}\lean{EFX.target4_rounds}
+\begin{enumerate}
+\item There is a regular state, and every regular state without a split has an improvement.
+\item Every sequence of improvements, however they are chosen, has fewer than $(15n+1)(n+1)n$ steps. From every regular state some sequence of improvements leads to a state with a split.
+\item Every split of a state is an \efxz{} allocation.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The first part is Lemma~\ref{lem:exist}. By Proposition~\ref{prop:largest} a regular state without a split does not have the largest key, so there is a regular state with a larger key.
+
+(b) Every $\varphi_i$ takes at most $16$ values, which are consecutive integers, so $\Sigma$ takes at most $15n+1$ values. We have $0\le\gamma\le n$, since different commits have different agents $m$. If there is a lazy agent, then it is low, so there is a leader, which is not lazy. Hence $0\le\Lambda\le n-1$. So there are at most $(15n+1)(n+1)n$ keys. The key grows in every step, so the number of improvements is smaller than the number of keys. By (a) a sequence of improvements can be continued until it comes to a state with a split. Part (c) is Lemma~\ref{lem:split}. \qed
+\end{proof}
+
+\noindent The proof of Lemma~\ref{lem:reduce} never adds agents, so the bound also holds if $n$ is the number of agents before the reduction. It does not bound the time of the reduction or of finding an improvement. If no agent is mild, then there are no leaders and no lazy or soft agents, and the key can be replaced by $\Sigma$. What remains of this section is the treatment of pair agents.

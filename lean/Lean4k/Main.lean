@@ -1,6 +1,6 @@
 import Lean4k.Reduction.Critical
-import Lean4k.Path.Finish
-/-! # The theorem from the reduction and the optimal pair -/
+import Lean4k.MainAgents.Step
+/-! # Theorem 1.1 from the reduction and a regular state with the largest key -/
 set_option autoImplicit false
 open Finset
 namespace EFX.K4
@@ -11,8 +11,8 @@ theorem theorem1 (A G : Type) [Fintype A] [DecidableEq A] [Fintype G] [Decidable
   obtain ⟨A', G', _, _, _, _, J, ea, eg, hJ, hne⟩ := reduce _ A G v rfl h4
   obtain ⟨X, hX⟩ : ∃ X : G' → A', EFX0G J.v X := by
     by_cases hA : Nonempty A'
-    · obtain ⟨P, C, hO⟩ := J.optimal_exists
-      obtain ⟨X, hX⟩ := J.optimal_split P C hO
+    · obtain ⟨P, hO⟩ := J.optimal_exists
+      obtain ⟨X, hX⟩ := J.optimal_split P hO
       exact ⟨X, J.split_efx P X hX.1 hX.2⟩
     · have hA' := not_nonempty_iff.1 hA
       have hG : IsEmpty G' := hne.resolve_left hA

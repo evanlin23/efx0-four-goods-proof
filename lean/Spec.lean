@@ -1,6 +1,6 @@
 import Lean4k.Model
 import Lean4k.ModelReal
-import Lean4k.States.Basic
+import Lean4k.Key.Defs
 import Mathlib.Basic.Real.Basic
 /-!
 # The five statements again (frozen)
@@ -26,10 +26,10 @@ def Re : Prop := ∀ (I : EFX.RInst ℝ), 0 < I.n → (∀ i g, 0 ≤ I.v i g) �
 
 /-- `EFX.target4_rounds` -/
 def Rounds : Prop := ∀ {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G] [Nonempty A] (J : EFX.K4.Core A G),
-  (∃ P, J.Reg (P, fun _ => none)) ∧
-  (∀ s, J.Reg s → ¬ J.HasSplit s.1 → ∃ s', J.Improves s s') ∧
-  (∀ k s, J.IsRun k s → k < (15 * Fintype.card A + 1) * Fintype.card A * (Fintype.card A + 1) / 2) ∧
-  (∀ s₀, J.Reg s₀ → ∃ k s, s 0 = s₀ ∧ J.IsRun k s ∧ J.HasSplit (s k).1) ∧
+  (∃ P, J.Regular P) ∧
+  (∀ P, J.Regular P → ¬ J.HasSplit P → ∃ P', J.Improves P P') ∧
+  (∀ k s, J.IsRounds k s → k < (15 * Fintype.card A + 1) * (Fintype.card A + 1) * Fintype.card A) ∧
+  (∀ P₀, J.Regular P₀ → ∃ k s, s 0 = P₀ ∧ J.IsRounds k s ∧ J.HasSplit (s k)) ∧
   (∀ P X, J.IsSplit P X → EFX.K4.EFX0G J.v X)
 
 /-- `EFX.target4_reduction` -/
