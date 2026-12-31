@@ -1,71 +1,98 @@
-import Lean4k.Loading.Walks
-/-! # Loading: landing (Lemma 6.5) -/
+import Lean4k.Loading.Trade
+/-! # Section 6: Lemma 6.4 (landing) -/
 set_option autoImplicit false
 open Finset
 namespace EFX.K4
 variable {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G]
 namespace Core
+variable (I : Core A G)
 
-/-- the loaded agent `m` **lands on** the soft agent `j` -/
-def Lands (I : Core A G) (P : State A G) (l : Ld A G) (m j : A) : Prop := m ∈ l.L ∧ m ∉ l.R ∧ I.Soft P j ∧ l.ex m = j
+variable {I} {P P' : State A G} {F : Sys A G} {s : A → A} {l : Ld A G} {σ : Equiv.Perm A} {S : A → Finset G}
+/-- Lemma 6.4(a) -/
+theorem Load.lands_unique (h : I.Load P F s l) (hP : I.Valid P) (m m' j : A) (hm : I.Lands P l m j) (hm' : I.Lands P l m' j) : m = m' := by
+  obtain ⟨g, h1, h2⟩ := not_disjoint_iff.1 (h.meets m hm.1)
+  rw [h.land_eq hP m j hm, ← h.land_eq hP m' j hm'] at h1
+  rcases mem_union.1 (h.sub m' hm'.1 h1) with h3 | h3
+  · exact hP.toIsState.uniq h2 h3
+  · exact absurd h2 ((mem_J g).1 h3 m)
+theorem Load.lands_out (h : I.Load P F s l) (hP : I.Valid P) (m j v : A) (hm : I.Lands P l m j) (hv : v ∉ l.L) : ¬ I.K j ⊆ P v ∪ J P := fun hK => by
+  obtain ⟨g, h1, h2⟩ := not_disjoint_iff.1 (h.meets m hm.1)
+  rw [h.land_eq hP m j hm] at h1
+  rcases mem_union.1 (hK h1) with h3 | h3
+  · exact hv (hP.toIsState.uniq h2 h3 ▸ hm.1)
+  · exact absurd h2 ((mem_J g).1 h3 m)
+theorem Load.lands_J (h : I.Load P F s l) (hP : I.Valid P) (m j : A) (hm : I.Lands P l m j) : ¬ I.K j ⊆ J P := fun hK => by
+  obtain ⟨g, h1, h2⟩ := not_disjoint_iff.1 (h.meets m hm.1)
+  rw [h.land_eq hP m j hm] at h1
+  exact absurd h2 ((mem_J g).1 (hK h1) m)
 
-variable {I : Core A G} {P : State A G} {C : A → Option (A × G)} {s : A → A} {l : Ld A G}
+/-- every loaded agent of the trade gives its gift to its blocker -/
+def Follows (I : Core A G) (P : State A G) (l : Ld A G) (σ : Equiv.Perm A) (S : A → Finset G) : Prop :=
+  ∀ m ∈ l.L, σ m ≠ m → σ m = l.x m ∧ S m = I.gift P l m
 
-/-- if the exit of a loaded agent is soft or lazy, then it is soft, the edge is `K`, and the agent is not released, so it lands -/
-theorem Load.lands (L : I.Load P C l) (hP : I.Regular P) (m : A) (h : m ∈ l.L) (hx : I.Soft P (l.ex m) ∨ I.Lazy P (l.ex m)) :
-    I.Lands P l m (l.ex m) ∧ l.T m = I.K (l.ex m) := by
-  have h1 := I.soft_of_two P _ hx _ (L.edge m h) (L.two hP m h)
-  refine ⟨⟨h, fun hr => ?_, h1.1, rfl⟩, h1.2⟩
-  rcases (L.rels m hr).1 with h2 | h2
-  · exact h1.1.2.1 h2.frozen
-  · have := h2.1.1; have := h1.1.small.2; omega
+/-- Lemma 6.4(b) -/
+theorem Load.land_chain (h : I.Load P F s l) (hN : I.NoGain P) (ht : I.Trade P σ S P') (hq : I.Still P P' σ) (hg : I.Follows P l σ S) (m : A) (hm : m ∈ l.L)
+    (hr : m ∉ l.R) (hσ : σ m ≠ m) (hsm : I.Small P m ∨ ∀ i, I.Small P i → i ∈ l.L) :
+    ∃ r ∈ l.R, σ r ≠ r ∧ I.Soft P r ∧ Relation.TransGen (I.Lands P l) m r := by
+  -- one step
+  have step : ∀ m ∈ l.L, m ∉ l.R → σ m ≠ m → I.Lands P l m (l.x m) ∧ σ (l.x m) ≠ l.x m := fun m hm hr hσ => by
+    obtain ⟨e, h1⟩ := hg m hm hσ
+    rw [gift_load hm hr] at h1
+    have hc := h.claim m hm
+    have h2 := hN.valid.two m (h.not_frozen hN.valid m hm) _ _ hc (h.sub m hm)
+    have h3 := ht.full_two hN hq m hσ (by rw [e, h1]; exact hc) (by rw [h1]; exact h2)
+    rw [e] at h3
+    exact ⟨⟨hm, hr, rfl, h3.1⟩, fun h' => hσ (σ.injective (by rw [e]; exact h'))⟩
+  have small : ∀ n, ∀ m ∈ l.L, l.rk m = n → m ∉ l.R → σ m ≠ m → I.Small P m →
+      ∃ r ∈ l.R, σ r ≠ r ∧ I.Soft P r ∧ Relation.TransGen (I.Lands P l) m r := fun n => by
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      intro m hm hn hr hσ hs
+      obtain ⟨h1, h2⟩ := step m hm hr hσ
+      obtain ⟨h3, h4⟩ := h.order m hm hs h1.2.2.2
+      by_cases hr' : l.x m ∈ l.R
+      · exact ⟨_, hr', h2, h1.2.2.2, .single h1⟩
+      · obtain ⟨r, h5, h6, h7, h8⟩ := ih _ (hn ▸ h4) _ h3 rfl hr' h2 h1.2.2.2.1
+        exact ⟨r, h5, h6, h7, .head h1 h8⟩
+  rcases hsm with hs | hs
+  · exact small _ m hm rfl hr hσ hs
+  · obtain ⟨h1, h2⟩ := step m hm hr hσ
+    by_cases hr' : l.x m ∈ l.R
+    · exact ⟨_, hr', h2, h1.2.2.2, .single h1⟩
+    · obtain ⟨r, h5, h6, h7, h8⟩ := small _ _ (hs _ h1.2.2.2.1) rfl hr' h2 h1.2.2.2.1
+      exact ⟨r, h5, h6, h7, .head h1 h8⟩
 
-theorem Lands.T {m j : A} (h : I.Lands P l m j) (L : I.Load P C l) (hP : I.Regular P) : l.T m = I.K j := by
-  obtain ⟨h1, _, h3, rfl⟩ := h
-  exact (L.lands hP m h1 (Or.inl h3)).2
-
-/-- **landing, (a)**: at most one loaded agent lands on `j` … -/
-theorem Load.land_inj (L : I.Load P C l) (hP : I.Regular P) {m m' j : A} (h : I.Lands P l m j) (h' : I.Lands P l m' j) : m = m' := by
-  obtain ⟨g, hg, hg'⟩ := L.meet m h.1
-  have h1 := L.sub m' h'.1
-  rw [h'.T L hP, ← h.T L hP] at h1
-  rcases mem_union.1 (h1 hg) with h2 | h2
-  exacts [I.unique_holder P hP.valid.toIsState hg' h2, absurd hg' ((mem_J P g).1 h2 m)]
-
-/-- … and none does if `K_j ⊆ B_v ∪ J` for an agent `v` that is not loaded, for example if `K_j ⊆ J`. Step 4 of Proposition 7.3 uses this form. -/
-theorem Load.land_none (L : I.Load P C l) (hP : I.Regular P) {v j : A} (hv : v ∉ l.L) (hK : I.K j ⊆ P v ∪ J P) (m : A) :
-    ¬ I.Lands P l m j := fun h => by
-  obtain ⟨g, hg, hg'⟩ := L.meet m h.1
-  rw [h.T L hP] at hg
-  rcases mem_union.1 (hK hg) with h2 | h2
-  exacts [hv (I.unique_holder P hP.valid.toIsState h2 hg' ▸ h.1), (mem_J P g).1 h2 m hg']
-
-theorem lands_reach {j m : A} (h : Relation.ReflTransGen (I.Lands P l) j m) : I.Reach P s l j m := by
-  induction h with
-  | refl => exact WReach.refl _
-  | tail _ h2 ih =>
-    have := ih.step (Or.inl h2.1)
-    rwa [nx_load h2.1, h2.2.2.2] at this
-
-/-- **landing, (b)**, first part: the landings from a loaded soft agent end at a loaded soft agent -/
-theorem Load.land_end (L : I.Load P C l) (j : A) (hj : j ∈ l.L) (hs : I.Soft P j) :
-    ∃ m, m ∈ l.L ∧ I.Soft P m ∧ Relation.ReflTransGen (I.Lands P l) j m ∧ ∀ x, ¬ I.Lands P l m x := by
-  induction hk : l.rk j using Nat.strong_induction_on generalizing j with
-  | _ k ih =>
-    by_cases h : ∃ x, I.Lands P l j x
-    · obtain ⟨x, hx⟩ := h
-      have h1 := (L.small j hj hs.small hx.2.1).2
-      obtain ⟨_, _, h2, rfl⟩ := id hx
-      obtain ⟨h3, h4⟩ := h1 h2
-      obtain ⟨m, a1, a2, a3, a4⟩ := ih _ (hk ▸ h4) _ h3 h2 rfl
-      exact ⟨m, a1, a2, .head hx a3, a4⟩
-    · push Not at h; exact ⟨j, hj, hs, .refl, h⟩
-
-/-- **landing, (b)**, second part: no run contains the gift of the last agent if it is not released -/
-theorem Load.land_run (L : I.Load P C l) (hP : I.Maximal P) (hs : I.Succ P s) {cl : Prop} {x m : A} {n : ℕ} {B : Finset G} {P' : State A G}
-    (R : I.Run P s cl (n + 1) (fun i => (nx s l)^[i] x) (wH I P s l x B) P') (hv : ¬ I.Act P l ((nx s l)^[n] x))
-    (hz : I.Reach P s l x m) (hL : m ∈ l.L) (hR : m ∉ l.R) (hno : ∀ x, ¬ I.Lands P l m x) : False :=
-  hno _ ⟨hL, hR, (L.gift_run hP hs R hv hz hL hR).1, rfl⟩
+/-- Lemma 6.4(c). The agent before `j` on the walk in (L5) is `(nx s l)^[k] v₁`. -/
+theorem Load.land_soft (h : I.Load P F s l) (hN : I.NoGain P) (ht : I.Trade P σ S P') (hq : I.Still P P' σ) (hg : I.Follows P l σ S) (j : A) (hj : j ∈ l.L)
+    (hs : I.Soft P j) (hσ : σ j ≠ j) : l.R.Nonempty ∧ ∀ v₁, I.L5 P s l v₁ → ∃ k, (∀ i, i ≤ k → I.Act P l ((nx s l)^[i] v₁)) ∧
+      (nx s l)^[k + 1] v₁ = j ∧ I.Lands P l ((nx s l)^[k] v₁) j := by
+  by_cases hr : j ∈ l.R
+  · refine ⟨⟨j, hr⟩, fun v₁ h5 => ?_⟩
+    obtain ⟨k, h1, h2, h3⟩ := h5.2 j hr
+    obtain ⟨j₀, h4, h5, h6⟩ := h3 hs
+    obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    exact ⟨k, fun i hi => h1 i (by omega), h2, h2 ▸ h6 k (by omega) (by omega)⟩
+  · obtain ⟨r, h1, h2, h3, h4⟩ := h.land_chain hN ht hq hg j hj hr hσ (.inl hs.1)
+    refine ⟨⟨r, h1⟩, fun v₁ h5 => ?_⟩
+    obtain ⟨k, k1, k2, k3⟩ := h5.2 r h1
+    obtain ⟨j₀, h5, h6, h7⟩ := k3 h3
+    -- we go back on the walk from `r`
+    have back : ∀ m i, j₀ < i → i ≤ k → I.Soft P m → I.Lands P l m ((nx s l)^[i] v₁) → ∃ i', j₀ < i' ∧ i' < k ∧ (nx s l)^[i'] v₁ = m := by
+      intro m i hi hik hm hl
+      obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+      have e := h.lands_unique hN.valid _ _ _ (h7 i (by omega) (by omega)) hl
+      exact ⟨i, lt_of_le_of_ne (by omega) fun e' => h6 (by rw [e', e]; exact hm), by omega, e⟩
+    have all : ∀ m, Relation.TransGen (I.Lands P l) m r → I.Soft P m → ∃ i', j₀ < i' ∧ i' < k ∧ (nx s l)^[i'] v₁ = m := by
+      intro m hm
+      induction hm using Relation.TransGen.head_induction_on with
+      | single h => exact fun hs => back _ k h5 le_rfl hs (k2 ▸ h)
+      | head h _ ih =>
+        intro hs
+        obtain ⟨i, i1, i2, i3⟩ := ih h.2.2.2
+        exact back _ i i1 i2.le hs (i3 ▸ h)
+    obtain ⟨i, i1, i2, i3⟩ := all j h4 hs
+    obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+    exact ⟨i, fun i' hi' => k1 i' (by omega), i3, i3 ▸ h7 i (by omega) (by omega)⟩
 
 end Core
 end EFX.K4

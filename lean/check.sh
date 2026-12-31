@@ -1,10 +1,10 @@
 #!/bin/sh
-# ./check.sh           no lakefile.lean, symbolic link or package override; frozen files; a build from nothing; plain module names (Names.lean); no odd file name, no `sorry`, no escape hatches; the five
+# ./check.sh           no lakefile.lean, symbolic link or package override; frozen files; a build from nothing; plain module names (Names.lean); no odd file name, no `sorry`, no escape hatches; the six
 #                      statements and their axioms in the compiled environment (Verify.lean), and a kernel judgment of all of it from an empty environment (judge.sh); controls that have to fail; and a replay of all proofs
 #                      of this project by the kernel (replay.sh)
 # ./check.sh --quick   the same without the two kernel replays, judge.sh and replay.sh (the controls still run them on copies);
 #                      does not end in OK
-# On 4 cores the full check takes about 44 minutes.
+# On 4 cores the full check takes about an hour.
 # JOBS=1 ./check.sh    the replay with one job (default 2; about 3.5 GB of memory for each job)
 # The module names are tested right after the build (Names.lean), and judge.sh judges the statements in what the kernel builds from them.
 # The script deletes .lake/build first, so it must not run twice at the same time in one directory, and nothing else may build here meanwhile.
@@ -31,15 +31,16 @@ tree() {
 tree .
 echo "tree: no lakefile.lean, symbolic link or package override"
 
-# 1. the frozen files: the statements, the files with the definitions that they use, and the files that this script trusts. The hashes of Model,
-#    Statement and Axioms are those of the first release of the older proof. Nothing protects this script and FROZEN.sha256 themselves, so read them.
+# 1. the frozen files: the statements, the files with the definitions that they use, and the files that this script trusts. Nothing protects this
+#    script and FROZEN.sha256 themselves, so read them.
 if command -v sha256sum >/dev/null; then sha() { sha256sum "$@"; }; else sha() { shasum -a 256 "$@"; }; fi
 frozen() { [ "$(awk -v f="$1" '$2 == f {print $1}' FROZEN.sha256)" = "$(sha "$2" | cut -d' ' -f1)" ]; }
-sources="Lean4k/Model.lean Lean4k/Statement.lean Lean4k/ModelReal.lean Lean4k/StatementReal.lean Lean4k/StatementRounds.lean
-  Lean4k/Reduction/Core.lean Lean4k/States/Basic.lean Lean4k/Key/Defs.lean"
+sources="Lean4k/Model.lean Lean4k/Statement.lean Lean4k/ModelReal.lean Lean4k/StatementReal.lean Lean4k/StatementRounds.lean Lean4k/StatementRuntime.lean
+  Lean4k/Reduction/Core.lean Lean4k/States/Basic.lean Lean4k/Key/Defs.lean
+  Lean4k/Run/Timed.lean Lean4k/Run/Tests.lean Lean4k/Run/Search.lean Lean4k/Run/Solve.lean"
 checked="$sources Spec.lean Verify.lean Axioms.lean replay.sh Names.lean Judge.lean judge.sh
   control/Swap.lean control/SwapRounds.lean
-  control/Evil.lean control/CircleStandX.lean control/CircleStandY.lean control/CircleX.lean control/CircleY.lean control/Axiom.lean control/Fake.lean control/Skip.lean control/Unseen.lean control/A10.lean control/A11.lean
+  control/Evil.lean control/CircleStandX.lean control/CircleStandY.lean control/CircleX.lean control/CircleY.lean control/Axiom.lean control/Fake.lean control/Skip.lean control/Unseen.lean control/A10.lean control/A11.lean control/A12.lean
   control/Shadow.lean control/RunElab.lean control/Forge.lean control/Hidden.lean control/OtherSources.lakefile lakefile.toml lake-manifest.json lean-toolchain"
 hashes() { for f in $checked; do frozen "$f" "$f" || fail "$f has changed (see FROZEN.sha256)"; done; }
 hashes
@@ -156,6 +157,7 @@ attack() {
 attack A10 Lean4k/Key/Count.lean 's/^theorem rounds_lt /theorem rounds_lt0 /' Rounds
 a11='s/^theorem atMost4_of /theorem atMost4_of0 /; s/^theorem main /theorem main0 /; s/I\.v (atMost4_of I h)/I.v (atMost4_of0 I h)/'
 attack A11 Lean4k/Main.lean "$a11" T4
+attack A12 Lean4k/Run/CostSolve.lean 's/^theorem solve_steps /theorem solve_steps0 /' Runtime
 
 # attacks on this script: each runs `./check.sh --no-controls` on a changed copy of the project, and it has to fail for the reason given
 # rejected NAME MESSAGE WHAT

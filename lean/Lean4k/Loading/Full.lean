@@ -1,152 +1,116 @@
-import Lean4k.Loading.Add
-/-! # Loading: the full agents (first part of Lemma 6.6) -/
+import Lean4k.Loading.Landing
+/-! # Section 6: the first part of Lemma 6.6: the full agents are loaded -/
 set_option autoImplicit false
 open Finset
 namespace EFX.K4
 variable {A G : Type} [Fintype A] [DecidableEq A] [Fintype G] [DecidableEq G]
 namespace Core
-variable {I : Core A G} {P : State A G} {C : A → Option (A × G)} {s : A → A} {l : Ld A G}
+variable (I : Core A G)
 
-/-- if only full agents are loaded and nobody is released, then no walk returns: nobody falls on a closed walk, because all gifts are edges -/
-theorem Load.acyc_full (L : I.Load P C l) (hP : I.Maximal P) (hC : I.CSys P C) (hs : I.Succ P s) (hR : l.R = ∅)
-    (hL : ∀ m ∈ l.L, I.Full P C m) : I.Acyc P s l := by
-  intro x₀
-  refine (walk_dich (nx s l) (I.Act P l) x₀).resolve_right fun hall => ?_
-  obtain ⟨m, r, hr, e, inj⟩ := walk_cycle (nx s l) x₀
-  set x := (nx s l)^[m] x₀ with hx
-  have ha : ∀ i, I.Act P l ((nx s l)^[i] x) := fun i => by rw [hx, ← Function.iterate_add_apply]; exact hall _
-  have hrel : ∀ z, z ∉ l.R := fun z h => by rw [hR] at h; simp at h
-  have hE : ∀ z, I.Act P l z → I.IsEdge (nx s l z) (P (nx s l z)) (I.gift P l z) := fun z hz => by
-    rcases hz with h | h
-    · rw [nx_load h, gift_load h (hrel z)]; exact L.edge z h
-    · rw [L.nx_frozen h, L.gift_frozen h]
-      obtain ⟨g, hg, hn⟩ := h
-      rw [hg]; exact (hs _ g hg hn).1
-  have hne : ∀ z, I.Act P l z → nx s l z ≠ z := fun z hz h => by
-    have := hE z hz
-    rw [h] at this
-    rcases hz with hz | hz
-    · exact L.ne z hz ((nx_load hz).symm.trans h)
-    · rw [L.gift_frozen hz] at this
-      obtain ⟨g, hg⟩ := I.edge_nonempty _ _ _ this
-      exact disjoint_left.1 (I.edge_disj _ this) hg hg
-  set v := (nx s l)^[r - 1] x with hv
-  have hvx : nx s l v = x := by
-    rw [hv, ← Function.iterate_succ_apply' (nx s l), Nat.succ_eq_add_one, Nat.sub_add_cancel hr]; exact e
-  have hav : I.Act P l v := ha _
-  have h2 : 2 ≤ r := by
-    by_contra h
-    obtain rfl : r = 1 := by omega
-    exact hne x (ha 0) hvx
-  have hEx : I.IsEdge x (P x) (I.gift P l v) := by have := hE v hav; rwa [hvx] at this
-  obtain ⟨P', R⟩ := L.run hP hs x r hr inj (fun i _ => ha i) True (I.gift P l v) v rfl
-    (fun _ => ⟨h2, fun hf => ⟨by rw [← L.nx_frozen (s := s) hf, hvx], L.gift_frozen hf⟩, fun _ g hg => mem_union.2 ((L.gift_sub v hav g hg).imp id (·.1)),
-      fun h3 z T hz => by
-        rcases hav with h | h
-        · rw [gift_load h (hrel v)]; exact L.min v h z T hz
-        · rw [L.gift_frozen h, h.card] at h3; omega,
-      fun hm hp => absurd (hL v (hav.resolve_right hp.free)) hm.2⟩) (fun h => absurd trivial h)
-    (fun i hi => L.gift_disj hP.toRegular v _ hav (ha i) fun h => by have := inj _ _ (by omega) (by omega) (hv.symm.trans h); omega)
-    (Or.inl hEx) (fun hl h => absurd hEx (hl.not_edge _ (Or.inl h))) (fun i _ h => absurd h (hrel _))
-  have hM := (R.main hP hs).2.2
-  have nf : ∀ i, i < r → ¬ I.Frozen P ((nx s l)^[i] x) := fun i hi hf => by
-    have h1 := R.frozen_falls hP hs i hi hf
-    have h3 := (hM i hi).2
-    have h4 := h1.2
-    rw [h3] at h4
-    refine h1.1.not_edge _ h4 ?_
-    rcases i with _ | i
-    · exact hEx
-    · rw [wH_succ]; simp only [Function.iterate_succ_apply']; exact hE _ (ha i)
-  have hxL := (ha 0).resolve_right (nf 0 hr)
-  have hvL := hav.resolve_right (nf (r - 1) (by omega))
-  have h3 := (R.two_goods hP hs 0 hr hEx (by
-    show 2 ≤ (I.gift P l v).card
-    rw [gift_load hvL (hrel v)]; exact L.two hP.toRegular v hvL)).1
-  exact h3.small.not_full hC (hL _ hxL)
-
-/-- the full agents are loaded as in (L3) -/
-theorem full_load (hP : I.Maximal P) (hC : I.CSys P C) (hs : I.Succ P s) :
-    ∃ (l : Ld A G) (H : A → Finset G), I.Load P C l ∧ I.Hold P C l H ∧ I.Acyc P s l ∧ l.R = ∅ ∧ ∀ m, m ∈ l.L ↔ I.Full P C m := by
+variable {I} {P : State A G} {F : Sys A G} {s : A → A} {l : Ld A G} {X : A → Finset G → Prop}
+/-- if nobody is released, then a ring of the pointers has no loaded small agent and no full agent in it, so no walk returns -/
+theorem Load.acyc_of_no_release (h : I.Load P F s l) (hN : I.NoGain P) (hT : I.Tried P F s l X) (hF : I.FullSys P F) (hs : I.Points P s) (hR : l.R = ∅)
+    (hk : ∀ m ∈ l.L, (F m).isSome ∨ I.Small P m) : I.Acyc P s l := fun x => by
+  by_contra hns
+  have hP := hN.valid
+  obtain ⟨y, n, -, ha, hc, hi⟩ := ring_of_not_stops hns
+  obtain ⟨σ, P', hA, ht, h1, h2⟩ := h.ring_trade hP hs y n ha hc hi
+  have hact : ∀ z, σ z ≠ z → I.Act P l z := fun z hz => by obtain ⟨i, _, rfl⟩ := (h1 z).1 hz; exact ha i
+  have hg : I.Follows P l σ (I.gift P l) := fun m hm hσ => ⟨by rw [h2 m hσ, nx, if_pos hm], rfl⟩
+  -- no agent of the ring is loaded
+  have hf : ∀ z, σ z ≠ z → I.Frozen P z := fun z hz => (hact z hz).resolve_left fun hl => by
+    have hr : z ∉ l.R := by rw [hR]; simp
+    by_cases hsm : I.Small P z
+    · obtain ⟨r, hr, -⟩ := h.land_chain hN ht (hT.still hA) hg z hl hr hz (.inl hsm)
+      rw [hR] at hr; simp at hr
+    · obtain ⟨⟨x, T⟩, hF'⟩ := Option.isSome_iff_exists.1 ((hk z hl).resolve_right hsm)
+      rcases h.kind z hl with h' | h' | h'
+      · exact hsm h'
+      · have h3 := h.claim z hl
+        have e1 := (hg z hl hz).1
+        have e2 : I.gift P l z = l.T z := gift_load hl hr
+        have hc : (l.T z).card = 3 := by rw [(h.full z x T hF').2.2.2]; exact hF.lazy z x T hF' h'
+        have := ht.full_two hN (hT.still hA) z hz (by rw [e1, e2]; exact h3) (by rw [e2]; omega)
+        rw [e2] at this
+        have h4 := I.card_K (σ z)
+        rw [← this.2] at h4; omega
+      · exact ht.not_middle hN (hT.still hA) z hz h'
+  have hy : σ y ≠ y := (h1 y).2 ⟨0, by omega, rfl⟩
+  have hno : ∀ z, σ z ≠ z → ¬ I.Falls P P' (σ z) := fun z hz h' => by
+    obtain ⟨h3, h4, -⟩ := h.gift_T1 hP hs z (hf z hz)
+    obtain ⟨g, hg, -⟩ := hf z hz
+    rw [hg, ← h2 z hz] at h4
+    exact hP.no_want _ (.inl h'.1) g h4
+  have hy' : σ (σ y) ≠ σ y := fun e => hy (σ.injective e)
+  have hz' : σ (σ (σ y)) ≠ σ (σ y) := fun e => hy' (σ.injective e)
+  rcases ht.kinds hN (hT.still hA) _ hz' with h' | h' | h'
+  · exact hno _ hy' h'
+  · have := h'.2.2.2; rw [Equiv.symm_apply_apply] at this; exact hno _ hy this
+  · have h3 := h'.2.1
+    rw [Equiv.symm_apply_apply] at h3
+    obtain ⟨h4, -⟩ := h.gift_T1 hP hs _ (hf _ hy')
+    obtain ⟨g, hg, -⟩ := hf _ hy'
+    have := I.card_K (σ (σ y))
+    rw [← h3, h4, hg] at this; simp at this
+/-- the loading of the full agents -/
+def fullLd (F : Sys A G) : Ld A G :=
+  ⟨univ.filter fun m => (F m).isSome, ∅, fun m => ((F m).map Prod.fst).getD m, fun m => ((F m).map Prod.snd).getD ∅, fun _ => 0⟩
+/-- each full agent stores its cost -/
+noncomputable def fullSt (P : State A G) (F : Sys A G) : A → Finset G := fun i => if i ∈ (fullLd F).L then (fullLd F).T i ∩ J P else ∅
+theorem full_load (hF : I.Calm P F) (hT : I.Tried P F s (fullLd F) X) (hs : I.Points P s) :
+    I.Loaded P F s (fullLd F) (fullSt P F) ∧ (fullLd F).R = ∅ ∧ ∀ m, m ∈ (fullLd F).L ↔ (F m).isSome := by
   classical
-  have hR := hP.toRegular
-  have h1 : ∀ m, ∃ p : A × Finset G, I.Full P C m → I.IsEdge p.1 (P p.1) p.2 ∧ p.1 ≠ m ∧
-      ((∃ x e, C m = some (x, e) ∧ p = (x, insert e (P m))) ∨ (C m = none ∧ ¬ I.Modest P C p.1 ∧ p.2 = P m)) := fun m => by
-    by_cases hf : I.Full P C m
-    swap
-    · exact ⟨(m, ∅), fun h => absurd h hf⟩
-    cases hc : C m with
-    | some p =>
-      have h := hC.com m p.1 p.2 hc
-      exact ⟨(p.1, insert p.2 (P m)), fun _ => ⟨h.2.2.2.1, h.2.2.1, Or.inl ⟨p.1, p.2, rfl, rfl⟩⟩⟩
-    | none =>
-      cases hf with
-      | com _ h => exact absurd hc h
-      | base _ x h hE hl hp =>
-        refine ⟨(x, P m), fun _ => ⟨hE, fun e => ?_, Or.inr ⟨rfl, fun h' => h'.elim hl fun h' => h'.2 (hp h'.1), rfl⟩⟩⟩
-        simp only at e; subst e
-        obtain ⟨g, hg⟩ := I.edge_nonempty _ _ _ hE
-        exact disjoint_left.1 (I.edge_disj _ hE) hg hg
-  choose p hp using h1
-  let l : Ld A G := ⟨univ.filter fun m => I.Full P C m, ∅, fun m => (p m).1, fun m => (p m).2, fun _ => 0⟩
-  let H : A → Finset G := fun m => if I.Full P C m then (p m).2 ∩ J P else ∅
-  have mL : ∀ m, m ∈ l.L ↔ I.Full P C m := by simp [l]
-  have H1 : ∀ m, I.Full P C m → H m = (p m).2 ∩ J P := fun m h => if_pos h
-  have H0 : ∀ m, ¬ I.Full P C m → H m = ∅ := fun m h => if_neg h
-  have PJ : ∀ m, P m ∩ J P = ∅ := fun m => by
-    ext g; simp only [mem_inter, notMem_empty, iff_false, not_and]; exact fun h h' => (mem_J P g).1 h' m h
-  -- the cost is the good of the commit, or nothing
-  have cst : ∀ m, I.Full P C m → (∃ x e, C m = some (x, e) ∧ e ∈ J P ∧ (p m).1 = x ∧ (p m).2 = insert e (P m) ∧ (p m).2 ∩ J P = {e}) ∨
-      (C m = none ∧ ¬ I.Modest P C (p m).1 ∧ (p m).2 = P m ∧ (p m).2 ∩ J P = ∅) := fun m hf => by
-    rcases (hp m hf).2.2 with ⟨x, e, h, h'⟩ | ⟨h, h', h''⟩
-    · have he := (hC.com m x e h).2.1
-      exact Or.inl ⟨x, e, h, he, by rw [h'], by rw [h'], by rw [h']; simp only; rw [insert_inter_of_mem he, PJ m]; rfl⟩
-    · exact Or.inr ⟨h, h', h'', by rw [h'', PJ m]⟩
-  have sub : ∀ m, I.Full P C m → P m ⊆ (p m).2 ∧ (p m).2 ⊆ P m ∪ J P := fun m hf => by
-    rcases cst m hf with ⟨x, e, _, he, _, h, _⟩ | ⟨_, _, h, _⟩ <;> rw [h]
-    · exact ⟨subset_insert _ _, insert_subset (mem_union_right _ he) subset_union_left⟩
+  have hP := hF.1.1
+  have hS := hF.1.2
+  have hN := hF.noGain
+  have two : ∀ m x T, F m = some (x, T) → ¬ I.Frozen P m ∧ (P m).card = 2 := fun m x T h => hP.two_goods m (hS.kind m x T h)
+  generalize hl0 : fullLd F = l at *
+  have hl : ∀ m, m ∈ l.L ↔ (F m).isSome := fun m => by simp [← hl0, fullLd]
+  have hv : ∀ m x T, F m = some (x, T) → l.x m = x ∧ l.T m = T := fun m x T h => by simp [← hl0, fullLd, h]
+  have hex : ∀ m ∈ l.L, F m = some (l.x m, l.T m) := fun m hm => by
+    obtain ⟨⟨x, T⟩, h⟩ := Option.isSome_iff_exists.1 ((hl m).1 hm)
+    rw [(hv m x T h).1, (hv m x T h).2, h]
+  have hoff : ∀ m ∈ l.L, P m ⊆ l.T m ∧ l.T m ⊆ P m ∪ J P := fun m hm => by
+    rcases hS.offer m _ _ (hex m hm) with h | ⟨e, he, h⟩ <;> rw [h]
     · exact ⟨subset_rfl, subset_union_left⟩
-  have mn : ∀ m, I.Full P C m → ∀ y T, y ≠ m → I.IsEdge y (P y) T → ¬ T ⊂ (p m).2 := fun m hf y T hy hE => by
-    rcases cst m hf with ⟨x, e, hc, _, _, h, _⟩ | ⟨_, _, h, _⟩ <;> rw [h]
-    · exact (hC.com m x e hc).2.2.2.2.1 y T hy hE
-    · exact hR.valid.v3 m y T (Ne.symm hy) hE
-  have dj : ∀ m m', I.Full P C m → I.Full P C m' → m ≠ m' → Disjoint ((p m).2 ∩ J P) ((p m').2 ∩ J P) := fun m m' h h' hne => by
-    rcases cst m h with ⟨x, e, hc, _, _, _, h1⟩ | ⟨_, _, _, h1⟩ <;> rcases cst m' h' with ⟨x', e', hc', _, _, _, h1'⟩ | ⟨_, _, _, h1'⟩ <;> rw [h1, h1']
-    · exact disjoint_singleton.2 (hC.inj m m' x x' e e' hne hc hc')
-    all_goals simp
-  have L : I.Load P C l := by
-    refine ⟨fun m hm => Or.inr (((mL m).1 hm).kind hC), empty_subset _, fun m hm => (hp m ((mL m).1 hm)).2.1, fun m hm => (hp m ((mL m).1 hm)).1,
-      fun m hm => (sub m ((mL m).1 hm)).2, fun m hm => ?_, fun m hm => mn m ((mL m).1 hm),
-      fun m hm m' hm' _ _ hne => dj m m' ((mL m).1 hm) ((mL m').1 hm') hne, fun m hf => ⟨(mL m).2 hf, by simp [l], fun x e hc => ?_, fun hc => ?_⟩,
-      fun m hm h => absurd ((mL m).1 hm) (h.not_full hC), fun m hm => by simp [l] at hm, fun m hm h => absurd ((mL m).1 hm) h.2⟩
-    · have hf := (mL m).1 hm
-      obtain ⟨g, hg⟩ := card_pos.1 (show 0 < (P m).card by
-        rcases hf.kind hC with h | h
-        · rw [h.card]; omega
-        · have := h.1; omega)
-      exact ⟨g, (sub m hf).1 hg, hg⟩
-    · rcases cst m hf with ⟨x', e', hc', _, h, h', _⟩ | ⟨h, _⟩
-      · rw [hc] at hc'; cases hc'; exact ⟨h, h'⟩
-      · rw [hc] at h; cases h
-    · rcases cst m hf with ⟨x', e', hc', _⟩ | ⟨_, h, h', _⟩
-      · rw [hc] at hc'; cases hc'
-      · exact ⟨h, h'⟩
-  refine ⟨l, H, L, ⟨fun m => ?_, fun m m' hne => ?_, fun m y T hy hE => ?_, fun m hm => H0 m fun h => hm ((mL m).2 h), fun m hm _ g hg => ⟨m, ?_⟩,
-    fun m hf => H1 m hf, fun m hm h => absurd ((mL m).1 hm) (h.not_full hC)⟩, L.acyc_full hP hC hs rfl fun m => (mL m).1, rfl, mL⟩
-  · by_cases h : I.Full P C m
-    · rw [H1 m h]; exact inter_subset_right
-    · rw [H0 m h]; exact empty_subset _
-  · by_cases h : I.Full P C m
-    · by_cases h' : I.Full P C m'
-      · rw [H1 m h, H1 m' h']; exact dj m m' h h' hne
-      · rw [H0 m' h']; exact disjoint_empty_right _
-    · rw [H0 m h]; exact disjoint_empty_left _
-  · by_cases h : I.Full P C m
-    · rw [H1 m h]
-      intro hss
-      exact mn m h y T hy hE (lt_of_lt_of_le hss (union_subset (sub m h).1 inter_subset_left))
-    · rw [H0 m h, union_empty]; exact hR.valid.v3 m y T (Ne.symm hy) hE
-  · rw [H1 m ((mL m).1 hm)]; exact hg
+    · exact ⟨subset_insert _ _, insert_subset (mem_union_right _ he) subset_union_left⟩
+  have hR : l.R = ∅ := by rw [← hl0]; rfl
+  have hr0 : ∀ r, r ∉ l.R := fun r => by rw [hR]; simp
+  have hload : I.Load P F s l := by
+    refine ⟨fun m hm => .inr (hS.kind m _ _ (hex m hm)), by rw [hR]; exact empty_subset _, fun m hm => hS.ne m _ _ (hex m hm), fun m hm => hS.claim m _ _ (hex m hm),
+      fun m hm => (hoff m hm).2, fun m hm hd => ?_, fun m hm => hS.clean m _ _ (hex m hm), fun m hm m' hm' _ _ hne => ?_, fun m x T h => ?_,
+      fun m hm _ _ h => ?_, fun m hm hs => ?_, fun r hr => ?_, fun r hr => ?_, fun h => ?_⟩
+    · have h1 := (two m _ _ (hex m hm)).2
+      obtain ⟨g, hg⟩ := card_pos.1 (by omega : 0 < (P m).card)
+      exact disjoint_left.1 hd ((hoff m hm).1 hg) hg
+    · exact (hS.disj m m' _ _ _ _ hne (hex m hm) (hex m' hm')).mono inter_subset_left inter_subset_left
+    · exact ⟨(hl m).2 (by rw [h]; rfl), hr0 m, hv m x T h⟩
+    · rw [hex m hm] at h; simp at h
+    · have := (two m _ _ (hex m hm)).2; have := hs.2.2; omega
+    · exact absurd hr (hr0 r)
+    · exact absurd hr (hr0 r)
+    · rw [hR] at h; exact absurd h not_nonempty_empty
+  have hH : ∀ i, (if i ∈ l.L then l.T i ∩ J P else ∅) ⊆ J P := fun i => by
+    split_ifs
+    exacts [inter_subset_right, empty_subset _]
+  have hH0 : fullSt P F = fun i => if i ∈ l.L then l.T i ∩ J P else ∅ := by unfold fullSt; rw [hl0]
+  rw [hH0]
+  refine ⟨⟨hload, ⟨hH, fun i j hij => ?_, fun i hi => if_neg hi, fun i => ?_, fun m hm _ => ?_,
+    fun m hm _ _ => if_pos hm⟩, hload.acyc_of_no_release hN hT hS hs hR fun m hm => .inl ((hl m).1 hm)⟩, hR, hl⟩
+  · split_ifs with h1 h2
+    exacts [hload.cost i h1 j h2 (hr0 _) (hr0 _) hij, disjoint_empty_right _, disjoint_empty_left _, disjoint_empty_left _]
+  · split_ifs with h1
+    · have : P i ∪ l.T i ∩ J P = l.T i := by
+        ext g
+        have h2 := @(hoff i h1).1 g
+        have h3 := @(hoff i h1).2 g
+        simp only [mem_union, mem_inter] at h3 ⊢; tauto
+      rw [this]; exact hload.clean i h1
+    · rw [union_empty]; exact hP.v2 i
+  · refine disjoint_left.2 fun g h1 h2 => ?_
+    rw [mem_pile] at h2
+    refine h2.2 m ?_
+    rw [if_pos hm]; exact mem_inter.2 ⟨h1, h2.1⟩
 
 end Core
 end EFX.K4

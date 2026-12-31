@@ -16,7 +16,8 @@ def pairs : List (Name × Name) :=
    (`EFX.target4_ordered, `Spec.Ordered),
    (`EFX.target4_real, `Spec.Re),
    (`EFX.target4_rounds, `Spec.Rounds),
-   (`EFX.target4_reduction, `Spec.Reduction)]
+   (`EFX.target4_reduction, `Spec.Reduction),
+   (`EFX.target4_runtime, `Spec.Runtime)]
 
 def roots : List Name := [`Lean4k]
 

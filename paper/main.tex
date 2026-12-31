@@ -1,34 +1,839 @@
 \documentclass[runningheads,11pt,envcountsame,envcountsect]{llncs}
-\input{preamble}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\efxz}{\texorpdfstring{\mbox{EFX$_0$}}{EFX0}}
+\setlist[enumerate]{label=\textup{(\alph*)},topsep=2pt,itemsep=1pt,parsep=0pt}
+\setlist[description]{topsep=2pt,itemsep=1pt,parsep=0pt}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt}
+\setlength{\emergencystretch}{2em}
+\newcounter{imp}
+\newcommand{\improw}[1]{\refstepcounter{imp}\label{#1}\theimp}
+\newcounter{algo}
+\newcounter{alline}
+\newenvironment{algo}[1]{\par\addvspace{8pt}\setcounter{alline}{0}\refstepcounter{algo}\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{1.5pt}%
+  \hrule height 0.8pt\vskip 3pt\textbf{Algorithm \thealgo.} #1\par\nobreak\vskip 2pt\hrule\nobreak\vskip 3pt}%
+  {\par\nobreak\vskip 3pt\hrule height 0.8pt\endgroup\addvspace{8pt}}
+\newcommand{\head}[1]{\par\addvspace{2pt}\hangindent=7mm\hangafter=0 #1\par\nobreak\vskip-\parskip\nobreak}
+\newcommand{\aline}[3]{\par\hangindent=\dimexpr 7mm+#1\dimexpr 5mm\relax\relax\hangafter=1\leavevmode
+  \refstepcounter{alline}\label{#2}\makebox[\dimexpr 7mm+#1\dimexpr 5mm\relax\relax][l]{\thealline}\ignorespaces #3}
 \begin{document}
-
 \title{\efxz{} Allocations with at Most Four Relevant Goods}
 \titlerunning{\efxz{} Allocations with at Most Four Relevant Goods}
-
 \author{Evan Lin}
 \authorrunning{E. Lin}
 \institute{University of Illinois Urbana-Champaign}
-
 \maketitle
 
 \begin{abstract}
-An allocation of indivisible goods is \efxz{} if no agent envies another agent's bundle after removing any single good from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. The proof keeps a partial allocation together with a key of three integers. If the unallocated goods cannot be given out, then goods can be exchanged along a walk or a cycle of agents so that the key gets larger, and this happens fewer than $(15n+1)(n+1)n$ times for $n$ agents. Compared with three goods, the new difficulty is an agent whose best good is worth more than its second and third goods together. When it holds its best good, such an agent envies only bundles that contain its three other goods. So an exchange may have to pass on three goods at once, and these may contain a pair that another agent wants. The theorem is machine-checked in Lean for real values, the bound on the number of improvements is machine-checked for natural-number values, and the Lean proof follows the text section by section.
-\keywords{Fair division \and Indivisible goods \and EFX \and Exchange cycles \and Lean}
+An allocation of indivisible goods is \efxz{} if no agent envies the bundle of another agent after any single good is removed from it, even a good that the envious agent values at zero. We prove that every instance with nonnegative additive valuations in which each agent positively values at most four goods has a complete \efxz{} allocation. Every agent holds a small set of its goods, and each such set has a score between $0$ and $6$. Goods are traded along rings of agents such that the total score rises. When no trade is possible, the goods that are left are handed out to one agent after another. If a trade keeps the total score, then two more numbers measure the progress. The proof is an algorithm that needs fewer than $(6n+1)(n+1)n$ improvements.
 \end{abstract}
 
-\input{introduction}
-\input{reduction}
-\input{states}
-\input{exchanges}
-\input{key}
-\input{loading}
-\input{mainagents}
-\input{conclusion}
+\section{Introduction}
+
+Let $N$ be a set of $n\ge1$ agents that share a finite set $M$ of indivisible goods and have nonnegative additive valuations $v_i(A)=\sum_{g\in A}v_i(g)$. An allocation $X$ assigns every good to exactly one agent, and $X_i$ is the bundle of agent $i$. It is \emph{\efxz{}} if $v_i(X_i)\ge v_i(X_j\setminus\{h\})$ for all $i\ne j$ and all $h\in X_j$. A good $g$ is \emph{relevant} for $i$ if $v_i(g)>0$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$ agents with nonnegative additive valuations share a finite set of indivisible goods. If every agent has at most four relevant goods, then there is an \efxz{} allocation of all goods.
+\end{theorem}
+
+\paragraph{Related work.} The notion \emph{EFX} requires the inequality above only for goods $h$ with $v_i(h)>0$~\cite{AmanatidisBFV22}. So every \efxz{} allocation is EFX, and the two notions agree if all values are positive. Many papers use the name EFX for the stronger notion. It is open whether complete EFX allocations always exist for additive valuations. They exist for three agents~\cite{ChaudhuryGM20}, for any number of agents with at most three distinct valuations~\cite{HVGNV25}, for goods with at most two possible values~\cite{AmanatidisBFHV21}, and for four agents~\cite{BuHJT26}. The proof for four agents has a Lean formalization, and the case of at most nine goods was shown earlier~\cite{AlkassarFM26}. Both results on four agents hold for \efxz{}. For $n$ agents with monotone valuations they exist if there are at most $n+3$ goods~\cite{Mahara21}, and also if there are $n+4$ goods~\cite{CuiWW26}. For $n\ge3$ agents and at least $n+5$ goods they need not exist for monotone valuations~\cite{AkramiMMSW26}, but this does not answer the question for additive valuations. For these, \efxz{} allocations exist for any number $n$ of agents and at most $n+5$ goods~\cite{Bratby26}.
+
+Other results restrict which agents value which goods. If every good is valued by at most two agents, then the agents and the goods are the vertices and the edges of a multigraph. In this setting complete EFX allocations exist for simple graphs and monotone valuations~\cite{ChristodoulouFKS23}, for restricted additive valuations~\cite{KavianiSS24}, for some classes of multigraphs and monotone valuations~\cite{SgouritsaS25}, and for all multigraphs and cancelable valuations, which include the additive ones~\cite{AfshinmehrAMMS26}. There is also a result for hypergraphs of girth at least four~\cite{LianeasSS26}. Theorem~\ref{thm:main} bounds the number of goods that an agent values, and it does not bound the number of agents that value a good. Viswanathan and Mehta~\cite{ViswanathanM24} study the same restriction for EFX. Their extended abstract announces a polynomial-time algorithm that finds an EFX allocation if every agent values at most four goods. An EFX allocation need not be \efxz{}. Let an agent value four goods $a$, $b$, $c$ and $d$ at $8$, $4$, $3$ and $2$ and hold $a$, and let another agent hold $b$, $c$, $d$ and a good $g$ that the first agent values at zero. If $b$, $c$ or $d$ is removed, then the rest is worth at most $7$. If $g$ is removed, then the rest is worth $9$, which is more than the good $a$. So their result does not imply Theorem~\ref{thm:main}.
+
+\paragraph{Outline.} Section~\ref{sec:over} explains the idea, defines the objects that we use and states the algorithm with a complete run. It can be read alone. The complete proof is in Sections~\ref{sec:hold} to~\ref{sec:main}. Section~\ref{sec:algo} gives the bound on the number of improvements and two longer runs. The proof of Theorem~\ref{thm:main} and the bound of Corollary~\ref{cor:lean} are checked in Lean~4, in files that follow Sections~\ref{sec:hold} to~\ref{sec:algo}, at \url{https://github.com/evanlin23/efx0-four-goods-proof}. Table~\ref{tab:not} in Appendix~\ref{app:not} lists the notation.
+
+\section{Overview and Algorithm}\label{sec:over}
+
+Section~\ref{sec:three} explains the idea for agents with three relevant goods, and Section~\ref{sec:new} says what changes for four goods. Sections~\ref{sec:defs} and~\ref{sec:offers} define everything that the algorithm uses. The algorithm is in Section~\ref{sec:steps}, and Section~\ref{sec:run} shows a complete run.
+
+\subsection{The Argument for Three Goods}\label{sec:three}
+
+We first explain the idea for agents with three relevant goods. Suppose that every agent has three relevant goods with the values $a>b>c$ and $a<b+c$. A reduction as in Lemma~\ref{lem:reduce} leads to this case. At any time an agent holds nothing, or one of its goods, or its pair $\{b,c\}$, and its score increases in the order nothing, $c$, $b$, $a$, pair. The \emph{total score} is the sum of the scores of all agents. The goods that nobody holds are \emph{leftover}. An agent with at most one good \emph{wants} every good that is worth more to it than what it holds. We only look at states in which every wanted good is held alone, that is, it is all that its holder has. There is such a state, since the agents can choose one after another, and each takes its best good that is still there, or nothing. Among these states we take one with the largest total score.
+
+Let $o$ be an agent that holds at most one good, and suppose that nobody wants this good. Let $o$ take all leftover goods. Only one thing can go wrong. Another agent $x$ holds its best good and finds both other goods $b_x$ and $c_x$ in the bundle of $o$, together with a further good. Then we call $x$ a \emph{blocker} of this bundle. An agent with a pair is never a blocker, because its pair is worth more than its best good. An agent with nothing or with another single good is no blocker either, because every good that it wants is held alone. The bundles of the other agents have at most two goods. They cause no problem, because nobody wants a good of a pair.
+
+Suppose first that one of the goods $b_x$ and $c_x$ is the good that $o$ holds. Then the other one is a leftover good $h$. The set $\{b_x,c_x\}$ is the \emph{offer} of $o$ to $x$. The agent $o$ \emph{stores} $h$, which means that $h$ is set aside for its bundle, and it puts the other leftover goods back. Its bundle then has two goods that nobody wants, so it causes no problem. The agent $o$ \emph{points} to $x$. Then the next agent of this kind tries to take the rest.
+
+If all agents hold pairs, then any of them can take all leftover goods. Otherwise, if every agent of this kind has a blocker, we follow the pointers. An agent whose good is wanted points to an agent that wants it. Nobody points to an agent with a pair. So the pointers lead into a \emph{ring}. If every agent of the ring passes its good on, together with the good that it stores, then every agent of the ring gets a higher score. No agent wants a good that it did not want before, and a good that is still wanted is still held alone. This contradicts the choice of the state.
+
+It remains the case that both $b_x$ and $c_x$ are leftover. We follow the pointers from $x$ to the first agent that holds no wanted good. If there is no such agent, the pointers close a ring as before. Otherwise this agent gives the two goods to $x$, and we have a ring again, or it is $x$ itself and takes them. Any good that this agent held before becomes leftover, and nobody wants it. This contradicts the choice of the state as well. So some agent can take the rest, and this gives an \efxz{} allocation.
+
+\subsection{What Changes for Four Goods}\label{sec:new}
+
+The argument relies on three facts. An agent with two goods does not look for better goods, an agent can store all leftover goods of its offer, and every trade raises the total score. For four goods with the values $a>b>c>d$ each of these facts can fail.
+
+\paragraph{An agent with two goods can look for more.} Let an agent hold $\{b,c\}$ with $b+c>a$. If $a+d>b+c$, then it envies a bigger bundle that contains $\{a,d\}$. So we use two scores for pairs that are worth more than $a$. A set is \emph{safe} if it is worth at least all other relevant goods together. A \emph{middle pair} is worth more than $a$ and is not safe, with one exception in Definition~\ref{def:hold}. If an agent trades a middle pair for the opposite pair, then its new pair is safe.
+
+\paragraph{An agent with two goods cannot always store its offer.} An agent with at most one good can store all leftover goods of its offer, because then its bundle is just the offer. An agent with two goods may offer only one of them. Then its bundle would be bigger than the offer, and it would have a blocker.
+
+\paragraph{Example 1.} The goods of an agent are always listed from the best to the worst. Agent $1$ values the goods $2,0,1,4$ at $8,6,5,4$ and holds $\{0,1\}$. Agent $2$ values the goods $0,2,3,4$ at $8,6,5,4$ and holds $\{2,3\}$. Good $4$ is leftover. Agent $1$ would like to have $\{2,4\}$, and agent $2$ would like to have $\{0,4\}$, so neither of them can take good $4$. They point to each other, but both offers contain the same leftover good. There is a way out that does not use good $4$. Agent $1$ gives good $0$ and keeps good $1$, and agent $2$ gives good $2$ and keeps good $3$. After this trade the agents hold $\{1,2\}$ and $\{0,3\}$. Both sets are safe, and anyone can take good $4$. Algorithm~\ref{alg:main} finds a similar trade. If it treats agent $1$ first, then agent $1$ receives $\{2,4\}$ and agent $2$ gets $\{0,3\}$.
+
+\smallskip\noindent We say that these agents receive \emph{by half}. Each of them accepts a single good, since it keeps one good of its old pair. An agent is \emph{released} if it gives away only one good to an agent that accepts this single good. In Example~1 both agents are released. The rest of the offer of a released agent need not be stored any more. This makes room for one more leftover good, and one is enough for each agent with two goods. Some agents with two goods can store their whole offer. We call them \emph{full} and treat them first.
+
+\paragraph{A trade does not always raise the score.} An agent is \emph{mild} if $b<c+d<a$, and then $K$ is the set of its third and fourth good. If two mild agents have the same best good, one of them may have to go down from $\{a\}$ to $\{b\}$ or to $K$ so that the other one can go up to $\{a\}$. The one that goes down is called a \emph{leader}, since it makes the first step and the other agent follows. We give $\{b\}$ and $K$ the same score $3$, although $K$ is worth more than $b$, and $\{a\}$ has the score $4$. Then the leader loses $1$ and the other agent gains at least $1$. No other agent goes down in a trade. So a trade never lowers the total score, but it may keep it.
+
+If the total score stays the same, we look at two more numbers. The first one is the number of full agents, and more of them are better. The second one is the number of agents that hold their set $K$, and fewer of them are better. So the measure of progress has three parts, and an earlier part always counts more than a later one.
+
+A leader that goes down to $\{b\}$ would envy any bundle that strictly contains its set $K$. So nobody else may receive such a bundle in the same trade. If an agent $v$ wants to offer such a bundle $T$ to somebody, then $v$ gives $K$ to the leader instead. The leader now holds $K$ and can store the rest of $T$, so it becomes full.
+
+\subsection{Holdings and Valid States}\label{sec:defs}
+
+By Lemma~\ref{lem:reduce} below we may assume that there are $n\ge2$ agents, that every agent has exactly four relevant goods, that each of them is worth less than the other three together, and that different sets of relevant goods of an agent have different values. If this fails for some agent, the lemma gives at most one good to this agent and solves the rest first, or it changes the values slightly.
+
+Let $R_i$ be the set of the relevant goods $a_i,b_i,c_i,d_i$ of $i$ in decreasing order of value. We use $a,b,c,d$ for these goods and also for their values, so $a<b+c+d$. The \emph{top} of $i$ is $a_i$. A \emph{pair} is a set of two goods. A set $B\subseteq R_i$ is \emph{safe} if $v_i(B)\ge v_i(R_i\setminus B)$. The agent is \emph{mild} if $b<c+d<a$, and then $K_i=\{c_i,d_i\}$.
+
+\begin{definition}[holdings, scores and claims]\label{def:hold}
+A \emph{middle pair} of $i$ is a pair in $R_i$ that is worth more than $a_i$ and is not safe. The pair $\{a,d\}$ is a middle pair only if also $b+d>a$. The \emph{holdings} of $i$ are the sets in the first column of the following table, and the second column gives their \emph{scores}. A \emph{claim} of $i$ at a holding $B$ is a set $T\subseteq R_i\setminus B$ that is worth more than $B$ and minimal with this property with respect to inclusion. If $\{g\}$ is a claim, then $i$ \emph{wants} $g$.
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+holding $B$ & score & claims at $B$\\
+\midrule
+$\emptyset$, $\{d\}$, $\{c\}$ & $0$, $1$, $2$ & every better single good\\
+$K_i$ if $i$ is mild & $3$ & $\{a\}$\\
+$\{b\}$ & $3$ & $\{a\}$, and also $\{c,d\}$ if $b<c+d$\\
+$\{a\}$ & $4$ & the pairs in $\{b,c,d\}$ worth more than $a$, or else $\{b,c,d\}$\\
+middle pair & $5$ & the other two relevant goods\\
+safe set & $6$ & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{definition}
+
+\noindent The last column follows from the definition of a claim, and Lemma~\ref{lem:claims} proves it. A pair $\{a,d\}$ that is not safe and has $b+d<a$ is not a holding. The condition $b+d>a$ allows an agent with the middle pair $\{a,d\}$ to give $a$ away for $b$. For the values $8,7,6,3$ the pairs $\{a,d\}$ and $\{b,d\}$ are middle pairs. For the values $10,8,6,1$ the pair $\{a,d\}$ is not a holding.
+
+A \emph{state} $Y$ gives every agent $i$ a holding $Y_i$ such that the holdings are pairwise disjoint. The goods in no holding are \emph{leftover}, and $J$ is their set. The claims of $i$ in $Y$ are the claims at $Y_i$. An agent is \emph{frozen} if its holding is a single wanted good. A frozen agent must not let its good go unless an agent that wants it receives it. A mild agent is \emph{low} if its score is less than $4$. Then it wants its top.
+
+An agent $x\ne i$ is a \emph{blocker} of a bundle $S$ of $i$ if $S$ strictly contains a claim of $x$. If there is no blocker, then $S$ is \emph{clean} for $i$. In other words, $S$ is clean for $i$ if it strictly contains no claim of an agent other than $i$.
+
+\begin{definition}[valid states]\label{def:valid}
+A state is \emph{valid} if the following holds.
+\begin{description}
+\item[(V1)] Every wanted good is the whole holding of some agent.
+\item[(V2)] Every holding is clean for its owner.
+\item[(V3)] The top of a low agent is the holding of a mild agent with the same top.
+\end{description}
+\end{definition}
+
+\noindent Condition (V1) is the condition on wanted goods in Section~\ref{sec:three}. Condition (V2) is only needed for holdings with three or more goods. Condition (V3) says that a good for which a low agent waits is held by an agent that may go down for it.
+
+The following state is valid by Lemma~\ref{lem:exist}, and we call it the \emph{start state}. For every good that is the top of a mild agent, one mild agent with this top takes it. The other agents choose one after another, and each takes its best relevant good that is still there, or nothing.
+
+In a valid state we use the following names. They depend on the whole state, so they can change after every trade.
+\begin{itemize}
+\item A \emph{small} agent is not frozen, has a claim and has at most one good. A \emph{soft} agent is a small mild agent that holds $\{b_i\}$. Its claims are $\{a_i\}$ and $K_i$.
+\item A \emph{lazy} agent is a mild agent that holds $K_i$. Its only claim is $\{a_i\}$.
+\item A \emph{middle} agent $q$ holds a middle pair. Its only claim is $E_q=R_q\setminus Y_q$. Its \emph{key good} $t_q$ is the best good of $E_q$.
+\item A \emph{leader} is a mild agent $z$ that holds $\{a_z\}$ such that some low agent has the same top. Its \emph{key good} is $t_z=b_z$.
+\end{itemize}
+
+\subsection{Offers, Pointers and Full Agents}\label{sec:offers}
+
+A state can \emph{finish} if all leftover goods can be added to the holdings such that every bundle is clean for its owner. The allocation is then \efxz{} by Lemma~\ref{lem:exist}. To find out whether a state can finish, we give the leftover goods to one agent after another. An agent $m$ that has been treated is called \emph{loaded}, and we record the following for it.
+\begin{itemize}
+\item It has a blocker $x_m$ and an \emph{offer} $T_m\subseteq Y_m\cup J$, which is a claim of $x_m$. It \emph{points} to $x_m$.
+\item It \emph{stores} a set of leftover goods, which are set aside for its bundle.
+\end{itemize}
+The leftover goods that nobody stores form the \emph{pile} $Z$. A frozen agent points to an agent that wants its good, and this is a low agent with this top if there is one. These pointers stay fixed as long as the state does not change. An agent $x$ \emph{reaches} an agent $y$ if the pointers lead from $x$ to $y$ or if $x=y$.
+
+An agent $v$ with two goods can be \emph{full} with the blocker $x$ and the offer $T$ if $T$ consists of $Y_v$ and at most one leftover good that no other full agent stores. Such an agent can store the leftover good of its offer. The set of full agents is $F$. Let $W$ be the set of all leaders and of all middle agents that are not full. The blocker of a full middle agent may not be in $W$, and the offer of a full lazy agent has to have three goods. The number of full agents counts in our measure, and Definition~\ref{def:full} gives the exact conditions.
+
+The agents $w\in W$ are the ones that accept their key good $t_w$ alone. If $w$ is a leader, it falls to $\{b_w\}$. If $w$ is a middle agent, it receives by half, which means that it keeps a good $p$ of its pair that it does not give, and its new holding is $\{t_w,p\}$. If it gives no good of its pair, then $p$ can be either one. A loaded agent whose blocker is in $W$ can be \emph{released}. Then it gives only the key good of its blocker.
+
+A \emph{trade} is a ring of agents in which every agent gives a set to the next one. Except in the cases that Table~\ref{tab:imp} names, every agent gives its \emph{gift} to the agent to which it points. The gift of a frozen agent is its good, the gift of a released agent $m$ is $\{t_w\}$ with $w=x_m$, and the gift of any other loaded agent $m$ is $T_m$. The new holding of an agent is the set that it receives, except if it receives by half. All other goods of the ring become leftover.
+
+\subsection{The Algorithm}\label{sec:steps}
+
+An \emph{improvement} is a new valid state with a larger total score, or one with the same total score and more full agents, or one with the same total score, equally many full agents and fewer lazy agents. Table~\ref{tab:imp} lists all improvements that we need. Algorithm~\ref{alg:main} tries to finish the current state, and the lines with a row number say which improvement it makes if this fails.
+
+\begin{table}[!t]
+\caption{All improvements. In Rows~\ref{row:ring} to~\ref{row:kf} the pointers lead from the first agent to the last one, and every agent before the last one gives its gift to the next one. The table names these two agents and says what the last one gives to the first one. The column with the lines refers to Algorithm~\ref{alg:main}.}\label{tab:imp}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.595\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\toprule
+row & change & lines & proof\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The total score rises, and no agent is full afterwards.}}\\
+\improw{row:own} & One agent $m$ alone changes its holding to $T$. & \ref{al:alone} & Lemma~\ref{lem:own}\\
+\improw{row:ring} & The pointers of frozen, full and small agents close a ring. Any agent of the ring is the first one, and the last agent gives its gift. & \ref{al:ringa}, \ref{al:ringb} & Lemma~\ref{lem:first}\\
+\improw{row:pilef} & The first agent is a frozen agent $x$ with a claim $T$ on the pile. The last agent is the first one after $x$ that is not frozen. It gives only $T$ to $x$. & \ref{al:pila}, \ref{al:pilb} & Lemma~\ref{lem:pile}\\
+\improw{row:piles} & The first agent is a loaded soft agent $x$ with $K_x$ on the pile. The last agent is the one at which the pointers from $x$ end. It gives $K_x$ to $x$. & \ref{al:pila}, \ref{al:pilb} & Lemma~\ref{lem:pile}\\
+\improw{row:v} & The first agent is the blocker $x$ of $v$, and $x$ reaches $v$. The last agent is $v$. It gives $T$ to $x$, or only $\{t_x\}$ if $v$ is a middle agent with $Y_v\subseteq T$. & \ref{al:xv} & Prop.~\ref{prop:step}, Step~2\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The total score rises, and no agent is full afterwards, or it stays the same.}}\\
+\improw{row:lead} & The first agent is a leader $w$ whose key good $b_w$ is leftover. The last agent is the one at which the pointers from $w$ end. It gives $\{b_w\}$ to $w$. If the total score stays the same, then all full agents stay full, and there are fewer lazy agents. & \ref{al:lead} & Lemma~\ref{lem:key}\\
+\improw{row:kf} & The first agent is a leader $f$ that is the blocker of a released agent. The offer $T$ of $v$ to $x$ has three goods and contains $K_f$. The last agent is $v$. It gives $K_f$ to $f$. If the total score stays the same, then all full agents stay full, and $f$ becomes full with the blocker $x$ and the offer $T$. & \ref{al:kf} & Lemma~\ref{lem:spare}\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The state stays the same, and one more agent is full.}}\\
+\improw{row:full} & The middle agent $v$ becomes full with the blocker $x$ and the offer $T$. & \ref{al:becomes} & Prop.~\ref{prop:step}, Step~1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The algorithm and the proof are the same.} The proof takes a valid state with the largest total score, among these one with as many full agents as possible, and among these one with as few lazy agents as possible. It supposes that this state cannot finish, and it reaches a contradiction. This is the same as running Algorithm~\ref{alg:main}. The proof goes through the phases in the same order. Wherever it says that something contradicts the choice of the state, the algorithm makes the improvement in the matching row of Table~\ref{tab:imp}. In a state with the largest measure no improvement is possible, so there the algorithm can only finish. We use the largest measure in the proof because then we need not follow what happens after an improvement. Section~\ref{sec:algo} explains why the improvements also work in all other valid states.
+
+\begin{algo}{An \efxz{} allocation for four relevant goods}\label{alg:main}
+\head{\emph{Improve by Row $k$} means to make the change in Row $k$ of Table~\ref{tab:imp} and to go back to line~\ref{al:alone}. All pointers and stores are then forgotten. If the total score rises, then $F$ becomes empty, and otherwise the full agents keep their blockers and offers.}
+\head{\emph{Whole claims instead of halves.} If some agents receive by half in a trade and the total score does not rise, then each such agent $q$ receives all of $E_q$ from the same giver instead of $\{t_q\}$, and its new holding is $E_q$. This raises the total score.}
+\head{\emph{Finish with $i$} means that $i$ gets the whole pile if nothing else is said, that every agent keeps its holding and the goods that it stores, and that the algorithm stops.}
+\aline{0}{al:start}{Make the reduction of Lemma~\ref{lem:reduce}. Take the start state and let $F=\emptyset$.}
+\head{\textbf{Phase 1. One agent alone}}
+\aline{0}{al:alone}{\textbf{If} an agent $m$ that is not frozen has a holding $T\subseteq Y_m\cup J$ that has a higher score than $Y_m$ and is clean for $m$, \textbf{then} improve by Row~\ref{row:own}.}
+\head{\textbf{Phase 2. Full agents and small agents}}
+\aline{0}{al:full}{Every frozen agent points to an agent that wants its good. Every full agent points to its blocker and stores the leftover good of its offer if there is one.}
+\aline{0}{al:ringa}{\textbf{If} the pointers close a ring, \textbf{then} improve by Row~\ref{row:ring}.}
+\aline{0}{al:while}{\textbf{While} there is a small agent $m$ that is not loaded, \textbf{do} the following.}
+\aline{1}{al:prec}{Let $X=Y_m\cup Z$. As long as $X$ strictly contains $K_j$ for a soft agent $j\ne m$ that is not loaded, let one such $j$ take one good of $K_j\cap J$ from $X$.}
+\aline{1}{al:fina}{\textbf{If} $X$ is clean for $m$, \textbf{then} finish with $m$, who gets $X$, and every $j$ keeps the good that it took.}
+\aline{1}{al:ta}{Among the claims of the agents other than $m$ that $X$ strictly contains, take a minimal one $T$. If $m$ is soft and $K_m\subseteq X$, choose $T$ strictly inside $\{b_m,c_m,d_m\}$. Let $x\ne m$ be an agent with the claim $T$.}
+\aline{1}{al:pila}{\textbf{If} $T\cap Y_m=\emptyset$, \textbf{then} improve by Row~\ref{row:pilef} if $x$ is frozen and by Row~\ref{row:piles} if not. In the second case $x$ is soft and loaded, and $T=K_x$.}
+\aline{1}{al:loada}{Load $m$ with the blocker $x$ and the offer $T$, and let it store $T\cap J$. All other goods of $X$ and the goods taken in line~\ref{al:prec} go back to the pile.}
+\aline{1}{al:ringb}{\textbf{If} the pointers close a ring, \textbf{then} improve by Row~\ref{row:ring}.}
+\head{\textbf{Phase 3. Lazy agents and middle agents}}
+\aline{0}{al:none}{\textbf{If} every lazy agent and every middle agent is loaded, \textbf{then} finish with any agent. No agent has a claim in this case, since otherwise the pointers would close a ring.}
+\aline{0}{al:first}{Let $v$ be a lazy agent or a middle agent that is not loaded. }
+\aline{0}{al:loop}{\textbf{Repeat} the following.}
+\aline{1}{al:take}{Let $v$ take goods from the pile one after another until its bundle has a blocker. \textbf{If} $v$ takes the whole pile and there is no blocker, \textbf{then} finish with $v$.}
+\aline{1}{al:tb}{Let $A$ be the set of the goods that $v$ has taken, and let $g$ be the last one. Among the claims of the agents other than $v$ that $Y_v\cup A$ strictly contains, take a minimal one $T$. Let $x\ne v$ be an agent with the claim $T$.}
+\aline{1}{al:pilb}{\textbf{If} $T\cap Y_v=\emptyset$, \textbf{then} improve as in line~\ref{al:pila}.}
+\aline{1}{al:becomes}{\textbf{If} $v$ is a middle agent, $Y_v\subseteq T$ and $x\notin W$, \textbf{then} improve by Row~\ref{row:full}.}
+\aline{1}{al:kf}{\textbf{If} $T$ has three goods and contains $K_f$ for a leader $f$ that is the blocker of a released agent, and if it is not true that $v$ is a middle agent with $Y_v\subseteq T$, \textbf{then} improve by Row~\ref{row:kf}. If there are several such leaders, let $f$ be the one from which the pointers reach $v$ in the fewest steps.}
+\aline{1}{al:xv}{\textbf{If} $x$ reaches $v$, \textbf{then} improve by Row~\ref{row:v}.}
+\aline{1}{al:loadc}{Load $v$ with the blocker $x$ and the offer $T$, and let it store $A\setminus\{g\}$.}
+\aline{1}{al:w}{Follow the pointers from $v$. Let $w$ be the first agent of $W$ after $v$, and let $m$ be the agent before $w$.}
+\aline{1}{al:lead}{\textbf{If} $w$ is a leader and $b_w$ is leftover, \textbf{then} improve by Row~\ref{row:lead}.}
+\aline{1}{al:rel}{Release $m$. \textbf{If} $m\ne v$, \textbf{then} $m$ puts all goods that it stores back on the pile and stores $g$ instead.}
+\aline{1}{al:next}{Follow the pointers from $v$ to their end. The agent at the end is the new $v$.}
+\end{algo}
+
+
+\paragraph{Why the algorithm stops.} Every improvement raises the total score, or it keeps the total score and raises the number of full agents, or it keeps both and lowers the number of lazy agents. By Section~\ref{sec:algo} there are fewer than $(6n+1)(n+1)n$ improvements. Between two improvements every pass of a loop loads one more agent, so there are at most $n$ passes.
+
+\paragraph{Where the parts are proved.} Section~\ref{sec:trades} shows that trades which do not raise the total score have only a few kinds of agents. Phase~1 is Lemma~\ref{lem:own}. Phase~2 is Lemma~\ref{lem:first}, which also explains line~\ref{al:prec}. The loop of Phase~3 is Proposition~\ref{prop:step}. In that proof lines~\ref{al:take} to~\ref{al:becomes} are Step~1, line~\ref{al:xv} is Step~2, lines~\ref{al:w} and~\ref{al:rel} are Step~3, and the stored goods are checked in Step~4.
+
+\subsection{A Complete Run}\label{sec:run}
+
+\paragraph{Example 2.} In this run a small agent is released. Four agents share the goods $0$ to $7$. The run starts in the following state.
+\begin{center}\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+agent & goods & values & holding & kind & holding after the trade\\
+\midrule
+$1$ & $0,5,2,3$ & $8,4,3,2$ & $\{2,3\}$ & lazy & $\{0\}$\\
+$2$ & $0,1,2,4$ & $8,4,3,2$ & $\{1\}$ & soft & $\{2,4\}$\\
+$3$ & $1,5,6,7$ & $8,6,5,4$ & $\{5,6\}$ & middle & $\{1,6\}$\\
+$4$ & $0,5,7,3$ & $8,5,4,2$ & $\{0\}$ & leader & $\{5,7\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The goods $4$ and $7$ are leftover. No agent alone can improve, and no agent is full. Agent $4$ is frozen and points to agent $1$ or to agent $2$, which are both low and want good $0$. Suppose that it points to agent $1$.
+
+\emph{Phase 2.} Agent $2$ is the only small agent. If it takes the whole pile, then agent $3$ is a blocker with the claim $\{1,7\}$. So agent $2$ stores good $7$ and points to agent $3$.
+
+\emph{Phase 3, first pass.} We choose agent $1$ as the first $v$. With agent $3$ the algorithm would finish at once. If agent $1$ takes good $4$, then agent $2$ is a blocker with the claim $\{2,4\}$. The pointers lead from agent $1$ to agent $2$ and end at agent $3$. Agent $3$ is a middle agent with the key good $1$, so it is $w$, and agent $2$ is $m$. So agent $2$ is released. It puts good $7$ back and stores good $4$.
+
+\emph{Phase 3, second pass.} The next agent $v$ is agent $3$. If it takes good $7$, then agent $4$ is a blocker with the claim $\{5,7\}$. The pointers lead from agent $4$ over the agents $1$ and $2$ to agent $3$. So we improve by Row~\ref{row:v}. The gifts are as follows.
+\begin{center}\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+giver & receiver & gift & new holding & change of the score\\
+\midrule
+agent $3$ & agent $4$ & $\{5,7\}$ & $\{5,7\}$ & $+1$\\
+agent $4$ & agent $1$ & $\{0\}$ & $\{0\}$ & $+1$\\
+agent $1$ & agent $2$ & $\{2,4\}$ & $\{2,4\}$ & $0$\\
+agent $2$ & agent $3$ & $\{1\}$ & $\{1,6\}$, by half & $+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Without the release this would be no trade, because the offers of the agents $2$ and $3$ both contain good $7$.
+
+\emph{The end.} Good $3$ is leftover in the new state. In Phase~1 agent $4$ takes it, because $\{3,5,7\}$ is safe and has no blocker. Now no good is leftover, and the algorithm finishes with the allocation $\{0\}$, $\{2,4\}$, $\{1,6\}$, $\{3,5,7\}$. It is \efxz{}.
+
+\section{Holdings and Claims}\label{sec:hold}
+
+This section proves the facts about a single agent that Section~\ref{sec:defs} uses. An agent is \emph{balanced} if it has a relevant good and each of its relevant goods is worth less than all its other goods together.
+
+\begin{lemma}[reduction]\label{lem:reduce}
+It suffices to prove Theorem~\ref{thm:main} if $n\ge2$, every agent is balanced and has exactly four relevant goods, and different sets of relevant goods of an agent have different values.
+\end{lemma}
+
+\begin{proof}
+We use induction on $n$. If $n=1$, then the agent takes everything. Let $n\ge2$, and suppose that some agent $i$ is not balanced. If it has a relevant good $g$ that is worth at least all its other goods together, let $A=\{g\}$, and otherwise let $A=\emptyset$. By induction $M\setminus A$ has an \efxz{} allocation to the other agents. Give $A$ to $i$. Then $i$ envies nobody, and $A$ is empty after a good is removed.
+
+So let all agents be balanced. Then every agent has three or four relevant goods. We add goods that are worth nothing to anybody until there are at least four goods. This is allowed, since we may delete them from an \efxz{} allocation. We number the goods by $0,1,2,\dots$. For every agent $i$ we choose four goods that contain its relevant goods, so at most one of them is worth nothing to $i$, and we add $\varepsilon2^r$ to $v_i(g)$ if $g$ is one of them and has the number $r$. For small $\varepsilon>0$ different sets of these four goods get different values, and every strict inequality between two sums of values stays strict. So all agents stay balanced, and an \efxz{} allocation for the new values is one for the old values. \qed
+\end{proof}
+
+\noindent From now on we assume this, and we use the definitions of Section~\ref{sec:defs}. All sets of three relevant goods and the pairs $\{a,b\}$ and $\{a,c\}$ are safe, exactly one of $\{a,d\}$ and $\{b,c\}$ is safe, and sets with at most one good are not safe.
+
+\needspace{4\baselineskip}
+\begin{lemma}[claims]\label{lem:claims}
+Let $B$ and $B'$ be holdings of $i$.
+\begin{enumerate}
+\item Every claim at $\emptyset$, at $\{c\}$ or at $\{d\}$ is a single good. At $\{b\}$ the claims are $\{a\}$ and, if $b<c+d$, the pair $\{c,d\}$. At $\{a\}$ the claims are the pairs in $\{b,c,d\}$ worth more than $a$, or, if there is no such pair, only $\{b,c,d\}$. At $K_i$ the only claim is $\{a\}$. At a safe set there is none.
+\item Let $B$ be a middle pair. Then $E=R_i\setminus B$ is safe and the only claim at $B$. Let $t$ be the best good of $E$. For each $p\in B$ the pair $\{t,p\}$ is safe or a middle pair. If it is not safe for some $p\in B$ and $q$ is the other good of $B$, then $\{h,q\}$ is safe for all $h\in E$.
+\item Every claim $T$ at $B$ is a holding with at most three goods, and it has three goods only if $B=\{a\}$. The score of $T$ is larger than that of $B$, except if $i$ is mild, $B=\{b\}$ and $T=K_i$. In this case the scores are equal.
+\item Let the score of $B$ be at most that of $B'$, and let $T$ be a claim at $B'$. If $T\cap B=\emptyset$, then $T$ contains a claim at $B$. If $T$ is a single good, then $T$ is a claim at $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If a set is worth more than $\emptyset$, $c$ or $d$ and disjoint from it, then it contains a single good that is worth more. The other claims are read off, using $b<c+d<a$ for a mild agent.
+
+(b) No single good outside $B$ is worth more than $B$, but $E$ is, since $B$ is not safe. So $E$ is safe and the only claim. Let $a\in E$. Then $t=a$. The pairs $\{a,b\}$ and $\{a,c\}$ are safe. If $p=d$, then $b+d\ge v_i(B)>a$, so $\{a,d\}$ is safe or a middle pair. Now let $a\in B$. Then $B=\{a,d\}$ and $t=b$. The pair $\{b,a\}$ is safe, and $\{b,d\}$ is a middle pair, since $b+d>a$ by Definition~\ref{def:hold}. So if $\{t,p\}$ is not safe, then in both cases $p=d$ and $\{a,d\}$ is not safe. Hence $\{b,c\}$ is safe, and so is every pair in $\{a,b,c\}$. The goods $h$ and $q$ are in this set.
+
+(c) By (a) the claims at sets with at most one good are single goods that are better, pairs without $a$ worth more than $a$, $K_i$ at $\{b\}$ for a mild agent, and $\{b,c,d\}$ at $\{a\}$. The claim at $K_i$ is $\{a\}$, and by (b) the claim at a middle pair is safe.
+
+(d) If $v_i(B)\le v_i(B')$, then $v_i(T)>v_i(B)$. So $T$ contains a claim at $B$ if $T\cap B=\emptyset$. A single good that is worth more than $B$ is not in $B$, so it is a claim at $B$. Now let $v_i(B)>v_i(B')$. Then $B$ is worth more than $B'$ although its score is not higher. There is no claim at the safe sets, so $B'$ is not safe, and only two cases remain. If $B$ and $B'$ are different middle pairs, then $T=R_i\setminus B'$ has two goods and meets $B$. If $i$ is mild, $B=K_i$ and $B'=\{b\}$, then $T$ is $K_i$, which has two goods and meets $B$, or $\{a\}$, which is a claim at $B$. \qed
+\end{proof}
+
+\noindent The good $t$ in (b) is the key good of an agent that holds the middle pair $B$. By (b) this agent can accept the single good $t$ if it keeps one good of $B$.
+
+\section{States}\label{sec:states}
+
+States, valid states and the names of the agents are defined in Section~\ref{sec:defs}. Now we prove the basic facts about them.
+
+\begin{lemma}\label{lem:exist}
+\begin{enumerate}
+\item The start state is valid.
+\item Let $X$ be an allocation with $Y_i\subseteq X_i$ for all $i$ such that every $X_i$ is clean for $i$. Then $X$ is \efxz{}. If there is such an $X$, we say that $Y$ can \emph{finish}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) In the start state every good that an agent values more than its holding is the holding of another agent. This gives (V1). All holdings have at most one good and claims are not empty, which gives (V2), and (V3) is clear.
+
+(b) If $v_i(X_j\setminus\{h\})>v_i(X_i)$, then $X_j\setminus\{h\}$ is disjoint from $Y_i$ and worth more than $Y_i$. So it contains a claim of $i$, and $X_j$ strictly contains it. \qed
+\end{proof}
+
+\begin{lemma}[kinds of agents]\label{lem:kinds}
+Let $Y$ be a valid state.
+\begin{enumerate}
+\item If $m$ is not frozen, then no good of $Y_m\cup J$ is wanted. So every claim in $Y_m\cup J$ has at least two goods, and a set of at most two goods of $Y_m\cup J$ strictly contains no claim.
+\item The top of a low agent is the holding of a leader. Leaders are frozen.
+\item Every agent that has a claim is frozen, small, lazy or a middle agent. Lazy agents and middle agents are not frozen and have two goods.
+\item Leaders and middle agents want no good. Every claim of a leader $z$ contains $b_z$ and a good of $K_z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By (V1) a wanted good is not leftover and not in a holding with at least two goods. If $Y_m$ is a single good, it is not wanted since $m$ is not frozen. (b) The agent in (V3) is a leader, and its good is wanted. (c) A holding with at least two goods that is not safe is a middle pair or $K_i$. (d) For middle agents this is Lemma~\ref{lem:claims}(b). A claim of a leader $z$ is $\{b_z,c_z,d_z\}$ or a pair in this set that is worth more than $a_z$, and this pair is not $K_z$ since $z$ is mild. \qed
+\end{proof}
+
+\section{Trades}\label{sec:trades}
+
+This section describes trades and shows which of them keep the total score. A leader $x$ \emph{falls} if its holding changes to $\{b_x\}$ or $K_x$.
+
+\begin{lemma}[changes]\label{lem:change}
+Let $Y$ be a valid state, and let some agents change their holdings such that this gives a state $Y'$. Suppose that the following holds.
+\begin{description}
+\item[(E1)] If the score of $x$ drops, then $x$ is a leader that falls. If a leader $x$ falls to $\{b_x\}$, then no holding in $Y$ strictly contains $K_x$.
+\item[(E2)] If $g$ is wanted in $Y$, then $\{g\}$ is a holding in $Y'$. If $g$ is also the top of a low agent of $Y$, then $\{g\}$ is in $Y'$ the holding of a mild agent with the top $g$.
+\end{description}
+Then we have the following.
+\begin{enumerate}
+\item Every good that is wanted in $Y'$ is wanted in $Y$. Every top of a low agent of $Y'$ is the top of a low agent of $Y$.
+\item Let $m$ be an agent that is not frozen in $Y$, and let $S\subseteq Y_m\cup J$ be clean for $m$ in $Y$. If $S$ strictly contains a claim $T$ in $Y'$ of an agent $y\ne m$, then $y$ is a leader that falls to $\{b_y\}$, and $T=K_y$.
+\item If every new holding with three or more goods is clean for its owner in $Y'$, then $Y'$ is valid.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For agents whose score does not drop the first part is Lemma~\ref{lem:claims}(d). An agent whose score drops wants only its top in $Y'$. By (E1) it is a leader that falls, so a low agent wants this top in $Y$. An agent that is low in $Y'$ was low in $Y$ or is a leader that falls. This gives the second part.
+
+(b) By Lemma~\ref{lem:kinds}(a) no good of $S$ is wanted in $Y$, so none is wanted in $Y'$, and $|T|\ge2$. If the score of $y$ drops, then $y$ falls to $\{b_y\}$ and $T=K_y$, since $K_y$ has no claim with two goods. If the score of $y$ does not drop, then $T$ contains a claim of $y$ in $Y$ by Lemma~\ref{lem:claims}(d), since $S$ is disjoint from $Y_y$. So $S$ is not clean for $m$ in $Y$, a contradiction.
+
+(c) Conditions (V1) and (V3) follow from (a) and (E2). Suppose that a holding in $Y'$ strictly contains a claim of another agent. By (V1) this claim has at least two goods, so the holding has at least three goods and is an old one. This contradicts (b) and (E1). \qed
+\end{proof}
+
+\noindent \emph{From now on $Y$ is a valid state with the largest total score.} There is one, since there are finitely many states.
+
+\needspace{6\baselineskip}
+\begin{lemma}[one agent alone]\label{lem:own}
+\begin{enumerate}
+\item Let $m$ be an agent that is not frozen, and let $T\subseteq Y_m\cup J$ be a holding of $m$ with a higher score than $Y_m$. Then $T$ has at least three goods and is not clean for $m$.
+\item If $q$ is a middle agent, then $t_q\notin J$. If $\{t_q,p\}$ is not safe for some $p\in Y_q$, then even $E_q\cap J=\emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Otherwise let $m$ change to $T$. The old holding of $m$ is not a single wanted good, so (E2) holds, and (E1) and the assumption of Lemma~\ref{lem:change}(c) are clear. So the total score rises, a contradiction. (b) If $\{t_q,p\}$ is safe for all $p\in Y_q$, then $t_q\in J$ contradicts (a). If it is not safe for some $p$, then every $h\in E_q\cap J$ contradicts (a), since by Lemma~\ref{lem:claims}(b) $\{h,q'\}$ is safe for the other good $q'$ of $Y_q$. In this case $t_q\notin J$ as well. \qed
+\end{proof}
+
+\begin{definition}[trades]\label{def:trade}
+A \emph{trade} is a ring of $r\ge2$ different agents $y_1,\dots,y_r$ in which $y_i$ gives a set to $y_{i+1}$ for all $i<r$ and $y_r$ gives a set to $y_1$. The following has to hold.
+\begin{description}
+\item[(T1)] A frozen agent gives its holding $\{g\}$ to an agent that wants $g$. If there is a low agent with the top $g$, then the receiver is such an agent. Any other agent $y$ gives a subset of $Y_y\cup J$. All sets that are given are pairwise disjoint.
+\item[(T2)] Every agent $x$ of the trade receives its set $G$ in one of three ways.
+\begin{itemize}
+\item It receives \emph{in full} if $G$ is a claim of $x$. Its new holding is $G$.
+\item It receives \emph{by half} if $x$ is a middle agent, $G=\{t_x\}$, the giver $y$ satisfies $E_x\subseteq Y_y\cup J$, and $x$ itself gives at most one good of $Y_x$. Its new holding is $\{t_x,p\}$, where $p\in Y_x$ is a good that $x$ does not give.
+\item It \emph{falls} if $x$ is a leader and $G$ is $\{b_x\}$ or $K_x$. Its new holding is $G$.
+\end{itemize}
+\item[(T3)] A set of three goods that is given strictly contains no claim of an agent other than its giver.
+\item[(T4)] If a leader $x$ falls to $\{b_x\}$, then no set that is given and no holding in $Y$ strictly contains $K_x$.
+\end{description}
+\end{definition}
+
+\noindent An agent that is not frozen may also give only leftover goods. Then it lets its own holding go. In the trade of Example~2 in Section~\ref{sec:run} one agent receives by half and the others receive in full, and in Examples~3 and~4 leaders fall.
+
+\begin{lemma}[trades keep the state valid]\label{lem:tradevalid}
+Let the agents of a trade take their new holdings. Then \textup{(E1)} and \textup{(E2)} hold, so Lemma~\ref{lem:change} applies, and the new state is valid.
+\end{lemma}
+
+\begin{proof}
+The new sets are holdings by Lemma~\ref{lem:claims}(b),(c), and they are pairwise disjoint by (T1). We check the assumptions of Lemma~\ref{lem:change}. Condition (E1) holds by Lemma~\ref{lem:claims}(b),(c) and (T4).
+
+(E2) Let $g$ be wanted in $Y$ and $\{g\}=Y_y$. Then $y$ is frozen. If $y$ is in the trade, it gives $\{g\}$ to an agent $x$ that wants $g$. So $x$ is no middle agent and no leader, it receives in full, and its new holding is $\{g\}$. If $g$ is the top of a low agent, then $x$ is mild with the top $g$ by (T1). If $y$ is not in the trade and $g$ is the top of a low agent, then $y$ is the agent in (V3).
+
+(c) Let $x$ receive a set $G$ of three goods, and suppose that $G$ strictly contains a claim $T$ in the new state $Y'$ of an agent $y\ne x$. The giver of $G$ is not frozen, since it gives three goods, and $G$ is clean for it in $Y$ by (T3). By Lemma~\ref{lem:change}(b) and (T4) $y$ is the giver. No good of $G$ is wanted in $Y'$, so $T\subseteq Y_y\cup J$ is a holding of $y$ with two goods. By Lemma~\ref{lem:own}(a) its score is at most that of $Y_y$. Since $y$ is not frozen, it does not fall, so the score of $T$ is also at most that of $Y'_y$. But $T$ is a claim at $Y'_y$. So by Lemma~\ref{lem:claims}(c) $Y'_y=\{b_y\}$, and $T$, $Y_y$ and $Y'_y$ have the same score. Since $y$ is in the trade, it has received the claim $\{b_y\}$ at $Y_y$, and by Lemma~\ref{lem:claims}(c) this raises its score, a contradiction. \qed
+\end{proof}
+
+\begin{lemma}[score of a trade]\label{lem:trade}
+Every trade keeps the total score, and every agent of a trade is of one of the following kinds.
+\begin{enumerate}
+\item A leader that falls.
+\item A soft or lazy agent that receives its top from a leader that falls.
+\item A soft agent $x$ that receives $K_x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{The changes of the scores.} A leader that falls loses $1$. It is frozen, and it gives its holding to a low agent with the same top. This agent gains at least $1$, and it gains exactly $1$ only if it had $\{b\}$ or $K$. We take each leader that falls together with the next agent. Every other agent gains at least $0$. If it gains $0$, then by Lemma~\ref{lem:claims}(c) it receives $K_x$ at $\{b_x\}$, or it receives by half and its new holding is not safe. So a trade does not lower the total score. By the choice of $Y$ it does not raise it either, so all these sums are zero.
+
+\emph{The kinds.} It follows that every agent of the trade is a leader that falls, or it receives its top from such a leader and had $\{b\}$ or $K$, or it receives $K_x$ at $\{b_x\}$, or it receives by half and its new holding is not safe. If an agent with the holding $\{b_x\}$ were frozen, it would give $\{b_x\}$ to an agent that wants this good, and this agent would be of none of these kinds. So such an agent is soft. It remains to show that nobody receives by half.
+
+\emph{Nobody receives by half.} Suppose that some agents do. Let $x$ be one of them with the giver $y$. Its new holding is not safe, so $E_x\cap J=\emptyset$ by Lemma~\ref{lem:own}(b), and hence $E_x\subseteq Y_y$. By what we have shown, $Y_y$ has at most two goods. So $Y_y=E_x$, and $y$ is lazy or receives by half itself. Now change the trade, and let every agent $x$ that receives by half receive $E_x$ instead, which is the whole holding of its giver. A giver that received by half now receives in full, so it may give its whole holding. The changed sets have two goods, so (T3) and (T4) still hold, and this is again a trade. But now $x$ gains $1$, since $E_x$ is safe. This contradicts what we have shown. \qed
+\end{proof}
+
+\noindent We use two consequences. No middle agent is in a trade. An agent that receives in full a set of at least two goods is soft and receives $K_x$.
+
+For every frozen agent $y$ we fix an agent $\sigma(y)$ to which it can give its good by (T1). This is the agent to which $y$ \emph{points}.
+
+\section{Offers and the Small Agents}\label{sec:load}
+
+An agent with two goods is easy to handle if it can store its whole offer. We treat such agents first.
+
+\begin{definition}[full agents]\label{def:full}
+A \emph{full system} is a set $F$ of lazy agents and middle agents with an agent $x_m\ne m$ and a claim $T_m$ of $x_m$ for every $m\in F$ such that the following holds.
+\begin{description}
+\item[(F1)] The set $T_m$ is $Y_m$ or $Y_m\cup\{e_m\}$ with $e_m\in J$, and it is clean for $m$. The goods $e_m$ of different agents are different.
+\item[(F2)] If $m$ is lazy, then $T_m$ has three goods. If $m$ is a middle agent, then $x_m$ is not a leader, and $x_m$ is not a middle agent outside $F$.
+\end{description}
+\end{definition}
+
+\noindent \emph{Among the valid states with the largest total score we now choose $Y$ and a full system $F$ such that $|F|$ is as large as possible, and among these choices one with as few lazy agents as possible.} So all results of Section~\ref{sec:trades} hold for $Y$. \emph{We suppose that $Y$ cannot finish}, and we look for a contradiction. The agents in $F$ are called \emph{full}. Let $W$ be the set of all leaders and of all middle agents that are not full. An agent $w\in W$ accepts its key good $t_w$ alone, since it can fall to it or receive it by half. By (F2) the agent $x_m$ of a full middle agent $m$ is not in $W$.
+
+We hand out the leftover goods to one agent after another as in Section~\ref{sec:offers}. The next definition collects what is true for the loaded agents at any time of the algorithm. The conditions have the following purpose. By (L1) and (L2) the agents can give away their offers at the same time. By (L4) a released agent can give away the key good of its blocker, and if this blocker is a leader, no gift strictly contains the third and the fourth good of it. Conditions (L3) and (L5) concern the soft agents. A soft agent $x$ that receives $K_x$ gains nothing, so a ring in which the last agent gives $K_x$ to $x$ might not raise the total score. With (L3) and (L5) we show in Lemma~\ref{lem:land} that in such a ring another agent offers $K_x$ to $x$ already. Then $K_x$ is not left for the last agent, and the ring cannot occur.
+
+\begin{definition}[loadings]\label{def:load}
+A \emph{loading} consists of a set of \emph{loaded} agents, which are small, lazy or middle agents. Some of them are \emph{released}. Every loaded agent $m$ has a \emph{blocker} $x_m\ne m$ and an \emph{offer} $T_m\subseteq Y_m\cup J$, which is a claim of $x_m$ and meets $Y_m$. The set $T_m\cap J$ is the \emph{cost} of $m$. If $m$ is not released and $x_m$ is soft, then $m$ \emph{lands on} $x_m$. The following has to hold.
+\begin{description}
+\item[(L1)] Every offer $T_m$ is clean for $m$. The costs of the loaded agents that are not released are pairwise disjoint.
+\item[(L2)] All full agents are loaded and not released, with $x_m$ and $T_m$ from the full system. If a middle agent $m\in W$ is loaded and not released, then $|T_m\cap Y_m|=1$.
+\item[(L3)] The small agents are loaded one after another. If the blocker of a small agent is soft, then it was loaded before this agent.
+\item[(L4)] If $l$ is released, then its blocker $w$ is in $W$ and $t_w\in Y_l$. If $w$ is a leader, then no offer of a loaded agent that is not released strictly contains $K_w$.
+\item[(L5)] If there are released agents, then they all lie on one walk, as defined below, that begins at an agent $v_1$ that is not soft. If a released agent on this walk is soft, then the agent before it lands on it. If that agent is soft too, then the agent before it lands on it, and so on until we come to an agent that is not soft.
+\end{description}
+\end{definition}
+
+\noindent If $m$ lands on $j$, then $T_m=K_j$, since $T_m$ has at least two goods by Lemma~\ref{lem:kinds}(a). The conditions do not depend on who stores which goods. Every loaded agent $m$ also stores a set $H_m\subseteq J$. These sets are pairwise disjoint, and the other leftover goods form the pile $Z$. For all other agents let $H_i=\emptyset$. We always demand the following.
+\begin{description}
+\item[(H1)] Every set $Y_i\cup H_i$ is clean for $i$.
+\item[(H2)] The cost of a loaded agent $m$ that is not released is disjoint from $Z$. If such an agent $m$ is small, then $H_m$ is its cost.
+\end{description}
+
+A loaded agent \emph{points} to its blocker, and frozen agents point as before. A \emph{walk} follows the pointers and stops at an agent that is neither loaded nor frozen. An agent \emph{reaches} itself and all other agents on the walk from it. Every agent to which somebody points has a claim. So by Lemma~\ref{lem:kinds}(c) a walk from an agent that has a claim ends at a small, lazy or middle agent that is not loaded, if it does not visit an agent twice. The \emph{gift} of a frozen agent is its holding, the gift of a released agent with the blocker $w$ is $\{t_w\}$, and the gift of any other loaded agent $m$ is $T_m$.
+
+\begin{lemma}[walks are trades]\label{lem:walk}
+Let $y_1,\dots,y_r$ be different agents such that $y_i$ points to $y_{i+1}$ for all $i<r$.
+\begin{enumerate}
+\item The gifts of $y_1,\dots,y_{r-1}$ satisfy \textup{(T1)} to \textup{(T4)} for the receivers $y_2,\dots,y_r$. If $y_r$ points to $y_1$, then the gifts of all these agents form a trade.
+\item Let $r\ge2$, let $y_r$ not be frozen, and let $y_r$ give a set $G\subseteq Y_{y_r}\cup J$ to $y_1$, which $y_1$ receives as in \textup{(T2)}. This is a trade if the following holds.
+\begin{itemize}
+\item The set $G$ is disjoint from the other gifts and satisfies \textup{(T3)}.
+\item If $y_1$ is a leader and $G=\{b_{y_1}\}$, then $y_1$ has a claim $T\subseteq Y_u\cup J$, for an agent $u$ with at most two goods, that is disjoint from all other gifts.
+\item If another leader $w$ receives $\{b_w\}$, then $G$ does not strictly contain $K_w$.
+\item If $y_r$ is a middle agent in $W$, then $G$ contains at most one good of $Y_{y_r}$.
+\end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(T1) The gift of a loaded agent $m$ that is not released is contained in $Y_m$ and its cost. The gift of any other agent is contained in its holding. So the gifts are disjoint by (L1).
+
+(T2) Only a released agent $l$ does not give a claim. If its blocker $w$ is a leader, then $w$ falls. Otherwise $w$ is a middle agent in $W$ and $E_w=T_l\subseteq Y_l\cup J$. Moreover $w$ gives at most one good of $Y_w$ by (L2), or because it is released, or by the last assumption in (b). So $w$ receives by half.
+
+(T3) This is (L1) for the gifts and an assumption for $G$.
+
+(T4) Let a leader $w$ fall to $\{b_w\}$. If $w$ receives $\{b_w\}$ from a released agent $l$, let $T=T_l$. Otherwise $w=y_1$, and we take $T$ from the second assumption in (b). In both cases $T$ contains a good of $K_w$ by Lemma~\ref{lem:kinds}(d). This good is leftover or in a holding with at most two goods. So no holding strictly contains $K_w$. No other gift does, by (L4) in the first case and since $T$ is disjoint from it in the second case. For $G$ in the first case this is the third assumption in (b). \qed
+\end{proof}
+
+\noindent In particular, if a walk returns to an agent, then the agents between the two visits form a ring, and their gifts make it a trade.
+
+\begin{lemma}[landing]\label{lem:land}
+\begin{enumerate}
+\item At most one loaded agent lands on a given soft agent $j$. None does if $K_j\subseteq J$, or if $K_j\subseteq Y_v\cup J$ for an agent $v$ that is not loaded.
+\item Suppose that a trade contains a loaded agent $m$ that is not released, and that every loaded agent of the trade gives its gift to its blocker. If $m$ is small or all small agents are loaded, then there are agents $m=l_0,l_1,\dots,l_k$ with $k\ge1$ such that each one before the last lands on the next one and $l_k$ is soft and released.
+\item Suppose that a trade consists of the whole walk from an agent, that every loaded agent of the trade gives its gift, and that the last agent gives a set to the first one. If $j$ is a loaded soft agent of the trade, then some agent is released, and the agent before $j$ on the walk in (L5) lands on $j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $m$ lands on $j$, then $K_j=T_m$ meets $Y_m$. So $K_j\not\subseteq J$, and $K_j\subseteq Y_v\cup J$ is impossible for $v\ne m$. If $m'$ also lands on $j$, then $K_j=T_{m'}\subseteq Y_{m'}\cup J$, a contradiction.
+
+(b) The blocker $x_m$ receives a claim of at least two goods. So by Lemma~\ref{lem:trade} it is soft, and $m$ lands on it. It is loaded by (L3) or by assumption. If it is not released, we repeat the argument with this small agent. By (L3) each of these small agents was loaded before the previous one, so we come to a released agent.
+
+(c) If $j$ is released, this is (L5). Otherwise (b) gives agents from $j$ to a released soft agent $l$ such that each one lands on the next one, and all of them are soft. By (a) at most one agent lands on each of them. So if we go back from $l$ on the walk in (L5), we meet the same agents and come to $j$, and the agent before $j$ lands on $j$. \qed
+\end{proof}
+
+\noindent The next lemma says that no claim lies in the pile, except for claims of soft agents that are not loaded yet.
+
+\begin{lemma}[pile]\label{lem:pile}
+Consider a loading in which no walk returns to an agent. Let $T\subseteq Z$ be a claim that strictly contains no claim of any agent. Then every agent $x$ with the claim $T$ is soft and not loaded, and $T=K_x$.
+\end{lemma}
+
+\begin{proof}
+Let $x$ be an agent with the claim $T$. No leftover good is wanted, so $|T|\ge2$. Suppose that $x$ is frozen. Follow the walk from $x$ up to the first agent $z$ that is not frozen, and let $z$ give $T$ to $x$. All gifts on this way are holdings of frozen agents, so this is a trade by Lemma~\ref{lem:walk}(b). By Lemma~\ref{lem:trade} $x$ is soft and hence not frozen, a contradiction. So $x$ is not frozen. By Lemma~\ref{lem:own}(a) the score of $T$ is not higher than that of $Y_x$, and by Lemma~\ref{lem:claims}(c) $x$ is soft and $T=K_x$.
+
+Suppose that $x$ is loaded. Now follow the whole walk from $x$, and let its last agent give $K_x$ to $x$. By (H2) $Z$ is disjoint from all gifts, and $K_x$ has only two goods. So this is a trade by Lemma~\ref{lem:walk}(b). By Lemma~\ref{lem:land}(c) some agent lands on $x$, and this contradicts Lemma~\ref{lem:land}(a). \qed
+\end{proof}
+
+\noindent The exception for soft agents that are not loaded does occur. In the proof of the next lemma the choice of $T$ takes care of it.
+
+Now we load the agents with at most one good. This is Phase~2 of Algorithm~\ref{alg:main}. It is the argument of Section~\ref{sec:three} with one precaution. By (L3) a small agent must not land on a soft agent that is not loaded yet.
+
+\begin{lemma}[small agents]\label{lem:first}
+There is a loading in which exactly the full agents and all small agents are loaded, nobody is released, and no walk returns to an agent.
+\end{lemma}
+
+\begin{proof}
+\emph{The full agents.} First load the full agents as in (L2), and let each of them store its cost. All conditions are clear. If a walk returned, we would have a ring in which nobody falls. By Lemma~\ref{lem:trade} all its agents would be soft. But they are frozen or full, a contradiction.
+
+\emph{The offer of a small agent.} Let $m$ be a small agent that is not loaded yet. Start with the bundle $Y_m\cup Z$. As long as it strictly contains $K_j$ for a soft agent $j\ne m$ that is not loaded, let one such $j$ take one good of $K_j\cap J$ from it. There is such a good since $|Y_m|\le1$, and each $j$ does this at most once. The two goods that $j$ has now are clean for $j$ by Lemma~\ref{lem:kinds}(a). Let $X$ be the rest of the bundle. By (H1) all other agents have clean bundles. Since $Y$ cannot finish, $X$ is not clean for $m$. Let $T$ be a minimal claim of an agent other than $m$ that $X$ strictly contains. If $m$ is soft and $K_m\subseteq X$, we choose $T$ strictly contained in the safe set $\{b_m,c_m,d_m\}$, which is possible by Lemma~\ref{lem:own}(a). Let $x\ne m$ be an agent with the claim $T$. If $x$ is soft, then $T=K_x$, and $x$ is loaded by the choice of $X$. After this choice the goods that were taken from the bundle for the agents $j$ go back on the pile.
+
+\emph{The offer meets $Y_m$.} Suppose that it does not. Then $T\subseteq Z$. Suppose that $T$ strictly contains a claim $T'$. Since $T$ is minimal, $T'$ is a claim of $m$. It has two goods, so it strictly contains no claim by Lemma~\ref{lem:kinds}(a). By Lemma~\ref{lem:pile} $m$ is soft and $T'=K_m$. But then $T$ has at most two goods by its choice, a contradiction. So $T$ strictly contains no claim, and by Lemma~\ref{lem:pile} $x$ is soft and not loaded. This is false, as we have just seen.
+
+\emph{Loading $m$.} Load $m$ with the blocker $x$ and the offer $T_m=T$, and let it store $T\cap J$. The conditions are clear. If a walk returned, we would have a ring that contains $m$ and its gift. This contradicts Lemma~\ref{lem:land}(b), since nobody is released. \qed
+\end{proof}
+
+\section{The Remaining Agents}\label{sec:main}
+
+It remains to load the lazy agents and middle agents that are not full. This is Phase~3 of Algorithm~\ref{alg:main}. Such an agent $v$ takes goods until its bundle has a blocker, so it can store all of these goods except the last one, which we call $g$. To make room for $g$ we look at the first agent $w\in W$ on the walk from $v$ after $v$. It accepts one good, so the agent before it is released and need not store its offer any more. Figure~\ref{fig:walk} shows this walk.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  ag/.style={draw, thick, circle, minimum size=8mm, inner sep=1pt},
+  st/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[ag] (v) at (0,0) {$v$};
+\node (p) at (1.9,0) {$\cdots$};
+\node[ag] (m) at (3.8,0) {$m$};
+\node[ag] (w) at (6.4,0) {$w$};
+\node (q) at (8.1,0) {$\cdots$};
+\node[ag, dashed] (e) at (9.8,0) {$v'$};
+\draw[st] (v) -- node[above]{$T$} (p);
+\draw[st] (p) -- (m);
+\draw[st] (m) -- node[above]{$\{t_w\}=Y_m$} (w);
+\draw[st] (w) -- (q);
+\draw[st] (q) -- (e);
+\node[below=1mm of v, align=center] {stores\\$A\setminus\{g\}$};
+\node[below=1mm of m, align=center] {released,\\stores $g$};
+\node[below=1mm of w, align=center] {first agent of\\$W$ after $v$};
+\node[below=1mm of e, align=center] {next agent\\to load};
+\end{tikzpicture}
+\caption{The walk from $v$ after Step~4 if the released agent $m$ is small. The arrows are the pointers, and the labels are gifts. The agents $w$ and $v'$ can be the same. If $m=v$, then $v$ itself is released, and $g$ stays on the pile. In Example~2 agent $1$ is $v$, agent $2$ is $m$ and agent $3$ is $w=v'$.}\label{fig:walk}
+\end{figure}
+
+If $w$ is a leader, then the release has a price. In a trade $w$ may fall to $\{b_w\}$, and then nobody may receive a set that strictly contains $K_w$, by (T4). But a later agent $v$ may have an offer that strictly contains $K_w$. We show that in this case $v$ can give $K_w$ to $w$, and that this keeps the total score and makes $w$ full. The first lemma says that the old full agents stay full.
+
+\begin{lemma}[full agents stay full]\label{lem:keep}
+Let a trade lead from $Y$ to the state $Y'$. Suppose that the following holds.
+\begin{itemize}
+\item No agent of $F$ is in the trade, and all sets that are given are disjoint from $T_m$ for all $m\in F$.
+\item Every soft agent $x$ of the trade receives $K_x$.
+\item If a leader $w$ falls to $\{b_w\}$, then no $T_m$ with $m\in F$ strictly contains $K_w$.
+\end{itemize}
+Then $F$ with the same agents $x_m$ and the same sets $T_m$ is also a full system of $Y'$.
+\end{lemma}
+
+\begin{proof}
+Let $m\in F$. Its holding does not change, and the good $e_m$, if there is one, is still leftover.
+
+\emph{The agent $x_m$ is not in the trade.} Suppose that it is. By Lemma~\ref{lem:trade} it is a leader that falls, or it is soft and receives $K_{x_m}$, or it is lazy. A lazy agent has no claim with two or more goods. In the other cases every claim of $x_m$ with two or more goods meets the set that $x_m$ receives, by Lemma~\ref{lem:kinds}(d) for a leader. So $T_m$ meets this set, against the first assumption. Hence $T_m$ is still a claim of $x_m$.
+
+\emph{Condition (F1).} By Lemma~\ref{lem:change}(b) and the third assumption $T_m$ is clean for $m$ in $Y'$.
+
+\emph{Condition (F2).} Let $m$ be a middle agent. The holding of $x_m$ does not change, so $x_m$ is no middle agent outside $F$. By Lemma~\ref{lem:change}(a) $x_m$ is a leader in $Y'$ only if it is one in $Y$. \qed
+\end{proof}
+
+\begin{lemma}[offers that contain $K_f$]\label{lem:spare}
+Consider a loading in which all full agents and all small agents are loaded and no walk returns to an agent. Let $v$ be a lazy agent or a middle agent that is not loaded and that is reached by all released agents. Let $T\subseteq Y_v\cup Z$ be a claim of an agent $x\ne v$ that is clean for $v$. If $v$ is a middle agent, let $Y_v\not\subseteq T$. Then $T$ does not strictly contain $K_f$ for a leader $f$ that is the blocker of a released agent.
+\end{lemma}
+
+\noindent In Algorithm~\ref{alg:main} the trade of the following proof is Row~\ref{row:kf}. Figure~\ref{fig:kf} shows it for the state in Example~4. The case that $v$ is a middle agent with $Y_v\subseteq T$ is not needed, because then $v$ will give only one good and nobody receives $T$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  ag/.style={draw, thick, circle, minimum size=8mm, inner sep=1pt},
+  st/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[ag] (f) at (0,0) {$2$};
+\node[ag] (l) at (3.1,0) {$3$};
+\node[ag] (w) at (6.2,0) {$6$};
+\node[ag] (v) at (9.3,0) {$7$};
+\draw[st] (f) -- node[above]{$\{0\}$} (l);
+\draw[st] (l) -- node[above]{$\{3\}$} (w);
+\draw[st] (w) -- node[above]{$\{10\}$} (v);
+\draw[st] (v) to[out=145,in=35,looseness=0.45] node[above]{$K_f=\{6,7\}$} (f);
+\node[below=1mm of f, align=center] {leader $f$,\\falls to $K_f$\\score $4\to3$};
+\node[below=1mm of l, align=center] {lazy, released,\\gets its top\\score $3\to4$};
+\node[below=1mm of w, align=center] {leader,\\falls to $\{b\}$\\score $4\to3$};
+\node[below=1mm of v, align=center] {lazy, is $v$,\\gets its top\\score $3\to4$};
+\end{tikzpicture}
+\caption{The trade in the proof of Lemma~\ref{lem:spare} for the state in Example~4. The labels at the arrows are the sets that are given. The offer of $v$ is $T=\{6,7,13\}$, and $x$ is agent $4$. After the trade agent $2$ holds $\{6,7\}$, good $13$ is leftover, and agent $2$ is full with the offer $T$.}\label{fig:kf}
+\end{figure}
+
+\begin{proof}
+Suppose that there are such leaders $f$. The walk in (L5) contains all released agents and hence their blockers, and it ends at $v$. Let $f$ be the last such leader on it. We need the last one because a later leader $y$ can fall to $\{b_y\}$ and then claims $K_y$, so $T$ must not strictly contain $K_y$.
+
+\emph{The trade.} Let $v$ give $K_f$ to $f$. With the walk from $f$ to $v$ this is a trade by Lemma~\ref{lem:walk}(b). The set $K_f\subseteq Y_v\cup Z$ has only two goods, and by (H2) it is disjoint from the other gifts. If $v$ is a middle agent, then $K_f$ contains at most one good of $Y_v$, since $Y_v\not\subseteq T$. Let $Y'$ be the new state. The agent $v$ is neither frozen nor soft, so by Lemma~\ref{lem:trade} it is lazy and holds $\{a_v\}$ in $Y'$. The agent $f$ is lazy in $Y'$. We show that in $Y'$ all agents of $F$ are still full and that $f$ can be full with $x_f=x$ and $T_f=T$.
+
+\emph{The old full agents.} We check the assumptions of Lemma~\ref{lem:keep}. Suppose that a full agent $m$ is in the trade. Since $v$ is not loaded, $m\ne v$. So the blocker of $m$ receives $T_m$ in full, and $T_m$ has two goods by Lemma~\ref{lem:trade}. By (F2) $m$ is a middle agent, against Lemma~\ref{lem:trade}. The sets that are given are disjoint from the offers of full agents by (L1) and (H2), and the third assumption is (L4). A soft agent $j$ of the trade is loaded and different from $f$. By Lemma~\ref{lem:land}(c) the agent before $j$ lands on $j$, so $j$ receives $K_j$. By Lemma~\ref{lem:keep} $F$ is a full system of $Y'$.
+
+\emph{The agent $x$ is not in the trade.} The claim $T$ of $x$ has three goods, so $x$ holds $\{a_x\}$. Suppose that $x$ is in the trade. By Lemma~\ref{lem:trade} it is a leader that falls, so it does not receive a claim. Only a released agent or $v$ gives a set that is not a claim of its receiver, and $v$ gives to $f$. So $x$ is the blocker of a released agent, also if $x=f$. By (L4) $b_x$ is in the holding of this released agent. But $b_x\in T\subseteq Y_v\cup Z$ by Lemma~\ref{lem:kinds}(d), and $v$ is not released, a contradiction.
+
+\emph{The new full agent.} So $T$ is still a claim of $x$. It has three goods, as (F2) demands for the lazy agent $f$. Hence $T=K_f\cup\{e\}$, and $e\in Y_v\cup Z$ is leftover in $Y'$ and in no $T_m$ with $m\in F$. It remains to show that $T$ is clean for $f$ in $Y'$. Suppose that $T$ strictly contains a claim $T'$ in $Y'$ of an agent $y\ne f$. If $y=v$, then $T'\subseteq Y_v\cup J$ is worth more than $a_v$ to $v$, and it has two goods. So it is a holding of $v$ with a higher score than $Y_v=K_v$, against Lemma~\ref{lem:own}(a). If $y\ne v$, then by Lemma~\ref{lem:change}(b) $y$ falls to $\{b_y\}$ and $T'=K_y$. So $y$ comes after $f$ on the walk, and it is the blocker of a released agent. This contradicts the choice of $f$.
+
+So $F\cup\{f\}$ is a full system of $Y'$. By Lemma~\ref{lem:trade} the total score of $Y'$ is that of $Y$. This contradicts the choice of $Y$ and $F$. \qed
+\end{proof}
+
+\noindent The next lemma is the only place where we use the third part of the measure, the number of lazy agents.
+
+\begin{lemma}[key good of a leader]\label{lem:key}
+Consider a loading in which all full agents and all small agents are loaded and no walk returns to an agent. Let $w$ be a leader such that no agent on the walk from $w$ is released. Let $T\subseteq Y_u\cup J$ be a claim of $w$, for an agent $u$ with at most two goods, that is disjoint from all gifts on this walk and from the offers of all full agents. Then $b_w$ is not leftover.
+\end{lemma}
+
+\begin{proof}
+Suppose that $b_w$ is leftover. The walk from $w$ ends at an agent $v'$ that is not loaded. Let $v'$ give $\{b_w\}$ to $w$. By Lemma~\ref{lem:kinds}(d) $T$ contains $b_w$ and a good of $K_w$. So $b_w$ is in no other gift, and this is a trade by Lemma~\ref{lem:walk}(b). By Lemma~\ref{lem:land}(b) it contains no loaded agent, since no agent on the walk is released. By Lemma~\ref{lem:trade} the agent after $w$ is soft or lazy. All soft agents are loaded, so it is lazy, and it is $v'$. So $w$ and $v'$ only exchange the goods $a_w$ and $b_w$, and the set $K_{v'}$ becomes leftover.
+
+The assumptions of Lemma~\ref{lem:keep} hold, since $T$ is disjoint from the offers of full agents and contains $b_w$ and a good of $K_w$. So $F$ is a full system of the new state. But the new state has the same total score and one lazy agent less than $Y$, against the choice of $Y$ and $F$. \qed
+\end{proof}
+
+\begin{proposition}\label{prop:step}
+Consider a loading in which all full agents and all small agents are loaded and no walk returns to an agent. Let $v$ be a lazy agent or a middle agent that is not loaded and that is reached by all released agents. Then we can load $v$ and change the released agents and the stored goods such that the new loading has the same properties. Again there is a lazy agent or a middle agent $v'$ that is not loaded and that is reached by all released agents.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1. An offer of $v$.} Add the goods of $Z$ to $Y_v$ one after another. At some point the bundle is not clean for $v$, since otherwise $Y$ can finish. Let $A\subseteq Z$ be the set of goods added until then, and let $g$ be the last one. Let $T\subseteq Y_v\cup A$ be a minimal claim of an agent other than $v$, and let $x\ne v$ be an agent with the claim $T$. Then $T$ is clean for $v$. By Lemma~\ref{lem:kinds}(a) it has at least two goods, and by (H2) it is disjoint from all gifts of loaded agents. The set $T$ need not contain $g$, since $Y_v$ with the goods before $g$ can itself be a claim.
+
+If $T\cap Y_v=\emptyset$, then the pile contains a claim. By Lemma~\ref{lem:pile} an agent with a minimal claim in the pile is soft and not loaded, but all soft agents are loaded. So $T$ meets $Y_v$.
+
+We say that $T$ \emph{covers the pair of $v$} if $v$ is a middle agent and $Y_v\subseteq T$. In this case $x\in W$. Otherwise we could add $v$ to $F$ with $x_v=x$ and $T_v=T$, since a good of $T\cap Z$ is in no offer of a full agent. This contradicts the choice of $F$.
+
+\emph{Step 2. The agent $x$ does not reach $v$.} Suppose that it does. If $T$ does not cover the pair of $v$, let $v$ give $T$ to $x$. By Lemma~\ref{lem:spare} and Lemma~\ref{lem:walk}(b) this is a trade. By Lemma~\ref{lem:trade} $x$ is soft and $T=K_x$. So $x$ is loaded, and by Lemma~\ref{lem:land}(c) some agent lands on it. This contradicts Lemma~\ref{lem:land}(a).
+
+If $T$ covers the pair of $v$, let $v$ give $\{t_x\}$ to $x$. Since $T$ is disjoint from all other gifts, this is a trade by Lemma~\ref{lem:walk}(b). It contains the middle agent $v$, against Lemma~\ref{lem:trade}.
+
+So $x$ does not reach $v$, and the walk from $x$ contains no released agent, since such an agent reaches $v$.
+
+\emph{Step 3. The agent that is released.} Load $v$ with the blocker $x$ and the offer $T$. By Step~2 no walk returns to an agent. The walk from $v$ ends at an agent $v'\ne v$ that is not loaded and hence is lazy or a middle agent in $W$. All loaded agents from $v$ on offer at least two goods, and a lazy agent claims only its top. So on this walk the agent before a lazy agent is frozen, and by Lemma~\ref{lem:kinds}(b) it is a leader. Hence $v'$ or the agent before it is in $W$, and there is an agent of $W$ after $v$. Let $w$ be the first one and $m$ the agent before $w$. Since $w$ wants no good by Lemma~\ref{lem:kinds}(d), $m$ is loaded. If $T$ covers the pair of $v$, then $w=x$ and $m=v$.
+
+\emph{Either $m=v$ or $m$ is small.} Suppose that $m\ne v$. By the choice of $w$ the agent before $m$ is no leader, so $m$ is not lazy. If $m$ is a middle agent, then it is full, since $m\notin W$, and then $w\notin W$ by (F2), a contradiction.
+
+\emph{The good $t_w$ is in $Y_m$.} Every claim of $w$ contains $t_w$, by Lemma~\ref{lem:kinds}(d) and since a middle agent $w$ has only the claim $E_w$. So $t_w\in T_m$. If $w$ is a middle agent, then $t_w\notin J$ by Lemma~\ref{lem:own}(b). If $w$ is a leader, we use the loading that we had before $v$ was loaded. The walk from $w$ to $v'$ contains neither $v$ nor $m$, so it is the same there, and by Step~2 no agent on it is released. By (L1) and (H2) $T_m$ is disjoint from the gifts on it and from the offers of full agents. So $b_w$ is not leftover by Lemma~\ref{lem:key} with $u=m$ and $T=T_m$.
+
+By Step~2 the agent $m$ was not released before. Now release $m$.
+
+\emph{Condition (L2).} If $v$ is not released, then $m\ne v$, so $T$ does not cover the pair of $v$.
+
+\emph{Condition (L4).} Let first $l$ be an agent that was released before, and let its blocker be a leader $f$. The only new offer is $T$. If $v$ is not released, then $T$ does not strictly contain $K_f$ by Lemma~\ref{lem:spare}. Now consider $m$. By (L1) and (H2) $T_m$ is disjoint from the other offers of loaded agents that are not released, and it contains a good of $K_w$ if $w$ is a leader. So none of these offers contains $K_w$.
+
+\emph{Condition (L5).} Take the walk that we had before, or the walk from $v$ if nobody was released. It now goes on from $v$ over $m$ to $v'$. The agent $m$ did not land on anybody, since $w$ is not soft. So nothing changes for the agents that were released before. Let $m$ be soft. Then $m\ne v$, and the agent before $m$ is not a leader by the choice of $w$. So it does not give $\{a_m\}$, and it lands on $m$. If it is soft, it is not $v$, and we repeat the argument. In the end we come to an agent that is not soft.
+
+\emph{Step 4. Who stores which goods.} Let $v$ store $A\setminus\{g\}$. If $m=v$, then $g$ stays on the pile. If $m$ is small, then $Y_m=\{t_w\}$. In this case $m$ puts all goods that it stores back on the pile and stores $g$ instead. Then (H1) holds for $m$ by Lemma~\ref{lem:kinds}(a), since $\{t_w,g\}$ has two goods, and for $v$ by the choice of $g$. For (H2) note that the goods that $m$ puts back are in no cost of an agent that is not released. If $v$ is not released, then $m$ is small, and the cost of $v$ is in $A$, which is disjoint from the new pile.
+
+All released agents reach $v$ and hence $v'$, which is not loaded. \qed
+\end{proof}
+
+\begin{proof}[of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:reduce} we may make the assumptions of Section~\ref{sec:defs}. Suppose that $Y$ and $F$ are chosen as in Section~\ref{sec:load} and that $Y$ cannot finish. Take the loading of Lemma~\ref{lem:first}.
+
+If there is a lazy agent or a middle agent that is not loaded, then Proposition~\ref{prop:step} loads one more, and after that there is such an agent again. There are only finitely many agents to load, so this cannot go on. Hence there is no such agent, and by Lemma~\ref{lem:kinds}(c) every agent that has a claim is loaded or frozen. If there is an agent with a claim, then the walk from it never ends, so it returns to an agent, a contradiction. If no agent has a claim, then one agent can take all leftover goods, and $Y$ can finish, a contradiction.
+
+So $Y$ can finish, and this gives an \efxz{} allocation by Lemma~\ref{lem:exist}. \qed
+\end{proof}
+
+\section{The Bound and Two Longer Runs}\label{sec:algo}
+
+\paragraph{The number of improvements.} The proof uses the choice of $Y$ and $F$ only to exclude the concrete changes in Table~\ref{tab:imp}. Algorithm~\ref{alg:main} also makes them in states without the largest measure, so we check that they are improvements there too. Lemma~\ref{lem:own} uses only Row~\ref{row:own}. So Lemma~\ref{lem:tradevalid} holds in every valid state in which Row~\ref{row:own} is not possible. In such a state the proof of Lemma~\ref{lem:trade} shows that a trade raises the total score, or that it can be changed as in the header of Algorithm~\ref{alg:main} such that it does, or that it keeps the total score and all its agents are of the three kinds in the lemma. In Sections~\ref{sec:load} and~\ref{sec:main} we apply this lemma only to one concrete trade at a time. If this trade keeps the total score, then the rest of the argument holds as it is written. For Rows~\ref{row:ring} to~\ref{row:v} it ends in a contradiction, so these trades, changed as in the header of Algorithm~\ref{alg:main} if somebody receives by half, always raise the total score. For Rows~\ref{row:lead} and~\ref{row:kf} it shows that the full agents stay full and that the number of lazy agents falls or $f$ becomes full. So Algorithm~\ref{alg:main} makes one of these changes whenever it cannot go on. It remains to count them.
+
+The total score is an integer between $0$ and $6n$, and $0\le|F|\le n$. If there is a lazy agent, then it is low, so there is a leader, which is not lazy. So the number of lazy agents is between $0$ and $n-1$. Hence the measure takes at most $(6n+1)(n+1)n$ values. So fewer than $(6n+1)(n+1)n$ improvements lead from any valid state to a state that can finish.
+
+\paragraph{Example 3.} In this run a middle agent is released, and a trade keeps the total score and makes an agent full. Five agents share the goods $0$ to $9$. The run starts in the following state.
+\begin{center}\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+agent & goods & values & holding & kind & bundle at the end\\
+\midrule
+$1$ & $9,1,2,8$ & $8,6,5,4$ & $\{1,2\}$ & middle & $\{1,2,4\}$\\
+$2$ & $0,1,6,7$ & $8,5,4,2$ & $\{0\}$ & leader & $\{3,6,7\}$\\
+$3$ & $0,2,3,4$ & $8,4,3,2$ & $\{3,4\}$ & lazy & $\{0\}$\\
+$4$ & $5,3,6,7$ & $8,4,3,2$ & $\{5\}$ & leader & $\{5\}$\\
+$5$ & $5,9,2,8$ & $8,5,4,2$ & $\{9\}$ & soft & $\{8,9\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The goods $6$, $7$ and $8$ are leftover. Agent $1$ cannot take good $8$ alone, since agent $5$ claims $\{2,8\}$. No other agent alone can improve, and no agent is full. Agent $2$ points to agent $3$, and agent $4$ points to agent $5$.
+
+\emph{Phase 2.} Agent $5$ is the only small agent. If it takes the pile, then agent $1$ is a blocker with the claim $\{8,9\}$. So agent $5$ stores good $8$ and points to agent $1$.
+
+\emph{Phase 3, first pass.} Let $v$ be agent $1$. It takes good $6$, and agent $2$ is a blocker with the claim $\{1,6\}$. Agent $2$ is a leader and accepts its key good $1$ alone. So $m=v$, and agent $1$ itself is released. Good $6$ goes back to the pile. The pointers from agent $1$ end at agent $3$.
+
+\emph{Phase 3, second pass.} Now $v$ is agent $3$. If it takes the goods $6$ and $7$, then agent $4$ is a blocker with the claim $\{3,6,7\}$. This set strictly contains $K_2=\{6,7\}$, and agent $2$ is the blocker of the released agent $1$. Agent $2$ points to agent $3$, so we improve by Row~\ref{row:kf}. Agent $2$ gives $\{0\}$ to agent $3$, and agent $3$ gives $\{6,7\}$ to agent $2$. Agent $2$ loses $1$ and agent $3$ gains $1$. The total score is the same, but now agent $2$ is full. Its offer to agent $4$ is $\{3,6,7\}$, and it can store good $3$.
+
+\emph{Why agent $4$ does not get the set.} The pointers also lead from agent $4$ over the agents $5$, $1$ and $2$ back to agent $3$. In this ring agent $2$ would receive only good $1$, and agent $4$ would receive $\{3,6,7\}$. This set strictly contains $K_2$, which agent $2$ claims at $\{1\}$. So (T4) fails, and the new state would not be valid.
+
+\emph{The end.} The goods $3$, $4$ and $8$ are leftover in the new state. Agent $3$ is now frozen and points to agent $2$, which is lazy and full. Agent $2$ stores good $3$, agent $5$ stores good $8$ as before, and agent $1$ can take good $4$. The allocation is \efxz{}.
+
+\paragraph{Example 4.} In this run Row~\ref{row:kf} uses a ring of four agents. The state is that of Example~3 with good $13$ in place of good $3$ for agent $4$ and with two more agents. Seven agents share the goods $0$ to $14$.
+\begin{center}\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+agent & goods & values & holding & kind & bundle at the end\\
+\midrule
+$1$ & $9,1,2,8$ & $8,6,5,4$ & $\{1,2\}$ & middle & $\{1,2,4\}$\\
+$2$ & $0,1,6,7$ & $8,5,4,2$ & $\{0\}$ & leader & $\{6,7\}$\\
+$3$ & $0,2,3,4$ & $8,4,3,2$ & $\{3,4\}$ & lazy & $\{0\}$\\
+$4$ & $5,13,6,7$ & $8,4,3,2$ & $\{5\}$ & leader & $\{5\}$\\
+$5$ & $5,9,2,8$ & $8,5,4,2$ & $\{9\}$ & soft & $\{8,9\}$\\
+$6$ & $10,3,11,12$ & $8,5,4,2$ & $\{10\}$ & leader & $\{3,11,12\}$\\
+$7$ & $10,2,13,14$ & $8,4,3,2$ & $\{13,14\}$ & lazy & $\{10,13,14\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The goods $6$, $7$, $8$, $11$ and $12$ are leftover. Agent $2$ points to agent $3$, agent $4$ to agent $5$, and agent $6$ to agent $7$. As in Example~3, agent $5$ stores good $8$ and points to agent $1$. Then agent $1$ takes good $6$, points to agent $2$ and is released.
+
+The next $v$ is agent $3$. If it takes good $11$, then agent $6$ is a blocker with the claim $\{3,11\}$. Agent $6$ is a leader and accepts its key good $3$ alone, so agent $3$ is released. The pointers end at agent $7$, which is the last $v$. If it takes the goods $6$ and $7$, then agent $4$ is a blocker with the claim $\{6,7,13\}$. This set has three goods and contains $K_2=\{6,7\}$, and agent $2$ is the blocker of the released agent $1$. So we improve by Row~\ref{row:kf}. Agent $7$ does not want the good of agent $2$, so these two agents alone cannot exchange their holdings as in Example~3. The ring in Figure~\ref{fig:kf} leads over the agents $3$ and $6$. The total score is the same, and agent $2$ becomes full.
+
+\emph{The end.} Agent $7$ is frozen until agent $6$ has taken its goods. In Phase~1 agent $6$ takes the goods $11$ and $12$. This raises the total score, so agent $2$ is no longer full and good $13$ is free. Now agent $7$ takes the goods $13$ and $14$. Then agent $5$ stores good $8$ again, and agent $1$ can take good $4$. The allocation is \efxz{}.
+
+\paragraph{The running time.} We count \emph{steps}. One step is one addition or comparison of two values, or one elementary operation on a good, an agent, a counter of absolute value at most $6n+m+1$, or a set of at most four goods. The elementary operations are reading, writing, tests for equality, membership and inclusion, adding or deleting a good of a set, taking the good of a set with the largest number, comparing the numbers of goods and agents, and adding and comparing counters. A bundle with more than four goods is given by marks on its goods and by a counter for their number. Here $m$ is the number of goods, which have the numbers $0,1,2,\dots$, and in this paragraph the letter $m$ never means an agent.
+
+\begin{theorem}\label{thm:time}
+Algorithm~\ref{alg:main} can be carried out such that it outputs an \efxz{} allocation of all goods after $O(n^5+n^3m)$ steps, for every table of values in which every agent has at most four relevant goods. If the reduction also replaces the goods outside all sets $Q_i$ by one good, where $Q_i$ is the set of the four goods that the reduction chooses for agent $i$, then $O(n^5+nm)$ steps suffice. The values are used only in line~\ref{al:start}, in $O(nm+n^2)$ additions and comparisons, and every sum that is formed has at most four terms from the table.
+\end{theorem}
+
+\noindent The bound needs no assumption on the size of the values. An addition or a comparison is one step whatever the values are, and no value other than these short sums is ever formed. In particular the number $\varepsilon$ of Lemma~\ref{lem:reduce} is never formed.
+
+The steps are those of a machine with finitely many registers and arrays. An array is indexed by an agent, by a good, by a counter, or by an agent together with a subset of its four goods. Every register and every cell of an array holds a value, an agent, a good, a counter or a set of at most four goods, and lists are linked through such cells. The elementary operations on counters are reading, writing, comparing two counters and adding one counter to another. Those on sets of at most four goods include taking the number of goods or the good with the largest number, and forming the union, the intersection or the difference of two sets if the result has at most four goods.
+
+\begin{proof}
+\emph{The reduction.} Comparing every value with zero gives the relevant goods in $O(nm)$ steps. The induction in the proof of Lemma~\ref{lem:reduce} becomes a loop. As long as at least two agents are left and one of them is not balanced for the goods that are left, this agent is removed with its set $A$. This is correct, since every removed agent is not balanced at the time when it is removed. One pass of the loop tests every agent with at most twelve additions and comparisons, so the loop takes $O(n^2)$ steps. If one agent is left, it takes all goods that are left. Otherwise we add one good that is worth nothing if only three goods are left, and we choose four goods $Q_i$ for every agent $i$ as in the proof of Lemma~\ref{lem:reduce}. This takes $O(n+m)$ steps.
+
+\emph{The perturbation.} For $S,S'\subseteq Q_i$ we write $S\succ_iS'$ if $v_i(S)>v_i(S')$, or if $v_i(S)=v_i(S')$, $S\ne S'$ and the good with the largest number in the symmetric difference of $S$ and $S'$ is in $S$. Let $\sigma(S)$ be the sum of $2^r$ over the numbers $r$ of the goods in $S$. The perturbed values of $S$ and $S'$ differ by
+\[
+v_i(S)-v_i(S')+\varepsilon\bigl(\sigma(S)-\sigma(S')\bigr).
+\]
+For small $\varepsilon>0$ this has the sign of $v_i(S)-v_i(S')$ if this number is not zero. Otherwise it has the sign of $\sigma(S)-\sigma(S')$, which is positive if and only if the largest good of the symmetric difference is in $S$. So for all small $\varepsilon>0$ the set $S$ is worth more than $S'$ for the perturbed values if and only if $S\succ_iS'$. The definitions of Sections~\ref{sec:defs} and~\ref{sec:offers} use the values only to compare two such sets of one agent. This is true for the order of the goods, for safe sets, mild agents, middle pairs, claims and key goods, and everything else is defined from these. So if we decide every comparison by $\succ_i$, the algorithm runs exactly as it runs for the perturbed values, and it is correct by Lemma~\ref{lem:reduce}. One comparison by $\succ_i$ takes $O(1)$ steps. It forms the two sums, and if they are equal it compares the largest goods of $S\setminus S'$ and $S'\setminus S$, where an empty set counts as smaller. For every agent we compute once the scores of its $16$ sets and the claims at every holding. This takes $O(1)$ steps for each agent, and from then on no value is used. The start state takes $O(n+m)$ steps.
+
+\emph{Merging.} Let $z$ be a good that is worth nothing to every agent that is left, and let an \efxz{} allocation give $z$ to an agent $k$. If $k$ gets more goods that are worth nothing to all these agents, the allocation is still \efxz{}. Indeed, if one of these goods is removed from the new bundle of $k$, the rest is worth as much to every agent as the old bundle without $z$. If another good $h$ of the old bundle is removed, the rest is worth as much as the old bundle without $h$. So all goods outside the sets $Q_i$ can be replaced by one of them. Then at most $4n+1$ goods are left. We keep them in a list, and every pass over the goods goes through this list.
+
+\emph{The work for one state.} We keep the owner of every good. For every agent we keep its score, its kind and its claims. By Lemma~\ref{lem:claims} these are at most four sets of at most three goods. For every good $g$ we keep the list $L(g)$ of all pairs $(x,T)$ such that $T$ is a claim of the agent $x$ and $g\in T$. After a change of the state all this is computed again in $O(n+m)$ steps. The pile is also kept as a doubly linked list through its goods, with a counter for its length and a mark on each of its goods, so that a good is added, deleted or taken in $O(1)$ steps. To find the claims of other agents that a bundle strictly contains, we test every claim of every agent in $O(n)$ steps. A claim with the fewest goods among them is minimal, since a proper subset has fewer goods, and we take such a claim wherever a line asks for a minimal one. Let $D$ be the set of three goods that line~\ref{al:ta} names. If the line asks for a claim strictly inside $D$, we take a claim with the fewest goods among those strictly inside $D$. It is still minimal among all claims that the bundle strictly contains, since a claim that is a proper subset of it has fewer goods and is strictly inside $D$ as well. Such a claim exists by the proof of Lemma~\ref{lem:first}. All other choices stay free. Following the pointers from an agent, finding a ring, and computing the new holdings and the change of the total score for a row of Table~\ref{tab:imp} take $O(n)$ steps each, since every gift has at most three goods. Writing a new state and forgetting the pointers and stores takes $O(n+m)$ steps, and so does handing out all goods when the algorithm finishes.
+
+\emph{One round.} A \emph{round} goes from line~\ref{al:alone} to the next improvement or to the end. Line~\ref{al:alone} tests at most $16$ holdings for every agent, which takes $O(n^2)$ steps. Lines~\ref{al:full} and~\ref{al:ringa} take $O(n+m)$ steps. Here a frozen agent with the good $g$ finds the agent to which it points among the pairs $(x,\{g\})$ of the list $L(g)$. Different frozen agents have different goods, and the lists $L(g)$ have at most $12n$ entries together, so the pointers of all frozen agents are found in $O(n)$ steps. A pass of the loop in line~\ref{al:while} takes $O(n)$ steps. In line~\ref{al:prec} one pass over the soft agents is enough, because the bundle only shrinks. The bundle $X$ is never written down, so a pass does not cost $|X|$ steps. A good is in $X$ if it is in $Y_m$, or if it is on the pile and no agent $j$ has taken it, and the number of goods of $X$ is $|Y_m|+|Z|$ minus the number of goods taken. So only the at most $n$ goods that are taken get a mark, and these marks are deleted in line~\ref{al:loada}. In line~\ref{al:ringb} a new ring contains the agent that was loaded last. In line~\ref{al:take} we test all claims after each of the first two goods. For a later good $g$ the old bundle is clean and has at least four goods. So a claim that the new bundle strictly contains must contain $g$, and we test only the claims in the list $L(g)$. Every good is taken from the list of the pile in $O(1)$ steps. The goods of $A$ are different and the lists $L(g)$ have at most $12n$ entries together, so lines~\ref{al:take} and~\ref{al:tb} take $O(n+|A|)$ steps. In line~\ref{al:kf} we follow the pointers from the first agent $v$ of Phase~3 to the current $v$. Every pass that goes on releases an agent, so the walk of (L5) begins at the first $v$. By (L5) and the part of the proof of Proposition~\ref{prop:step} on (L5), all released agents are on this walk, and each of them points to its blocker. So $f$ is the last leader on it with $K_f\subseteq T$ such that the agent before it is released. Hence a pass of the loop in line~\ref{al:loop} takes $O(n+|A|)$ steps.
+
+Each of the two loops has at most $n$ passes, since every pass loads one more agent. In a pass of the loop in line~\ref{al:loop} the agent $v$ stores all goods of $A$ except $g$. By the proof of Proposition~\ref{prop:step} the agent that is released is $v$ or a small agent, and a small agent puts at most two goods back. So the pile loses at least $|A|-2$ goods in every pass, and the sets $A$ of one round have at most $m+2n$ goods together. Hence a round takes $O(n^2+m)$ steps.
+
+\emph{The total.} There are fewer than $(6n+1)(n+1)n$ improvements, so there are at most that many rounds, and all rounds together take $O(n^3(n^2+m))$ steps. At the end the good that was added is deleted, the agent that has the merged good gets the goods that it replaces, and every removed agent gets its set $A$, in $O(n+m)$ steps. With the reduction this gives $O(n^5+n^3m)$ steps. After merging, every round has $m\le4n+1$, which gives $O(n^5+nm)$ steps. \qed
+\end{proof}
+
+\paragraph{A procedure with explicit constants.} The following procedure follows the phases of Algorithm~\ref{alg:main}, but it does not choose a change by Table~\ref{tab:imp}. It tries candidates and tests each of them from the definitions. In this paragraph the values are natural numbers, the letter $m$ is again the number of goods, and wherever there is a choice the agent, the good or the set that comes first is taken. Agents and goods are ordered by their numbers. The subsets of the relevant goods $a,b,c,d$ of an agent are ordered by their number of goods, and sets of the same size lexicographically in the order $a,b,c,d$. Among the claims of several agents with the fewest goods, the one that comes first is the first such claim of the first agent that has one.
+
+\emph{The reduction.} If no good is left, nothing remains to do. If one agent is left, it takes all goods that are left. Otherwise, if some agent has a good that is worth at least all its other goods together, then this agent takes this good and leaves, and the reduction starts again. This includes an agent for which every good is worth nothing. If there is no such agent, four goods that are worth nothing are added. For every agent the four best goods are found one after another, and among goods of the same value the one with the smallest number is better. If their old values are $x_1,x_2,x_3,x_4$ in this order, their new values are $16x_1+8$, $16x_2+4$, $16x_3+2$ and $16x_4+1$. These are the four relevant goods of the agent from now on, and its other goods are worth nothing. At the end the four added goods are dropped.
+
+\emph{The rounds.} Let $n'$ be the number of agents that are left. The procedure takes the start state of Section~\ref{sec:defs}, in which the agents choose in the order of their numbers, and $F=\emptyset$. Then at most $(6n'+1)(n'+1)n'$ rounds follow. A \emph{candidate} is a table of holdings together with a set of full agents with their blockers and offers. It is \emph{accepted} if the definitions say that it is a valid state with a full system and that it is an improvement. A round ends with the first candidate that is accepted, which is the state of the next round, or with an allocation. An allocation is the output if every agent has its holding in its bundle and every bundle is clean for its owner, and this is tested as well. If a round ends with neither of the two, or if the last round ends with a new state, then the first of the agents that are left gets all goods that are left. A round has the following parts.
+\begin{itemize}
+\item \emph{One agent alone.} For every agent and each of the $16$ subsets $T$ of its relevant goods, the candidate is the current table in which this agent holds $T$, with no full agents.
+\item \emph{Phase 2.} The full agents are loaded as in line~\ref{al:full}, and the rings are tried as described below. Then the small agents that are not loaded follow in the order of their numbers. For each of them lines~\ref{al:prec} to~\ref{al:ta} are carried out, with the test of the allocation in place of the condition of line~\ref{al:fina} and with a claim with the fewest goods in line~\ref{al:ta}. In line~\ref{al:prec} all agents $j$ choose at the same time, each takes $c_j$ if it is on the pile and $d_j$ otherwise, and if two of them choose the same good, the first one gets it. If line~\ref{al:ta} finds no claim, the agent stays unloaded. Otherwise it is loaded as in line~\ref{al:loada}, and the rings are tried.
+\item \emph{Phase 3.} If every lazy agent and every middle agent is loaded, the first agent gets all leftover goods. Otherwise let $v$ be as in line~\ref{al:first}, and repeat the following at most $n'$ times. Lines~\ref{al:take} and~\ref{al:tb} are carried out, where $v$ takes the goods of the pile in the order of their numbers and $T$ is a claim with the fewest goods. Then the current state with $v$ as one more full agent with the blocker $x$ and the offer $T$ is a candidate, and after it the rings are tried while $v$ is not loaded yet. If no candidate is accepted, lines~\ref{al:loadc}, \ref{al:w}, \ref{al:rel} and~\ref{al:next} follow. A pass changes nothing, and $v$ stays unloaded, if the allocation of line~\ref{al:take} is not the output, if line~\ref{al:tb} finds no claim, or if lines~\ref{al:w} and~\ref{al:next} do not find their agents among the first $n'$ agents that the pointers visit from $v$.
+\item \emph{The rings.} For this purpose an agent that is neither loaded nor frozen gets a pointer by the rule for frozen agents with its holding in place of the good, and it points to itself if the rule gives no agent. For every agent $y$ let $y_0=y,y_1,\dots,y_{n'-1}$ be the agents that the pointers visit from $y$. For every $k<n'$ and each of the $16$ subsets $S$ of the relevant goods of $y$, the agents $y_0,\dots,y_k$ form a ring in which every agent gives its gift to the next one and $y_k$ gives $S$ to $y$. If an agent occurs more than once among $y_0,\dots,y_k$, then only its first place counts, both for what it receives and for what it gives. The gift of an agent that is not loaded is its holding. The new holding of an agent is the set that it receives if this set is one of its claims or the agent is not a middle agent. Otherwise it is its key good with a good of its holding that it does not give, namely the best such good, or its good $d$ if it gives both goods of its holding. In a second table every middle agent $q$ of the ring holds $R_q\setminus Y_q$ instead. The rings are tried in the order of $y$, then of $k$, then of $S$. For each ring the candidates are, in this order, the first table with no full agents, the second table with no full agents, the first table with the old full agents, and the first table with the old full agents in which $y$ is treated as follows. In Phase~2 the agent $y$ is not full, and in Phase~3 it is full with the blocker $x$ and the offer $T$ of $v$.
+\end{itemize}
+Lines~\ref{al:pila}, \ref{al:ringb}, \ref{al:pilb} to~\ref{al:xv} and~\ref{al:lead} have no part of their own, since the candidates take their place. The cases in which a part finds nothing belong to the procedure, and Corollary~\ref{cor:lean} covers them.
+
+\emph{The steps.} One step is an addition, a doubling or a comparison of two values, or one operation on a good, an agent, a counter or a truth value, or one operation on sets of at most four goods. The operations on goods, agents, counters and truth values are tests, comparisons, additions, subtractions and multiplications, and the connectives and, or, not and implies. The operations on such sets are tests for membership, inclusion, equality and disjointness, the number of goods, a union, a difference, and putting one good into a set or taking one out, so that writing down a set of $k$ goods takes $k$ steps. Testing whether a result is there, with a truth value as the answer, or replacing a missing result, is one step. Reading or writing one entry of a table is one step, and so is reading one value of the input. Writing an entry gives a new table, and the old one can still be used. Making a table takes one step for each entry and the steps that compute the entries. A loop takes one step for each pass and one at its end, and the steps of its passes. The loops over candidates stop at the first candidate that is accepted. Every other loop goes through its whole list, also when it looks for the first entry with some property or when a result is already there. The rounds take one step each and the steps of their parts. Larger sets of goods are tables of truth values, and an allocation is a table that gives the owner of every good. Constants, jumps after a test whose result is known, the two tests at the start of the reduction, and passing on values or tuples of them are free. So is telling apart the cases of a result, which may be missing, a state or an allocation. The program gives the number of steps of every group of operations, and in some places this number is larger than the number of operations in the group.
+
+\begin{corollary}\label{cor:lean}
+Let $n\ge1$ agents share $m\ge0$ goods, let the values be natural numbers, and let every agent have at most four relevant goods. Then the procedure above outputs an \efxz{} allocation of all goods after at most
+\[
+10300000\bigl((n+1)^8+(n+1)^5(m+1)\bigr)
+\]
+steps.
+\end{corollary}
+
+\noindent The statement of Corollary~\ref{cor:lean}, with the procedure and the steps written out as a program, and Theorem~\ref{thm:main} are checked in Lean~4. Theorem~\ref{thm:time} is not formalized.
+
+\paragraph{Acknowledgments.} This work was AI-assisted.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
 
+\clearpage
 \appendix
-\input{app-notation}
-\input{app-related}
+\section{Notation}\label{app:not}
+
+\begin{table}[!htbp]
+\caption{Kinds of agents and symbols. The values of the relevant goods of an agent are $a>b>c>d$.}\label{tab:not}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Kinds of agents}}\\
+mild & $b<c+d<a$, with $K_i=\{c_i,d_i\}$ & Section~\ref{sec:defs}\\
+frozen & holds a single wanted good & Section~\ref{sec:defs}\\
+low & mild, with a score below that of its top & Section~\ref{sec:defs}\\
+small & not frozen, with a claim and at most one good & Section~\ref{sec:defs}\\
+soft & small and mild, holds $\{b_i\}$ & Section~\ref{sec:defs}\\
+lazy & mild, holds $K_i$ & Section~\ref{sec:defs}\\
+middle & holds a middle pair & Section~\ref{sec:defs}\\
+leader & mild, holds $\{a_i\}$, the top of a low agent & Section~\ref{sec:defs}\\
+full & lazy or middle, and in the full system $F$ & Def.~\ref{def:full}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Goods, holdings and trades}}\\
+$R_i$, top & relevant goods $a_i,b_i,c_i,d_i$ of $i$, and the best one $a_i$ & Section~\ref{sec:defs}\\
+safe & worth at least all other relevant goods together & Section~\ref{sec:defs}\\
+claim at $B$ & minimal set in $R_i\setminus B$ worth more than $B$ & Def.~\ref{def:hold}\\
+wants $g$ & the single good $g$ is a claim & Def.~\ref{def:hold}\\
+$Y_i$, $J$ & holding of $i$, set of leftover goods & Section~\ref{sec:defs}\\
+blocker & agent $x\ne i$ with a claim strictly inside a bundle of $i$ & Section~\ref{sec:defs}\\
+clean for $i$ & has no blocker, for a bundle of $i$ & Section~\ref{sec:defs}\\
+finish & give out all goods such that every bundle is clean & Lemma~\ref{lem:exist}\\
+$E_q$ & the only claim of a middle agent $q$ & Section~\ref{sec:defs}\\
+$t_w$ & key good of a middle agent or a leader $w$ & Section~\ref{sec:defs}\\
+trade & ring of agents that pass goods on & Def.~\ref{def:trade}\\
+by half, falls & a middle agent gets $\{t_x\}$, a leader gets $\{b_x\}$ or $K_x$ & Def.~\ref{def:trade}\\
+$\sigma(y)$ & agent to which the frozen agent $y$ points & Section~\ref{sec:trades}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Loadings}}\\
+$W$ & all leaders and the middle agents that are not full & Section~\ref{sec:offers}\\
+loaded & agent whose blocker and offer are recorded & Section~\ref{sec:offers}\\
+$x_m$, $T_m$ & blocker and offer of a loaded agent $m$, with cost $T_m\cap J$ & Def.~\ref{def:load}\\
+released & loaded, but gives only $\{t_w\}$ to its blocker $w$ & Def.~\ref{def:load}\\
+lands on $j$ & loaded, not released, and the blocker $j$ is soft & Def.~\ref{def:load}\\
+$H_i$, $Z$ & goods that $i$ stores, pile of the other leftover goods & Section~\ref{sec:offers}\\
+walk, reaches & the way along the pointers & Section~\ref{sec:offers}\\
+gift & what an agent gives to the next agent on a walk & Section~\ref{sec:offers}\\
+(L1) to (L5) & conditions on blockers, offers and released agents & Def.~\ref{def:load}\\
+(H1), (H2) & conditions on stored goods & Section~\ref{sec:load}\\
+\bottomrule
+\end{tabular}
+\end{table}
 \end{document}

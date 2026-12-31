@@ -6,7 +6,8 @@ authors:
     given-names: Evan
     affiliation: "University of Illinois Urbana-Champaign"
 type: software
-version: 1.0.0
+version: 2.0.0
+date-released: 2026-12-31
 license: Apache-2.0
 repository-code: "https://github.com/evanlin23/efx0-four-goods-proof"
 keywords:
